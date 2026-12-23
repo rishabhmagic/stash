@@ -36,7 +36,14 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
 .listmode .about, .listmode details { display: none; }
 .listmode .lvl { grid-column: auto; }
 .listmode.grid.moves { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.add { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.add { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+.tally button { all: unset; cursor: pointer; display: block; padding: 6px 12px; margin: -6px -12px; border-radius: 12px; font-size: 0.8125rem; color: var(--muted); }
+.tally button:hover { background: var(--paper-2); }
+.tally button[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent); }
+.tally button[aria-pressed="true"] b { color: var(--accent); }
+.tally button:focus-visible { outline: 2px solid var(--accent); }
+.sortrow { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 0.875rem; color: var(--muted); }
+.added { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--muted); }
 .add input, .add select { min-height: 42px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--paper); }
 .add input { flex: 1 1 220px; }
 @media (max-width: 40rem) { .listmode .move { grid-template-columns: 44px minmax(0, 1fr); } .listmode .lvl { grid-column: 1 / -1; } }
@@ -52,9 +59,6 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
 <div class="wrap">
   <div class="head"><div><h1>Magic moves</h1><p>Moves I have learned, and how well I know each one. Tap the bars to change a level.</p></div>
     <div class="seg" role="group" aria-label="View"><button type="button" data-mview="tiles">Tiles</button><button type="button" data-mview="list">List</button></div></div>
-  <ul class="tally" id="tally"></ul>
-  <div class="chips" id="filters" role="group" aria-label="Filter by category"></div>
-  <ul class="grid moves" id="grid"></ul>
   <form class="add" id="add">
     <label class="visually-hidden" for="newName">New move</label>
     <input id="newName" placeholder="Add a move I learned" maxlength="80" autocomplete="off">
@@ -62,6 +66,10 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
     <select id="newCat"></select>
     <button class="btn primary" type="submit">Add move</button>
   </form>
+  <ul class="tally" id="tally" aria-label="Filter by level"></ul>
+  <div class="sortrow"><label for="sort">Sort</label><select class="select" id="sort"><option value="new">Newest first</option><option value="name">Name A to Z</option><option value="level">Level, highest first</option><option value="cat">Category</option></select></div>
+  <div class="chips" id="filters" role="group" aria-label="Filter by category"></div>
+  <ul class="grid moves" id="grid"></ul>
 </div>
 <script>
 (() => {
@@ -81,7 +89,9 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })();
-  let filter = sessionStorage.getItem('magic:filter') || 'all';
+  let filter = sessionStorage.getItem('magic:filter') || 'all', lvl = sessionStorage.getItem('magic:lvl') || 'all', sort = localStorage.getItem('magic:moves:sort') || 'new';
+  document.getElementById('sort').value = sort;
+  const fmt = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
   $('newCat').innerHTML = Object.entries(CATS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
@@ -95,21 +105,25 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
     }
     $('add').hidden = false;
     const byLevel = LEVELS.map((_, i) => moves.filter(m => m.level === i + 1).length);
-    $('tally').innerHTML = `<li><b>${moves.length}</b>moves</li>` + LEVELS.map((l, i) => `<li><b>${byLevel[i]}</b>${l.toLowerCase()}</li>`).join('');
+    let fixed = false; moves.forEach(m => { if (!m.added) { m.added = Date.now(); fixed = true; } }); if (fixed) save();
+    $('tally').innerHTML = `<li><button type="button" data-lvl-f="all" aria-pressed="${lvl === 'all'}"><b>${moves.length}</b>all moves</button></li>` + LEVELS.map((l, i) => `<li><button type="button" data-lvl-f="${i + 1}" aria-pressed="${lvl === String(i + 1)}"><b>${byLevel[i]}</b>${l.toLowerCase()}</button></li>`).join('');
     const used = Object.keys(CATS).filter(k => moves.some(m => m.cat === k));
     if (filter !== 'all' && !used.includes(filter)) filter = 'all';
     $('filters').innerHTML = `<button class="chip" data-f="all" aria-pressed="${filter === 'all'}">All</button>` + used.map(k => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${CATS[k][0]}</button>`).join('');
-    const shown = moves.filter(m => filter === 'all' || m.cat === filter);
+    const order = { new: (a, b) => (b.added || 0) - (a.added || 0) || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name), level: (a, b) => b.level - a.level || a.name.localeCompare(b.name), cat: (a, b) => Object.keys(CATS).indexOf(a.cat) - Object.keys(CATS).indexOf(b.cat) || a.name.localeCompare(b.name) }[sort];
+    const shown = moves.filter(m => (filter === 'all' || m.cat === filter) && (lvl === 'all' || m.level === +lvl)).sort(order);
     $('grid').innerHTML = shown.length ? shown.map(m => { const c = CATS[m.cat] || CATS.control;
       return `<li class="move" data-id="${m.id}">
         <span class="pic" aria-hidden="true">${c[1]}</span>
-        <div><h2>${esc(m.name)}</h2><span class="cat">${c[0]}</span></div>
+        <div><h2>${esc(m.name)}</h2><span class="cat">${c[0]}</span><span class="added">Added ${fmt(m.added)}</span></div>
         ${m.about ? `<p class="about">${esc(m.about)}</p>` : ''}
         <div class="lvl"><div class="lvl-row" role="group" aria-label="Level for ${esc(m.name)}">${LEVELS.map((l, i) => `<button type="button" data-lvl="${i + 1}" data-on="${i < m.level}" aria-label="${l}" aria-pressed="${m.level === i + 1}"></button>`).join('')}</div><span class="lvl-name">${LEVELS[m.level - 1]}</span></div>
         <details${m.notes ? ' open' : ''}><summary>${m.notes ? 'Notes' : 'Add notes'}</summary><textarea data-notes aria-label="Notes for ${esc(m.name)}" placeholder="Variations, sources, what to practise">${esc(m.notes)}</textarea></details>
-      </li>`; }).join('') : `<li class="empty">Nothing in this category yet.</li>`;
+      </li>`; }).join('') : `<li class="empty">Nothing matches these filters.</li>`;
   }
 
+  $('tally').addEventListener('click', e => { const b = e.target.closest('[data-lvl-f]'); if (!b) return; lvl = b.dataset.lvlF; sessionStorage.setItem('magic:lvl', lvl); render(); });
+  $('sort').addEventListener('change', e => { sort = e.target.value; localStorage.setItem('magic:moves:sort', sort); render(); });
   $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; sessionStorage.setItem('magic:filter', filter); render(); });
   $('grid').addEventListener('click', e => {
     const b = e.target.closest('[data-lvl]'); if (!b) return;
@@ -127,7 +141,7 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
     e.preventDefault();
     const name = $('newName').value.trim(); if (!name || !state) return;
     state.moves.push({ id: 'm' + Date.now().toString(36), cat: $('newCat').value, name, about: '', level: 1, notes: '', added: Date.now() });
-    $('newName').value = ''; save(); render();
+    $('newName').value = ''; filter = 'all'; lvl = 'all'; sort = 'new'; $('sort').value = 'new'; sessionStorage.removeItem('magic:filter'); sessionStorage.removeItem('magic:lvl'); localStorage.setItem('magic:moves:sort', 'new'); save(); render();
   });
   let mview = localStorage.getItem('magic:moves:view') || 'tiles';
   function applyView() { $('grid').classList.toggle('listmode', mview === 'list'); document.querySelectorAll('[data-mview]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mview === mview))); }

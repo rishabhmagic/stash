@@ -343,7 +343,28 @@
     .links a{color:#a99ff7}
   `;
 
+  /* A slim bar back to the Stash home on every tracker page (the Magic pages have their own tabs). */
+  function mountNav() {
+    if (!UI || !APP || document.querySelector('.mnav') || document.getElementById('stash-nav')) return;
+    const host = document.createElement('div');
+    host.id = 'stash-nav';
+    host.style.cssText = 'display:block;position:relative;z-index:2147483640';
+    const sh = host.attachShadow({ mode: 'open' });
+    const title = (document.title || '').replace(/\s*[·|-]\s*Stash.*$/i, '').trim();
+    sh.innerHTML = `<style>
+      :host{all:initial}
+      nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;background:rgba(18,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);font:500 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8e8ec}
+      a{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border-radius:999px;color:#e8e8ec;text-decoration:none;font-weight:600}
+      a:hover{background:rgba(255,255,255,.1)}
+      a:focus-visible{outline:2px solid #9fb4ff;outline-offset:2px}
+      svg{width:16px;height:16px}
+      span{color:#a8a8b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    </style><nav aria-label="Stash"><a href="${HOME}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Stash</a><span>${title.replace(/[<>&]/g, '')}</span></nav>`;
+    document.body.prepend(host);
+  }
+
   function mount() {
+    mountNav();
     if (root || !UI) return;
     const host = document.createElement('div');
     host.id = 'stash-sync';
