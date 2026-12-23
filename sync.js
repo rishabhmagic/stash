@@ -267,7 +267,7 @@
   }
   async function checkToken(tok) {
     const r = await gh('', {}, tok);
-    if (r.status === 401) throw new Error('GitHub rejected that token');
+    if (r.status === 401) throw new Error('GitHub rejected that token. It may be incomplete, expired, deleted or regenerated.');
     if (r.status === 404) throw new Error(`That token can't see ${OWNER}/${REPO}. Give it access to that repo.`);
     if (!r.ok) throw new Error('GitHub said ' + r.status);
   }
@@ -400,7 +400,7 @@
       <form class="card" autocomplete="off">
         <h2>Set up Stash on this device</h2>
         <p class="sub">Paste your GitHub token once. It is saved in this browser, locked with a PIN you choose.</p>
-        <label>GitHub token<input type="password" name="tok" placeholder="github_pat_…" required autofocus></label>
+        <label>GitHub token<input type="text" name="tok" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus></label>
         <label>Choose a PIN (6+ characters)<input type="password" name="pin" minlength="6" autocomplete="new-password" required></label>
         <label>Repeat PIN<input type="password" name="pin2" minlength="6" autocomplete="new-password" required></label>
         <div class="row"><input type="checkbox" id="rem" name="rem"><label for="rem" style="margin:0">Stay unlocked on this device for ${REMEMBER_DAYS} days</label></div>
@@ -426,7 +426,7 @@
         } else {
           if (v.pin !== v.pin2) throw new Error("The PINs don't match");
           go.textContent = 'Checking token…';
-          const tok = v.tok.trim();
+          const tok = v.tok.replace(/\s+/g, '');
           await checkToken(tok);
           await seal(tok, v.pin);
           startSession(tok, !!v.rem);
