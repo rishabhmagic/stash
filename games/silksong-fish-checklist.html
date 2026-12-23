@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="games"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silksong fish checklist</title>
+<meta name="claude:search" content="A checklist of all 60 fish (Reelbugs) in Hollow Knight: Silksong's Sea of Sorrow DLC, grouped into 30 fishing spots with the lure each one needs and a link to a screenshot. Tick off catches, search, filter by lure or region, and see how far you are from each reward. Dark deep-sea look with a fishing line for progress. Also a fishing guide, fish locations tracker or completion tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d2629;--deep:#091b1e;--lift:#143439;--rule:#2a5157;--ink:#f3ead8;--soft:#b3c7c4;--red:#e8485a;--std:#e9d9b0;--lava:#ff9a5c;--life:#7fd0ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--life);outline-offset:2px}
+.in{width:min(1240px,100% - 32px);margin-inline:auto}
+
+header{position:relative;background:#c9d8cf;color:#0b2023;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;padding-block:clamp(26px,4vw,48px) 0}
+h1{font-size:clamp(34px,6vw,52px)}
+.top p{max-width:46ch;margin-top:8px;font-weight:500}
+.sea{position:relative;margin-top:clamp(64px,9vw,104px);padding-bottom:30px;color:var(--ink)}
+.count{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.count b{font:400 clamp(48px,8vw,76px)/1 Marcellus,Georgia,serif;font-variant-numeric:tabular-nums}
+.count span{font-size:19px}
+.line{position:relative;height:3px;background:#5d8488;margin:34px 10px 0}
+.line i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .35s}
+.line u{position:absolute;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--red);border:4px solid var(--ink);transition:left .35s}
+.marks{position:relative;height:74px;margin:14px 10px 0}
+.marks div{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.2;font-size:15px;color:var(--soft)}
+.marks div:last-child{transform:translateX(-100%) translateX(10px);text-align:right}
+.marks b{display:block;font:400 24px/1.1 Marcellus,Georgia,serif;color:var(--ink)}
+.marks .got b{color:var(--red)}
+
+nav{position:sticky;top:0;z-index:5;background:var(--deep);border-bottom:1px solid var(--rule)}
+nav .in{display:flex;flex-wrap:wrap;gap:8px;padding-block:10px;align-items:center}
+input[type=search],select,button{font:500 16px/1 "Alegreya Sans","Segoe UI",sans-serif;color:var(--ink);background:var(--lift);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 12px}
+input[type=search]{flex:1 1 190px}
+::placeholder{color:var(--soft);opacity:1}
+select{flex:0 1 auto}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+#shown{flex:1 0 100%;display:flex;gap:4px 18px;flex-wrap:wrap;font-size:15px;color:var(--soft)}
+
+section.stop{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:16px 36px;padding-block:26px;border-bottom:1px solid var(--rule)}
+.stop h2{font-size:26px}
+.stop h3{font:500 17px/1.3 "Alegreya Sans","Segoe UI",sans-serif;margin-top:3px;color:var(--ink)}
+.stop .how{color:var(--soft);margin-top:8px}
+.stop .tip{margin-top:8px;font-size:16px}
+.stop .tally{margin-top:8px;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.stop.full h2{color:var(--soft)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:10px;align-content:start}
+li{display:flex;flex-direction:column;background:var(--lift);border-radius:8px}
+li label{flex:1;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:start;gap:0 12px;padding:14px 14px 6px;cursor:pointer}
+li input{appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--soft);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+li input:checked{background:var(--red);border-color:var(--red)}
+li input:checked::after{content:"";width:13px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+li .fish{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+li.on .fish{opacity:.45}
+li strong{display:block;font:400 21px/1.25 Marcellus,Georgia,serif}
+li small{display:block;font-size:15px;line-height:1.35;color:var(--soft)}
+.lure{font-weight:700}.std{color:var(--std)}.lava{color:var(--lava)}.life{color:var(--life)}
+li .pic{display:flex;align-items:center;min-height:44px;margin-left:40px;padding:0 14px;font-size:16px;text-underline-offset:3px}
+li .pic:hover{color:var(--life)}
+li.on{background:var(--deep)}li.on strong{text-decoration:line-through;text-decoration-color:var(--red);color:var(--soft)}
+#none{padding-block:48px;font-size:19px}
+
+.rod{background:var(--ink);color:#10282b;margin-top:48px;padding-block:clamp(32px,5vw,60px)}
+.rod h2{font-size:34px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 44px;margin-top:24px}
+.cols h3{font-size:23px;margin-bottom:8px}
+ol{margin:0;padding-left:22px}ol li{display:list-item;background:none;margin-bottom:5px}
+footer{background:var(--deep);padding-block:26px 34px;font-size:15px;color:var(--soft)}
+footer p{max-width:85ch;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--deep);padding:8px 8px 8px 18px;border-radius:8px;width:max-content;max-width:calc(100% - 32px)}
+[hidden]{display:none!important}
+@media(max-width:720px){section.stop{grid-template-columns:minmax(0,1fr)}html{scroll-padding-top:20px}nav{position:static}nav select{flex:1 1 130px}.marks div{font-size:13px;width:min-content}.sea{margin-top:112px;padding-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5cac3"/><stop offset="1" stop-color="#e9e4d0"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5358"/><stop offset="1" stop-color="#0d2629"/></linearGradient></defs>
+<rect width="1200" height="460" fill="url(#sky)"/>
+<circle cx="930" cy="92" r="58" fill="#f7f1de"/>
+<path d="M640 210 680 120 702 138 724 70 752 150 776 128 812 210Z" fill="#9db7b1"/>
+<path d="M1010 212 1040 128 1058 150 1090 60 1118 140 1140 118 1200 212Z" fill="#86a5a1"/>
+<path d="M0 206Q150 188 300 204T600 202T900 204T1200 198V460H0Z" fill="#5f8d8c"/>
+<path d="M0 226Q120 208 260 224T540 222T820 226T1200 216V460H0Z" fill="#37706f"/>
+<path d="M0 248Q160 228 330 246T680 244T980 248T1200 238V460H0Z" fill="url(#w)"/>
+</svg>
+<div class="in top">
+<h1>Silksong fish checklist</h1>
+<p>All 60 Reelbugs from the Sea of Sorrow DLC, sorted into 30 fishing spots.</p>
+<div class="sea">
+<div class="count"><b id="n">0</b><span id="next">of 60 caught</span></div>
+<div class="line"><i id="bar"></i><u id="hook"></u></div>
+<div class="marks" id="marks"></div>
+</div></div>
+</header>
+
+<nav aria-label="Filter fish"><div class="in">
+<input type="search" id="q" placeholder="Search fish or place" aria-label="Search fish or place">
+<select id="region" aria-label="Region"><option value="">All regions</option></select>
+<select id="lure" aria-label="Lure"><option value="">All lures</option><option value="std">Standard lure</option><option value="lava">Lava Lure</option><option value="life">Lifeblood Lure</option></select>
+<button id="miss" aria-pressed="false">Only missing</button>
+<button id="reset">Reset</button>
+<div id="shown"><span id="tally" aria-live="polite"></span><span id="save"></span><a href="#rod">How to get the rod and lures</a></div>
+</div></nav>
+
+<main class="in"><div id="list"></div>
+<p id="none" hidden>No fish match those filters. <button id="clear">Clear filters</button></p></main>
+
+<div class="rod" id="rod"><div class="in">
+<h2>Getting the rod and lures</h2>
+<div class="cols">
+<div><h3>Unlock fishing</h3><ol>
+<li>Solve the four Chime Bells at Sharpshoal Reef to open Scourer’s Fort.</li>
+<li>At the fort, climb above Meego and break the ceiling near the Crest room.</li>
+<li>Open the door with a Simple Key (Squill in Pharloom Bay sells one for 660 Rosaries), then use the telescope to find Saltbreak Manor.</li>
+<li>At the manor, drop into the water on the right and swim left underneath it.</li>
+<li>Call out to Saltservant Scratch and accept Reeler’s Rite. He gives you the Linecaster, standard lure and net.</li></ol></div>
+<div><h3>Catch a fish</h3><ol>
+<li>Equip the Linecaster in a red Tool slot at a Bench. Change lures there too.</li>
+<li>Stand by the water and press Up + Tool. Casting uses Silk.</li>
+<li>Ignore the small nibbles and wait for a firm bite.</li>
+<li>Tap the Tool button until it lands, then pick it up.</li>
+<li>Take new species to Scratch. Rewards count what you deliver, not what you catch.</li></ol></div>
+<div><h3>Get the other two lures</h3><ol>
+<li>Lava Lure: deliver 22 different species.</li>
+<li>Lifeblood Lure: deliver 36 to get the Bedchamber Key, then open the locked bedroom above Scratch.</li>
+<li>With the Lifeblood Lure, the hidden pool in Drowned Depths also summons the secret boss Plasmidia.</li></ol></div>
+</div></div></div>
+
+<footer><div class="in">
+<p>Each spot is one reliable place to fish; “also” lists others. Guides are only days old and disagree in places, so the main disputes are noted beside the fish.</p>
+<p>Locations checked 17 December 2026 against <a href="https://gamesfuze.com/locations/silksong-sea-of-sorrow-all-60-fish-locations/">GamesFuze</a>, <a href="https://www.keengamer.com/articles/guides/silksong-dlc-fishing-guide-and-all-fish-locations/">KeenGamer</a>, <a href="https://www.gamespot.com/articles/hollow-knight-silksong-fishing-all-fish-lures-rewards/">GameSpot</a> and <a href="https://www.gamerguides.com/hollow-knight-silksong/checklists/fish-locations">Gamer Guides</a>. Screenshots open on Gamer Guides. Fan-made; Hollow Knight: Silksong belongs to Team Cherry.</p>
+</div></footer>
+<div id="toast" role="status" hidden><span>Checklist cleared.</span><button id="undo">Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), G='https://www.gamerguides.com/assets/media/24/';
+// Fish pictures from the Hollow Knight Wiki (hollowknight.wiki)
+const FI='https://cdn.wikimg.net/en/hkwiki/images/',FISH_IMG={"Borne": "1/1f/Borne.png", "Chask": "2/20/Chask.png", "Chuttle": "8/8f/Chuttle.png", "Cone Hermit": "9/93/Cone_Hermit.png", "Crust Urchin": "0/06/Crust_Urchin.png", "Cuegong": "7/78/Cuegong.png", "Engel": "2/22/Engel.png", "Fleur": "7/7e/Fleur.png", "Flinnlin": "6/65/Flinnlin.png", "Floonid": "4/46/Floonid.png", "Gem Chuttle": "5/54/Gem_Chuttle.png", "Gildspindle": "1/1c/Gildspindle.png", "Golsac": "3/39/Golsac.png", "Gorrag": "b/b4/Gorrag.png", "Grand Sea Gel": "c/c8/Grand_Sea_Gel.png", "Greenleaf": "8/86/Greenleaf.png", "Greyleaf": "7/72/Greyleaf.png", "Lady’s Veil": "8/81/Lady%27s_Veil.png", "Laoma": "1/1e/Laoma.png", "Lavaslig": "4/4f/Lavaslig.png", "Lydra": "8/81/Lydra.png", "Mandara": "5/5a/Mandara.png", "Marrowmunda": "f/f7/Marrowmunda.png", "Mneminite": "0/0c/Mneminite.png", "Mnemonodite": "2/2c/Mnemonodite.png", "Morg": "7/77/Morg.png", "Mosspuggle": "f/fb/Mosspuggle.png", "Mucklip": "a/a5/Mucklip.png", "Okara-kara": "c/ca/Okara-kara.png", "Ooglig": "4/44/Ooglig.png", "Pendralin": "8/8d/Pendralin.png", "Plasmamor": "3/37/Plasmamor.png", "Plasmella": "9/99/Plasmella.png", "Plasmified Gel": "c/c2/Plasmified_Gel.png", "Plasmified Squibble": "f/f0/Plasmified_Squibble.png", "Pod Hermit": "d/d7/Pod_Hermit.png", "Pondpollo": "d/d5/Pondpollo.png", "Raggle": "e/e4/Raggle.png", "Red Grendis": "6/6f/Red_Grendis.png", "Salornia": "7/75/Salornia.png", "Salt Urchin": "4/42/Salt_Urchin.png", "Scradlug": "b/b2/Scradlug.png", "Scutter": "1/14/Scutter.png", "Sea Criggle": "8/84/Sea_Criggle.png", "Sea Gel": "3/3a/Sea_Gel.png", "Servitor Lis": "3/3f/Servitor_Lis.png", "Shardfin": "b/bb/Shardfin.png", "Shell Hermit": "9/9e/Shell_Hermit.png", "Skurklin": "9/91/Skurklin.png", "Slig": "9/98/Slig.png", "Smelg": "e/e0/Smelg.png", "Sorsha": "d/d9/Sorsha.png", "Spindlefin": "3/33/Spindlefin.png", "Spit Squittle": "2/2c/Spit_Squittle.png", "Splinterswim": "1/12/Splinterswim.png", "Squarb": "7/76/Squarb.png", "Squibble": "b/b2/Squibble.png", "Squittle": "a/ad/Squittle.png", "Watertokk": "4/47/Watertokk.png", "Whitewing": "a/ad/Whitewing.png"};
+const L={std:'Standard lure',lava:'Lava Lure',life:'Lifeblood Lure'};
+// region, spot, directions, tip, fish: [no, name, lure, screenshot, also/notes]
+const S=[
+['Pharloom Bay','The waterfront','Cast from the docks, beside the submarine.','',[[2,'Slig','std','312105/slig-02e7112e.jpg','Also the Drowned Depths submarine mooring'],[3,'Squibble','std','311886/2026-12-12_15_04_57-hollow_knight_silksong-83c528fb-83c528fb.jpg','Also Saltbreak Manor, Scourer’s Fort and Twin Isles'],[5,'Sea Criggle','std','311866/sea-criggle-8e8a3719-8e8a3719.jpg','Also Clambite Cove']]],
+['Clambite Cove','The submarine mooring','Cast from the shore next to where you land.','',[[6,'Salt Urchin','std','311867/salt-urchin-ccd4faf0-ccd4faf0.jpg','Also The Salty Shell'],[11,'Red Grendis','std','311869/red-grendis-04556409-04556409.jpg','Also The Pillars']]],
+['The Pillars','Open sea at the mooring','Cast from beside the submarine.','',[[1,'Spindlefin','std','312118/spindlefin-27bcbfa9-27bcbfa9.jpg','Also Twin Isles'],[7,'Cuegong','std','311962/cuegong-d19ae18b-d19ae18b.jpg','Also Saltbreak Manor']]],
+['Saltbreak Manor','The right-hand gazebo','Follow the shore right to the gazebo and cast into the sea.','',[[4,'Flinnlin','std','311967/flinnlin-c7662079-c7662079.jpg','Also Scourer’s Fort']]],
+['Sharpshoal Reef','The middle of the reef','All three hermits share the central water.','',[[8,'Shell Hermit','std','312078/2026-12-13_12_10_49-hollow_knight_silksong-fc4a6336-fc4a6336.jpg','Also by the landing point'],[9,'Pod Hermit','std','312079/2026-12-13_12_12_34-hollow_knight_silksong-2f5c5b4b-2f5c5b4b.jpg',''],[10,'Cone Hermit','std','312081/2026-12-13_12_12_34-hollow_knight_silksong-2f5c5b4b-2f5c5b4b.jpg','']]],
+['Moss Grotto','The bottom-left pool','Go to the very bottom, then into the pool room on the left.','',[[23,'Mosspuggle','std','312026/mosspugle-d2572686.jpg',''],[24,'Pendralin','std','312025/pendralin-354b98a3.jpg','Also the ponds at Weavenest Atla'],[25,'Chask','std','312098/chask-b61166f2.jpg','Guides disagree: if it won’t bite here, use the Lava Lure in The Marrow (shown in the screenshot)']]],
+['Weavenest Atla','The shrine pool','Cast into the water beside the Bench.','',[[40,'Servitor Lis','std','312027/servitor-lis-82af387d.jpg','']]],
+['Greymoor','Southern pools','Fish the water near the Bellhart entrance.','',[[33,'Greyleaf','std','312021/greyleaf-4faf108f.jpg','Also most other Greymoor pools'],[34,'Raggle','std','312023/raggle-1f86d53e.jpg','']]],
+['Greymoor','Craw Lake','Head to eastern Greymoor and cast into the lake.','',[[35,'Squarb','std','312022/squarb-43ed0a2a.jpg','']]],
+['Wisp Thicket','The thicket pool','Fish from the bank of the misty water.','',[[36,'Ooglig','std','312028/ooglig-0b5ac7a1.jpg','']]],
+['Shellwood','Lower ponds','Use the lower pond near Bellhart, or the pool left of the Bellway Station.','',[[37,'Pondpollo','std','311941/pondpollo-7a6a1e8a.jpg','Also Memorium, as in the screenshot'],[38,'Splinterswim','std','311939/splinterswim-5f5a3ec1.jpg','Best left of the Bellway. Also Memorium, as in the screenshot'],[39,'Mandara','std','312104/mandara-737dd90f.jpg','Best near the Bellway']]],
+['Sinner’s Road','The lower pools','Cast into the pools beneath the cages.','',[[49,'Scutter','std','311949/scutter-6375b9fd.jpg','Also Shellwood, Wisp Thicket, The Slab and Memorium (shown in the screenshot)'],[50,'Mucklip','std','312024/mucklip-35ed1583.jpg','Also lower Bilewater']]],
+['Bilewater','The lower muckwater','Fish the pool at the bottom of the tall central chamber.','',[[51,'Squittle','std','311889/squiitle-ec6ac955.jpg',''],[52,'Morg','std','311893/morg-726f242a.jpg','Also Sinner’s Road and Putrified Ducts']]],
+['Bilewater','The long pool','Fish under the wooden platforms on the way to Groal’s hidden Bench.','If it won’t bite, take off the Wreath of Purity.',[[53,'Scradlug','std','311888/scradlug-36b35292.jpg','']]],
+['Bilewater','The upper muckwater','Climb to the higher pools.','',[[54,'Golsac','std','311895/golsac-e182418d.jpg','Also Putrified Ducts']]],
+['Putrified Ducts','The lower channel','Fish the stagnant water beneath the Bellway.','',[[55,'Spit Squittle','std','311910/spit-squittle-5259a779.jpg',''],[56,'Gorrag','std','311914/gorrag-4e2a72f1.jpg','Best on the right side of the Ducts']]],
+['Pale Lake','The Fleatopia waters','Cast into the clean water by the flea caravan.','',[[57,'Whitewing','std','312161/whitewing-f6cb6822-f6cb6822.jpg',''],[58,'Fleur','std','311919/fleur-f525341d.jpg',''],[59,'Floonid','std','311917/floonid-93431563.jpg','Also Bilewater']]],
+['The Slab','The crust section','Go down to the crust-covered bottom and fish its shallow pool.','',[[45,'Crust Urchin','std','311965/crust-urchin-216d7006.jpg','']]],
+['Mount Fay','The mountain pools','Any of the cold pools will do.','',[[46,'Okara-kara','std','311966/okara-kara-1617626c.jpg',''],[47,'Mneminite','std','311969/mneminite-435d14c9.jpg','']]],
+['Mount Fay','Brightvein’s lake','Fish the lake inside Brightvein’s cave.','Can’t get in? You may need to reach Act 3.',[[48,'Mnemonodite','std','311983/mnemonodite-b63bb606.jpg','Very rare in the other Mount Fay pools']]],
+['High Halls','The upper waters','Climb to the raised pools in the flooded area.','',[[41,'Gildspindle','std','311960/gildspindle-876abd0d.jpg',''],[42,'Engel','std','311956/engel-0fc238e9.jpg','']]],
+['Memorium','The Verdania pools','Fish the small lily-pad lake in the Verdania exhibit.','',[[60,'Greenleaf','std','311950/greenleaf-7ac5342d.jpg','']]],
+['Far Fields','Sprintmaster Swift’s cave','Go inside and use the lake on the right.','Can’t get in? You may need to reach Act 3.',[[32,'Salornia','std','312004/salornia-7837f9eb.jpg','']]],
+['Drowned Depths','The deepest pool','Descend to the small pool at the very bottom.','',[[21,'Grand Sea Gel','std','311894/grand-sea-gel-1ccb3545-1ccb3545.jpg','One guide says Lifeblood Lure; most say standard'],[22,'Lady’s Veil','std','311896/ladys-veil-95eaf46b-95eaf46b.jpg','']]],
+['Drowned Depths','The upper kelp caves','Fish the calm pools near the top. Swap lures for the last two.','',[[15,'Sorsha','std','311764/sorsha-de0eeaf1-de0eeaf1.jpg','Best by the submarine'],[16,'Lydra','std','311760/lydra-1-e69ce2cc-e69ce2cc.jpg','Best by the submarine'],[17,'Laoma','std','311782/laoma-9a1fb361-9a1fb361.jpg',''],[18,'Sea Gel','std','311763/sea-gel-1-4f1ee5ae-4f1ee5ae.jpg',''],[19,'Plasmified Gel','life','312115/silksong-dlc-fish-plasmified-gel-d89d19d6.jpg',''],[20,'Plasmamor','life','312114/silksong-dlc-fish-plasmamor-cc081b02.jpg','Best in the central pools']]],
+['The Marrow','The eastern lava lake','Cast into the lava.','',[[26,'Marrowmunda','lava','312100/marrowmunda-cb411e31.jpg','Also Deep Docks'],[27,'Borne','lava','312099/borne-94b9613d.jpg','Also Deep Docks'],[28,'Chuttle','lava','312089/chuttle-51e4ded5.jpg','Also Deep Docks and Far Fields (shown in the screenshot)']]],
+['Deep Docks','The lower lava pools','Gem Chuttle is in the small pool below Forge Daughter.','',[[29,'Gem Chuttle','lava','312096/gem-chuttle-0565ae3e.jpg',''],[30,'Lavaslig','lava','312091/lavaslig-3e1d7cc1.jpg','Also Far Fields']]],
+['Far Fields','The lava pools','Fish the lava around the Fourth Chorus arena.','',[[31,'Skurklin','lava','312088/skurklin-c53b94ff.jpg','']]],
+['Underworks','The Cauldron','Cast into the lava at the bottom of the main pit.','',[[43,'Smelg','lava','312102/smelg-c7723ed5.jpg',''],[44,'Shardfin','lava','312103/shardfin-e1089555.jpg','Also the Fourth Chorus arena in Far Fields']]],
+['Gamorga','The submarine shore','Cast into the sea right off the boat.','',[[12,'Plasmified Squibble','life','312112/silksong-dlc-fish-plasmified-squibble-d249d56a-d249d56a.jpg','Also the pool under Saltbreak Manor'],[13,'Watertokk','life','312113/silksong-dlc-fish-watertokk-a7235c7d-a7235c7d.jpg',''],[14,'Plasmella','life','312111/silksong-dlc-fish-plasmella-0eb32a58-0eb32a58.jpg','']]]
+];
+const M=[[12,'Memory Locket'],[22,'Lava Lure'],[36,'Bedchamber Key'],[60,'Angler']];
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('ssfish-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ssfish-'+k,JSON.stringify(v))}catch{}}};
+let C=ls.get('caught',{}), Q=ls.get('queue',{}), undo=null, col=null;
+// One-time import of the ticks saved in the Claude copy of this checklist (all 60 caught as of 18 Dec 2026)
+if(!ls.get('seeded-cloud-2026-12-18',false)){for(let n=1;n<=60;n++)C[n]=true;ls.set('caught',C);ls.set('seeded-cloud-2026-12-18',true)}
+const busy={};
+
+$('marks').innerHTML=M.map(([n,r])=>`<div data-n="${n}" style="left:${n/60*100}%"><b>${n}</b>${r}</div>`).join('');
+$('region').insertAdjacentHTML('beforeend',[...new Set(S.map(s=>s[0]))].sort().map(r=>`<option>${r}</option>`).join(''));
+$('list').innerHTML=S.map(([r,s,h,t,f],i)=>`<section class="stop" data-i="${i}"><div><h2>${r}</h2><h3>${s}</h3><p class="how">${h}</p>${t?`<p class="tip">${t}</p>`:''}<p class="tally"></p></div><ul>${f.map(([n,name,l,img,also])=>`<li data-n="${n}"><label><input type="checkbox" id="f${n}"><span><strong>${name}</strong><small><span class="lure ${l}">${L[l]}</span>, no. ${n}</small>${also?`<small>${also}</small>`:''}</span>${FISH_IMG[name]?`<img class="fish" src="${FI+FISH_IMG[name]}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</label><a class="pic" href="${G+img}" target="_blank" rel="noopener" aria-label="Screenshot for ${name}">See screenshot</a></li>`).join('')}</ul></section>`).join('');
+
+const norm=s=>s.toLowerCase().replace(/’/g,"'");
+function paint(){
+ let n=0,shown=0;
+ const q=norm($('q').value.trim()),r=$('region').value,l=$('lure').value,m=$('miss').getAttribute('aria-pressed')==='true';
+ document.querySelectorAll('.stop').forEach(el=>{
+  const s=S[el.dataset.i];let vis=0,got=0;
+  s[4].forEach(f=>{
+   const on=!!C[f[0]],li=$('f'+f[0]).closest('li');
+   if(on){n++;got++}
+   $('f'+f[0]).checked=on;li.classList.toggle('on',on);
+   const ok=(!r||r===s[0])&&(!l||l===f[2])&&(!m||!on)&&(!q||norm([s[0],s[1],s[2],f[1],f[4]].join(' ')).includes(q));
+   li.hidden=!ok;if(ok)vis++;
+  });
+  el.hidden=!vis;shown+=vis;el.classList.toggle('full',got===s[4].length);
+  el.querySelector('.tally').textContent=`${got} of ${s[4].length} caught`;
+ });
+ $('n').textContent=n;
+ const nx=M.find(x=>x[0]>n);
+ $('next').textContent=nx?`of 60 caught, ${nx[0]-n} more for the ${nx[1]}${nx[0]===60?' achievement':''}`:'of 60 caught. Collection complete.';
+ $('bar').style.width=$('hook').style.left=n/60*100+'%';
+ document.querySelectorAll('#marks div').forEach(d=>d.classList.toggle('got',n>=d.dataset.n));
+ $('tally').textContent=`Showing ${shown} of 60`;$('none').hidden=shown>0;
+ ls.set('filters',[$('q').value,r,l,m]);
+}
+async function flush(n){
+ if(!col||busy[n]||!(n in Q))return;
+ busy[n]=1;const v=Q[n];
+ try{await col.doc('f'+n).set({caught:v});if(Q[n]===v)delete Q[n];ls.set('queue',Q);say('Progress saved to your Claude account');busy[n]=0;flush(n)}
+ catch{busy[n]=0;say('Couldn’t save online. Your ticks are kept in this browser.')}
+}
+function mark(n,v){if(v)C[n]=true;else delete C[n];Q[n]=v;ls.set('caught',C);ls.set('queue',Q);flush(n)}
+const say=t=>$('save').textContent=t;
+
+$('list').addEventListener('change',e=>{const id=e.target.id;if(id[0]==='f'){mark(+id.slice(1),e.target.checked);paint()}});
+['q','region','lure'].forEach(i=>$(i).addEventListener('input',paint));
+$('miss').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paint()};
+$('clear').onclick=()=>{$('q').value=$('region').value=$('lure').value='';$('miss').setAttribute('aria-pressed',false);paint()};
+let tm;
+$('reset').onclick=()=>{undo=Object.keys(C);if(!undo.length)return;undo.forEach(n=>mark(+n,false));paint();$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,10000)};
+$('undo').onclick=()=>{undo.forEach(n=>mark(+n,true));$('toast').hidden=true;paint()};
+addEventListener('claude:export',e=>e.detail.setRows('#list',S.flatMap(s=>s[4].map(f=>({Caught:C[f[0]]?'Yes':'No','No.':String(f[0]),Fish:f[1],Region:s[0],Spot:s[1],Directions:s[2],Lure:L[f[2]],Notes:[f[4],s[3]].filter(Boolean).join('. '),Screenshot:G+f[3]})))));
+
+const F=ls.get('filters',null);
+if(F){$('q').value=F[0];$('region').value=F[1];$('lure').value=F[2];$('miss').setAttribute('aria-pressed',!!F[3])}
+say('Progress saved');paint();
+
+(async()=>{try{
+ const [db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);
+ const id=db&&user&&await user.id();if(!id)return;
+ const c=db.collection('data/users/'+id);
+ c.onSnapshot(s=>{
+  if(s.metadata?.fromCache)return;
+  const next={};s.docs.forEach(d=>{const n=+d.id.slice(1);if(d.data().caught===true&&n>=1&&n<=60)next[n]=true});
+  for(const n in Q)if(Q[n])next[n]=true;else delete next[n];
+  C=next;ls.set('caught',C);paint();
+  if(!col){col=c;say('Progress saved to your Claude account');Object.keys(Q).forEach(n=>flush(+n))}
+ },()=>say('Progress saved'));
+}catch{}})();
+}
+</script>
+</body>
+</html>

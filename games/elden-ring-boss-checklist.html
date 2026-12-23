@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="games"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elden Ring Boss Checklist</title>
+<style>
+  :root{
+    --bg:#0e0b10; --panel:#1a1419; --panel2:#231b21; --line:#3a2c34;
+    --text:#efe6e9; --muted:#a8969e; --red:#c8323c; --red2:#ff5a64; --gold:#d8b46a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top,#2a1520 0%,var(--bg) 55%);color:var(--text);
+    font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+  header{padding:32px 20px 12px;text-align:center}
+  h1{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:.06em;font-weight:normal}
+  h1 span{color:var(--red2)}
+  .sub{color:var(--muted);font-style:italic;margin-top:6px}
+  .progress{max-width:720px;margin:18px auto 0;padding:0 20px}
+  .bar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .4s}
+  .count{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px;font-family:system-ui,sans-serif}
+  .controls{position:sticky;top:0;z-index:5;background:rgba(14,11,16,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-family:system-ui,sans-serif}
+  .controls button,.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 12px;font-size:14px}
+  .controls button{cursor:pointer}
+  .controls button.on{background:var(--red);border-color:var(--red2)}
+  .controls input{min-width:200px}
+  main{max-width:1280px;margin:0 auto;padding:10px 20px 60px}
+  .act h2{font-weight:normal;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:8px;margin:34px 0 16px;
+    display:flex;justify-content:space-between;align-items:baseline}
+  .act h2 small{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+    transition:transform .15s,filter .3s,opacity .3s,border-color .2s;user-select:none}
+  .card:hover{transform:translateY(-3px);border-color:var(--red)}
+  .card.done{filter:grayscale(1) brightness(.55);opacity:.75}
+  .card.done:hover{filter:grayscale(1) brightness(.7)}
+  .img{aspect-ratio:4/3;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .img img{width:100%;height:100%;object-fit:contain;padding:8px}
+  .ph{font-size:46px;color:var(--red2);letter-spacing:.05em;text-shadow:0 0 18px rgba(255,90,100,.35)}
+  .ph::after{content:"";position:absolute;inset:14px;border:1px dashed var(--line);border-radius:8px}
+  .body{padding:12px 14px 14px}
+  .name{font-size:18px;margin:0 0 6px}
+  .meta{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.5}
+  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-family:system-ui,sans-serif;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .tag.req{border-color:var(--gold);color:var(--gold)}
+  .check{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+    background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:system-ui;font-size:16px;z-index:2}
+  .card.done .check{background:var(--red);border-color:var(--red2)}
+  .card.done .check::after{content:"✓"}
+  .stamp{display:none;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;
+    font-family:system-ui;font-weight:800;letter-spacing:.2em;font-size:20px;color:#fff;border:3px solid #fff;padding:4px 12px;border-radius:6px}
+  .card.done .stamp{display:block}
+  .imgbtn{position:absolute;top:12px;left:12px;z-index:3;font-family:system-ui;font-size:11px;background:rgba(0,0,0,.6);
+    color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 7px;cursor:pointer;opacity:0;transition:opacity .2s}
+  .card:hover .imgbtn{opacity:1}
+  .hidden{display:none!important}
+  .card.drop{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .imgbtn{opacity:.85!important}
+  .imgerr{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:system-ui;font-size:11px;color:var(--gold)}
+  .tip{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px;padding:10px 20px 0}
+  .tip b{color:var(--text)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+  .pk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(420px,100%);font-family:system-ui,sans-serif}
+  .pk h3{margin:0 0 14px;font-weight:600}
+  .pk input[type=url]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+  .pk button,.pkbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .pkbtn{display:block;text-align:center;background:var(--red);border-color:var(--red2)}
+  .pk .primary{background:var(--red);border-color:var(--red2)}
+  .pk .or{color:var(--muted);font-size:12px;text-align:center;margin:12px 0 8px}
+  .pk .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  footer{text-align:center;color:var(--muted);font-family:system-ui;font-size:12px;padding:20px}
+  .reward{color:var(--gold)}
+  .dlc{font:700 11px system-ui;letter-spacing:.06em;vertical-align:middle;padding:2px 6px;border-radius:4px;border:1px solid var(--gold);color:var(--gold);margin-left:6px}
+  /* Defeated in color: keep the art, mark the win with a red frame and the check */
+  .colorful .card.done,.colorful .card.done:hover{filter:none;opacity:1;border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+  .colorful .card.done .stamp{display:none}
+  .controls button[aria-pressed=true]{background:var(--red);border-color:var(--red2)}
+</style>
+<style>
+  :root{--red:#a8842c;--red2:#f0cf6e;--gold:#d8c9a0;--bg:#0c0b09;--panel:#17150f;--panel2:#201d15;--line:#3a3423}
+  body{background:radial-gradient(ellipse at top,#2a2410 0%,var(--bg) 55%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Elden <span>Ring</span></h1>
+  <div class="sub">Boss Checklist — base game and Shadow of the Erdtree</div>
+  <div class="progress">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="count"><span id="countText">0 / 0 defeated</span><span id="pct">0%</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button data-act="all" class="on">All</button>
+  <button data-act="base">Base game</button>
+  <button data-act="dlc">Shadow of the Erdtree</button>
+  <select id="status">
+    <option value="all">All bosses</option>
+    <option value="todo">Not defeated</option>
+    <option value="done">Defeated</option>
+    <option value="req">Required only</option>
+  </select>
+  <input id="search" type="search" placeholder="Search name, location or reward…">
+  <button id="colorMode" type="button" aria-pressed="false" title="Keep defeated bosses in full color">Defeated in color</button>
+  <button id="reset">Reset progress</button>
+  <button onclick="exportPage()" title="Download this page with your photos and checks built in — open it on any computer">Save page with my photos</button>
+  <button onclick="exportData()">Back up</button>
+  <button onclick="document.getElementById('impFile').click()">Restore</button>
+  <input id="impFile" type="file" accept="application/json" class="hidden" onchange="this.files[0]&&importData(this.files[0]);this.value=''">
+</div>
+<div class="tip">📷 To add a photo: hover a boss and <b>paste</b> (Ctrl/⌘+V) a copied image or screenshot, <b>drag</b> an image onto it, or click <b>add image</b>.</div>
+
+<div id="picker" class="overlay hidden">
+  <div class="pk">
+    <h3>Image for <span id="pkTitle"></span></h3>
+    <label class="pkbtn">Choose image file…<input id="pkFile" type="file" accept="image/*" class="hidden"></label>
+    <div class="or">or paste an image link (some sites, like the wiki, block this — copying the image itself always works)</div>
+    <input id="pkUrl" type="url" placeholder="https://…">
+    <div class="row"><button id="pkSave" class="primary">Save link</button><button id="pkRemove">Remove image</button><button id="pkClose">Cancel</button></div>
+  </div>
+</div>
+
+<main id="main"></main>
+<footer>Pictures: fan wikis (Fandom, wiki.gg). Progress is saved in your browser (localStorage) — no database. Use “Back up” to save your checks and photos to a file.</footer>
+
+<script id="seed">window.SEED=null;</script>
+<script>
+// name, act, location, required(true/false), note
+// Boss list: name, section, location, main path (true/false), note, reward
+const SECTIONS = [["s0", "Limgrave", "base"], ["s1", "Weeping Peninsula", "base"], ["s2", "Stormhill", "base"], ["s3", "Stormveil Castle", "base"], ["s4", "Liurnia of the Lakes", "base"], ["s5", "Caelid", "base"], ["s6", "Dragonbarrow", "base"], ["s7", "Altus Plateau", "base"], ["s8", "Capital Outskirts", "base"], ["s9", "Leyndell, Royal Capital", "base"], ["s10", "Leyndell, Ashen Capital", "base"], ["s11", "Mt. Gelmir", "base"], ["s12", "Forbidden Lands", "base"], ["s13", "Mountaintops of the Giants", "base"], ["s14", "Consecrated Snowfield", "base"], ["s15", "Miquella's Haligtree", "base"], ["s16", "Crumbling Farum Azula", "base"], ["s17", "Underground", "base"], ["s18", "Gravesite Plain", "dlc"], ["s19", "Scadu Altus", "dlc"], ["s20", "Shadow Keep", "dlc"], ["s21", "Scaduview", "dlc"], ["s22", "Abyssal Woods", "dlc"], ["s23", "Cerulean Coast", "dlc"], ["s24", "Ancient Ruins of Rauh", "dlc"], ["s25", "Jagged Peak", "dlc"], ["s26", "Enir-Ilim", "dlc"]];
+const BOSSES = [
+  ["Soldier of Godrick", "s0", "Cave of Knowledge", false, "", ""],
+  ["Ulcerated Tree Spirit (Limgrave)", "s0", "Stranded Graveyard", false, "", ""],
+  ["Tree Sentinel (Limgrave)", "s0", "Church of Elleh", false, "", ""],
+  ["Erdtree Burial Watchdog (Limgrave)", "s0", "Stormfoot Catacombs", false, "", ""],
+  ["Beastman of Farum Azula", "s0", "Groveside Cave", false, "", ""],
+  ["Demi-Human Chief Duo", "s0", "Coastal Cave", false, "", ""],
+  ["Flying Dragon Agheel", "s0", "Agheel Lake North", false, "", ""],
+  ["Stonedigger Troll (Limgrave)", "s0", "Limgrave Tunnels", false, "", ""],
+  ["Patches", "s0", "Murkwater Cave", false, "", ""],
+  ["Grave Warden Duelist (Limgrave)", "s0", "Murkwater Catacombs", false, "", ""],
+  ["Night's Cavalry (Limgrave)", "s0", "Agheel Lake North", false, "", ""],
+  ["Mad Pumpkin Head", "s0", "Agheel Lake South", false, "", ""],
+  ["Bloodhound Knight Darriwil", "s0", "Agheel Lake South (evergaol)", false, "", ""],
+  ["Night's Cavalry (Weeping Peninsula)", "s1", "Castle Morne Rampart", false, "", ""],
+  ["Deathbird (Weeping Peninsula)", "s1", "Castle Morne Rampart", false, "", ""],
+  ["Leonine Misbegotten", "s1", "Castle Morne", false, "", ""],
+  ["Erdtree Burial Watchdog (Weeping Peninsula)", "s1", "Impaler's Catacombs", false, "", ""],
+  ["Runebear", "s1", "Earthbore Cave", false, "", ""],
+  ["Scaly Misbegotten", "s1", "Morne Tunnel", false, "", ""],
+  ["Erdtree Avatar (Weeping Peninsula)", "s1", "Church of Pilgrimage", false, "", ""],
+  ["Cemetery Shade (Weeping Peninsula)", "s1", "Tombsward Catacombs", false, "", ""],
+  ["Miranda the Blighted Bloom", "s1", "Tombsward Cave", false, "", ""],
+  ["Ancient Hero of Zamor (Weeping Peninsula)", "s1", "Weeping Evergaol", false, "", ""],
+  ["Crucible Knight", "s2", "Stormhill Evergaol", false, "", ""],
+  ["Bell Bearing Hunter (Stormhill)", "s2", "Warmaster's Shack", false, "", ""],
+  ["Deathbird (Stormhill)", "s2", "Warmaster's Shack", false, "", ""],
+  ["Black Knife Assassin (Stormhill)", "s2", "Deathtouched Catacombs", false, "", ""],
+  ["Guardian Golem", "s2", "Highroad Cave", false, "", ""],
+  ["Tibia Mariner (Stormhill)", "s2", "Summonwater Village", false, "", ""],
+  ["Margit, the Fell Omen", "s3", "Castleward Tunnel", true, "", ""],
+  ["Grafted Scion", "s3", "Stormveil Castle", false, "", ""],
+  ["Godrick the Grafted", "s3", "Secluded Cell", true, "", ""],
+  ["Cleanrot Knight", "s4", "Stillwater Cave", false, "", ""],
+  ["Erdtree Burial Watchdog (Liurnia)", "s4", "Cliffbottom Catacombs", false, "", ""],
+  ["Night's Cavalry (Liurnia)", "s4", "Gate Town Bridge", false, "", ""],
+  ["Tibia Mariner (Liurnia)", "s4", "Artist's Shack", false, "", ""],
+  ["Bell Bearing Hunter (Liurnia)", "s4", "Church of Vows", false, "", ""],
+  ["Adan, Thief of Fire", "s4", "Malefactor's Evergaol", false, "", ""],
+  ["Bloodhound Knight", "s4", "Lakeside Crystal Cave", false, "", ""],
+  ["Deathbird (Liurnia)", "s4", "Scenic Isle", false, "", ""],
+  ["Death Rite Bird (Liurnia)", "s4", "Gate Town North", false, "", ""],
+  ["Omenkiller", "s4", "Village of the Albinaurics", false, "", ""],
+  ["Erdtree Avatar (West Liurnia)", "s4", "Revenger's Shack", false, "", ""],
+  ["Spirit-Caller Snail (Liurnia)", "s4", "Road's End Catacombs", false, "", ""],
+  ["Bols, Carian Knight", "s4", "Cuckoo's Evergaol", false, "", ""],
+  ["Glintstone Dragon Smarag", "s4", "Raya Lucaria Gate", false, "", ""],
+  ["Crystalian Duo (Liurnia)", "s4", "Academy Crystal Cave", false, "", ""],
+  ["Glintstone Dragon Adula (Moonlight Altar)", "s4", "Moonlight Altar", false, "", ""],
+  ["Alecto, Black Knife Ringleader", "s4", "Ringleader's Evergaol", false, "", ""],
+  ["Red Wolf of Radagon", "s4", "Raya Lucaria Academy", false, "", ""],
+  ["Rennala, Queen of the Full Moon", "s4", "Raya Lucaria Academy", true, "", ""],
+  ["Crystalian", "s4", "Raya Lucaria Crystal Tunnel", false, "", ""],
+  ["Night's Cavalry (Bellum Highway)", "s4", "Bellum Highway", false, "", ""],
+  ["Erdtree Avatar (East Liurnia)", "s4", "Mausoleum Compound", false, "", ""],
+  ["Cemetery Shade (Liurnia)", "s4", "Black Knife Catacombs", false, "", ""],
+  ["Black Knife Assassin (Liurnia)", "s4", "Black Knife Catacombs", false, "", ""],
+  ["Royal Revenant", "s4", "Kingsrealm Ruins", false, "", ""],
+  ["Royal Knight Loretta", "s4", "Caria Manor", false, "", ""],
+  ["Glintstone Dragon Adula (Three Sisters)", "s4", "Cathedral of Manus Celes", false, "", ""],
+  ["Onyx Lord (Liurnia)", "s4", "Royal Grave Evergaol", false, "", ""],
+  ["Magma Wyrm Makar", "s4", "Ruin-Strewn Precipice", false, "", ""],
+  ["Putrid Avatar (Caelid)", "s5", "Smoldering Church", false, "", ""],
+  ["Erdtree Burial Watchdog Duo", "s5", "Minor Erdtree Catacombs", false, "", ""],
+  ["Mad Pumpkin Head Duo", "s5", "Caelem Ruins", false, "", ""],
+  ["Magma Wyrm (Caelid)", "s5", "Gael Tunnel", false, "", ""],
+  ["Frenzied Duelist", "s5", "Gaol Cave", false, "", ""],
+  ["Cleanrot Knight Duo", "s5", "Abandoned Cave", false, "", ""],
+  ["Decaying Ekzykes", "s5", "Caelid Highway South", false, "", ""],
+  ["Cemetery Shade (Caelid)", "s5", "Caelid Catacombs", false, "", ""],
+  ["Night's Cavalry (Caelid)", "s5", "Southern Aeonia Swamp Bank", false, "", ""],
+  ["Death Rite Bird (Caelid)", "s5", "Southern Aeonia Swamp Bank", false, "", ""],
+  ["Crucible Knight & Misbegotten Warrior", "s5", "Redmane Castle", false, "", ""],
+  ["Starscourge Radahn", "s5", "Redmane Castle", true, "", ""],
+  ["Putrid Tree Spirit (Caelid)", "s5", "War-Dead Catacombs", false, "", ""],
+  ["Commander O'Neil", "s5", "Swamp of Aeonia", false, "", ""],
+  ["Nox Swordstress & Nox Priest", "s5", "Sellia, Town of Sorcery", false, "", ""],
+  ["Fallingstar Beast (Caelid)", "s5", "Sellia Crystal Tunnel", false, "", ""],
+  ["Putrid Crystalian Trio", "s5", "Sellia Hideaway", false, "", ""],
+  ["Battlemage Hugues", "s6", "Sellia Evergaol", false, "", ""],
+  ["Bell Bearing Hunter (Dragonbarrow)", "s6", "Isolated Merchant's Shack", false, "", ""],
+  ["Godskin Apostle (Divine Tower of Caelid)", "s6", "Divine Tower of Caelid", false, "", ""],
+  ["Putrid Avatar (Dragonbarrow)", "s6", "Dragonbarrow Fork", false, "", ""],
+  ["Beastman of Farum Azula Duo", "s6", "Dragonbarrow Cave", false, "", ""],
+  ["Flying Dragon Greyll", "s6", "Farum Greatbridge", false, "", ""],
+  ["Night's Cavalry (Dragonbarrow)", "s6", "Lenne's Rise", false, "", ""],
+  ["Black Blade Kindred (Dragonbarrow)", "s6", "Bestial Sanctum", false, "", ""],
+  ["Ancient Dragon Lansseax", "s7", "Altus Plateau", false, "", ""],
+  ["Necromancer Garris", "s7", "Sage's Cave", false, "", ""],
+  ["Black Knife Assassin (Sage's Cave)", "s7", "Sage's Cave", false, "", ""],
+  ["Perfumer Tricia & Misbegotten Warrior", "s7", "Unsightly Catacombs", false, "", ""],
+  ["Tibia Mariner (Altus Plateau)", "s7", "Wyndham Ruins", false, "", ""],
+  ["Erdtree Burial Watchdog (Altus Plateau)", "s7", "Wyndham Catacombs", false, "", ""],
+  ["Stonedigger Troll (Altus Plateau)", "s7", "Old Altus Tunnel", false, "", ""],
+  ["Elemer of the Briar", "s7", "Shaded Castle", false, "", ""],
+  ["Demi-Human Queen Gilika", "s7", "Lux Ruins", false, "", ""],
+  ["Godefroy the Grafted", "s7", "Golden Lineage Evergaol", false, "", ""],
+  ["Night's Cavalry (Altus Plateau)", "s7", "Altus Highway Junction", false, "", ""],
+  ["Fallingstar Beast (Altus Plateau)", "s7", "South of the Tree Sentinel Duo", false, "", ""],
+  ["Omenkiller & Miranda the Blighted Bloom", "s7", "Perfumer's Grotto", false, "", ""],
+  ["Crystalian Duo (Altus Plateau)", "s7", "Altus Tunnel", false, "", ""],
+  ["Wormface", "s7", "Woodfolk Ruins", false, "", ""],
+  ["Sanguine Noble", "s7", "Writheblood Ruins", false, "", ""],
+  ["Godskin Apostle (Windmill Village)", "s7", "Windmill Village", false, "", ""],
+  ["Black Knife Assassin (Sainted Hero's Grave)", "s7", "Sainted Hero's Grave", false, "", ""],
+  ["Ancient Hero of Zamor (Altus Plateau)", "s7", "Sainted Hero's Grave", false, "", ""],
+  ["Tree Sentinel Duo", "s8", "Outer Wall Phantom Tree", false, "", ""],
+  ["Onyx Lord (Altus Plateau)", "s8", "Sealed Tunnel", false, "", ""],
+  ["Deathbird (Capital Outskirts)", "s8", "Hermit Merchant's Shack", false, "", ""],
+  ["Bell Bearing Hunter (Capital Outskirts)", "s8", "Hermit Merchant's Shack", false, "", ""],
+  ["Grave Warden Duelist (Capital Outskirts)", "s8", "Auriza Side Tomb", false, "", ""],
+  ["Crucible Knight & Crucible Knight Ordovis", "s8", "Auriza Hero's Grave", false, "", ""],
+  ["Draconic Tree Sentinel (Capital Outskirts)", "s8", "Outer Wall Battleground", false, "", ""],
+  ["Godfrey, First Elden Lord (Golden Shade)", "s9", "Leyndell, Royal Capital", false, "", ""],
+  ["Morgott, the Omen King", "s9", "Leyndell, Royal Capital", true, "", ""],
+  ["Esgar, Priest of Blood", "s9", "Leyndell Catacombs", false, "", ""],
+  ["Mohg, the Omen", "s9", "Subterranean Shunning-Grounds", false, "", ""],
+  ["Fell Twins", "s9", "Divine Bridge", false, "", ""],
+  ["Sir Gideon Ofnir, the All-Knowing", "s10", "Leyndell, Ashen Capital", true, "", ""],
+  ["Godfrey, First Elden Lord (Hoarah Loux)", "s10", "Leyndell, Ashen Capital", true, "", ""],
+  ["Radagon of the Golden Order", "s10", "Elden Throne", true, "", ""],
+  ["Elden Beast", "s10", "Elden Throne", true, "", ""],
+  ["Red Wolf of the Champion", "s11", "Gelmir Hero's Grave", false, "", ""],
+  ["Demi-Human Queen Margot", "s11", "Volcano Cave", false, "", ""],
+  ["Full-Grown Fallingstar Beast", "s11", "Mt. Gelmir", false, "", ""],
+  ["Ulcerated Tree Spirit (Mt. Gelmir)", "s11", "Road of Iniquity", false, "", ""],
+  ["Godskin Noble (Volcano Manor)", "s11", "Volcano Manor", false, "", ""],
+  ["Rykard, Lord of Blasphemy", "s11", "Volcano Manor", true, "", ""],
+  ["Kindred of Rot Duo", "s11", "Seethewater Cave", false, "", ""],
+  ["Magma Wyrm (Mt. Gelmir)", "s11", "Seethewater Terminus", false, "", ""],
+  ["Demi-Human Queen Maggie", "s11", "Hermit Village", false, "", ""],
+  ["Abductor Virgins", "s11", "Subterranean Inquisition Chamber", false, "", ""],
+  ["Night's Cavalry (Forbidden Lands)", "s12", "Forbidden Lands", false, "", ""],
+  ["Black Blade Kindred (Forbidden Lands)", "s12", "Forbidden Lands", false, "", ""],
+  ["Ulcerated Tree Spirit (Mountaintops)", "s13", "Giants' Mountaintop Catacombs", false, "", ""],
+  ["Death Rite Bird (Mountaintops)", "s13", "Mountaintops of the Giants", false, "", ""],
+  ["Commander Niall", "s13", "Castle Sol", false, "", ""],
+  ["Erdtree Avatar (Mountaintops)", "s13", "Mountaintops of the Giants", false, "", ""],
+  ["Borealis the Freezing Fog", "s13", "Freezing Lake", false, "", ""],
+  ["Spirit-Caller Snail (Mountaintops)", "s13", "Spiritcaller Cave", false, "", ""],
+  ["Vyke, Knight of the Roundtable", "s13", "Lord Contender's Evergaol", false, "", ""],
+  ["Ancient Hero of Zamor (Mountaintops)", "s13", "Giant-Conquering Hero's Grave", false, "", ""],
+  ["Godskin Apostle & Godskin Noble", "s13", "Spiritcaller Cave", false, "", ""],
+  ["Fire Giant", "s13", "Flame Peak", true, "", ""],
+  ["Stray Mimic Tear", "s14", "Hidden Path to the Haligtree", false, "", ""],
+  ["Putrid Grave Warden Duelist", "s14", "Consecrated Snowfield Catacombs", false, "", ""],
+  ["Night's Cavalry Duo", "s14", "Consecrated Snowfield", false, "", ""],
+  ["Astel, Stars of Darkness", "s14", "Yelough Anix Tunnel", false, "", ""],
+  ["Great Wyrm Theodorix", "s14", "Consecrated Snowfield", false, "", ""],
+  ["Misbegotten Crusader", "s14", "Cave of the Forlorn", false, "", ""],
+  ["Putrid Avatar (Consecrated Snowfield)", "s14", "Consecrated Snowfield", false, "", ""],
+  ["Death Rite Bird (Consecrated Snowfield)", "s14", "Consecrated Snowfield", false, "", ""],
+  ["Loretta, Knight of the Haligtree", "s15", "Miquella's Haligtree", false, "", ""],
+  ["Malenia, Blade of Miquella", "s15", "Elphael, Brace of the Haligtree", false, "", ""],
+  ["Godskin Duo", "s16", "Crumbling Farum Azula", true, "", ""],
+  ["Dragonlord Placidusax", "s16", "Crumbling Farum Azula", false, "", ""],
+  ["Maliketh, the Black Blade", "s16", "Crumbling Farum Azula", true, "", ""],
+  ["Dragonkin Soldier (Siofra River)", "s17", "Siofra River", false, "", ""],
+  ["Ancestor Spirit", "s17", "Siofra River", false, "", ""],
+  ["Mimic Tear", "s17", "Nokron, Eternal City", false, "", ""],
+  ["Regal Ancestor Spirit", "s17", "Nokron, Eternal City", false, "", ""],
+  ["Valiant Gargoyles", "s17", "Nokron, Eternal City", false, "", ""],
+  ["Mohg, Lord of Blood", "s17", "Mohgwyn Palace", false, "", ""],
+  ["Dragonkin Soldier of Nokstella", "s17", "Ainsel River", false, "", ""],
+  ["Dragonkin Soldier (Lake of Rot)", "s17", "Lake of Rot", false, "", ""],
+  ["Astel, Naturalborn of the Void", "s17", "Lake of Rot", false, "", ""],
+  ["Crucible Knight Siluria", "s17", "Deeproot Depths", false, "", ""],
+  ["Fia's Champions", "s17", "Deeproot Depths", false, "", ""],
+  ["Lichdragon Fortissax", "s17", "Deeproot Depths", false, "", ""],
+  ["Knight of the Solitary Gaol", "s18", "Gravesite Plain", false, "", ""],
+  ["Ghostflame Dragon (Gravesite Plain)", "s18", "Gravesite Plain", false, "", ""],
+  ["Demi-Human Swordmaster Onze", "s18", "Belurat Gaol", false, "", ""],
+  ["Divine Beast Dancing Lion", "s18", "Belurat, Tower Settlement", true, "", ""],
+  ["Chief Bloodfiend", "s18", "Rivermouth Cave", false, "", ""],
+  ["Ancient Dragon-Man", "s18", "Dragon's Pit", false, "", ""],
+  ["Death Knight (Fog Rift Catacombs)", "s18", "Fog Rift Catacombs", false, "", ""],
+  ["Blackgaol Knight", "s18", "Western Nameless Mausoleum", false, "", ""],
+  ["Furnace Golem", "s18", "Gravesite Plain", false, "", ""],
+  ["Red Bear", "s18", "Northern Nameless Mausoleum", false, "", ""],
+  ["Rellana, Twin Moon Knight", "s19", "Castle Ensis", true, "", ""],
+  ["Black Knight Garrew", "s19", "Scadu Altus", false, "", ""],
+  ["Ralva the Great Red Bear", "s19", "Scadu Altus", false, "", ""],
+  ["Dryleaf Dane", "s19", "Moorth Ruins", false, "", ""],
+  ["Ghostflame Dragon (Scadu Altus)", "s19", "Moorth Highway", false, "", ""],
+  ["Black Knight Edredd", "s19", "Fort of Reprimand", false, "", ""],
+  ["Curseblade Labirith", "s19", "Bonny Gaol", false, "", ""],
+  ["Metyr, Mother of Fingers", "s19", "Finger Ruins of Miyr", false, "", ""],
+  ["Count Ymir, Mother of Fingers", "s19", "Cathedral of Manus Metyr", false, "", ""],
+  ["Golden Hippopotamus", "s20", "Shadow Keep", false, "", ""],
+  ["Messmer the Impaler", "s20", "Shadow Keep", true, "", ""],
+  ["Commander Gaius", "s21", "Scaduview", true, "", ""],
+  ["Scadutree Avatar", "s21", "Scadutree Base", true, "", ""],
+  ["Tree Sentinel Duo (Hinterland)", "s21", "Hinterland", false, "", ""],
+  ["Fallingstar Beast (Hinterland)", "s21", "Hinterland", false, "", ""],
+  ["Rakshasa", "s22", "Eastern Nameless Mausoleum", false, "", ""],
+  ["Jori, Elder Inquisitor", "s22", "Darklight Catacombs", false, "", ""],
+  ["Midra, Lord of Frenzied Flame", "s22", "Midra's Manse", false, "", ""],
+  ["Demi-Human Queen Marigga", "s23", "Cerulean Coast", false, "", ""],
+  ["Dancer of Ranah", "s23", "Southern Nameless Mausoleum", false, "", ""],
+  ["Ghostflame Dragon (Cerulean Coast)", "s23", "Cerulean Coast", false, "", ""],
+  ["Putrescent Knight", "s23", "Stone Coffin Fissure", false, "", ""],
+  ["Death Rite Bird (Charo's Hidden Grave)", "s23", "Charo's Hidden Grave", false, "", ""],
+  ["Lamenter", "s23", "Lamenter's Gaol", false, "", ""],
+  ["Tibia Mariner (Charo's Hidden Grave)", "s23", "Charo's Hidden Grave", false, "", ""],
+  ["Rugalea the Great Red Bear", "s24", "Rauh Base", false, "", ""],
+  ["Death Knight (Scorpion River Catacombs)", "s24", "Scorpion River Catacombs", false, "", ""],
+  ["Divine Beast Dancing Lion (Rauh)", "s24", "Ancient Ruins of Rauh", false, "", ""],
+  ["Romina, Saint of the Bud", "s24", "Church of the Bud", true, "", ""],
+  ["Jagged Peak Drake", "s25", "Dragon's Pit Terminus", false, "", ""],
+  ["Jagged Peak Drake Duo", "s25", "Jagged Peak", false, "", ""],
+  ["Ancient Dragon Senessax", "s25", "Jagged Peak", false, "", ""],
+  ["Bayle the Dread", "s25", "Jagged Peak Summit", false, "", ""],
+  ["Leda and Allies", "s26", "Enir-Ilim", false, "", ""],
+  ["Promised Consort Radahn", "s26", "Enir-Ilim", true, "", ""]
+];
+const REWARDS = Object.fromEntries(BOSSES.filter(b=>b[5]).map(b=>[b[0],b[5]]));
+// Boss pictures from fan wikis. A photo you add yourself takes priority.
+const WIKI_IMG = {
+"Soldier of Godrick": "https://static.wikia.nocookie.net/eldenring/images/8/8a/ER_Boss_Soldier_of_Godrick_%28Cave_of_Knowledge%29_Closeup.png",
+"Ulcerated Tree Spirit (Limgrave)": "https://static.wikia.nocookie.net/eldenring/images/8/80/ER_Stormveil_Castle_Ulcerated_Tree_Spirit.png",
+"Tree Sentinel (Limgrave)": "https://static.wikia.nocookie.net/eldenring/images/c/cf/ER_Tree_Sentinel_w_Greatshield.jpg",
+"Erdtree Burial Watchdog (Limgrave)": "https://static.wikia.nocookie.net/eldenring/images/6/6a/ER_Erdtree_Burial_Watchdog_w_Sword.png",
+"Beastman of Farum Azula": "https://static.wikia.nocookie.net/eldenring/images/2/2d/ER_Beastman.png",
+"Demi-Human Chief Duo": "https://static.wikia.nocookie.net/eldenring/images/c/c6/ER_Boss_Demi-human_Chiefs_%28Coastal_Cave%29_Closeup.png",
+"Flying Dragon Agheel": "https://static.wikia.nocookie.net/eldenring/images/0/0d/ER_Boss_Flying_Dragon_Agheel_Closeup.png",
+"Stonedigger Troll (Limgrave)": "https://static.wikia.nocookie.net/eldenring/images/2/22/ER_Boss_Stonedigger_Troll_%28Limgrave_Tunnels%29_Closeup.png",
+"Patches": "https://static.wikia.nocookie.net/eldenring/images/5/5a/ER_NPC_Patches_%28Murkwater_Cave%29_%281.1%29.png",
+"Grave Warden Duelist (Limgrave)": "https://static.wikia.nocookie.net/eldenring/images/b/b7/ER_Grave_Warden_Duelist_Murkwater_Catacombs.png",
+"Night's Cavalry (Limgrave)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Mad Pumpkin Head": "https://static.wikia.nocookie.net/eldenring/images/6/6f/ER_Mad_Pumpkin_Head_w_Flail.png",
+"Bloodhound Knight Darriwil": "https://static.wikia.nocookie.net/eldenring/images/1/1b/ER_Bloodhound_Knight_Darriwil.jpg",
+"Night's Cavalry (Weeping Peninsula)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Deathbird (Weeping Peninsula)": "https://static.wikia.nocookie.net/eldenring/images/7/75/Limgrave_Deathbird.png",
+"Leonine Misbegotten": "https://static.wikia.nocookie.net/eldenring/images/c/c4/ER_Boss_Leonine_Misbegotten_%281.1%29.png",
+"Erdtree Burial Watchdog (Weeping Peninsula)": "https://static.wikia.nocookie.net/eldenring/images/6/6a/ER_Erdtree_Burial_Watchdog_w_Sword.png",
+"Runebear": "https://static.wikia.nocookie.net/eldenring/images/1/18/ER_Runebear.png",
+"Scaly Misbegotten": "https://static.wikia.nocookie.net/eldenring/images/4/40/ER_Scaly_Misbegotten_Boss.jpeg",
+"Erdtree Avatar (Weeping Peninsula)": "https://static.wikia.nocookie.net/eldenring/images/9/9c/Eldenringerdtreeavatar.jpg",
+"Cemetery Shade (Weeping Peninsula)": "https://static.wikia.nocookie.net/eldenring/images/8/8a/ER_Cemetery_Shade_Gelmir.jpeg",
+"Miranda the Blighted Bloom": "https://static.wikia.nocookie.net/eldenring/images/f/fd/ER_Boss_Omenkiller_%26_Miranda_the_Blighted_Bloom.png",
+"Ancient Hero of Zamor (Weeping Peninsula)": "https://static.wikia.nocookie.net/eldenring/images/1/18/ER_Zamor_Weeping_Evergaol.jpeg",
+"Crucible Knight": "https://static.wikia.nocookie.net/eldenring/images/2/23/ER_Crucible_Axe_Knight.jpg",
+"Bell Bearing Hunter (Stormhill)": "https://static.wikia.nocookie.net/eldenring/images/d/d5/ER_Bell_Bearing_Hunter_Church_of_Vows.png",
+"Deathbird (Stormhill)": "https://static.wikia.nocookie.net/eldenring/images/7/75/Limgrave_Deathbird.png",
+"Black Knife Assassin (Stormhill)": "https://static.wikia.nocookie.net/eldenring/images/3/36/ER_Black_Knife_Assassin_Leyndell.jpeg",
+"Guardian Golem": "https://static.wikia.nocookie.net/eldenring/images/d/d7/ER_Golem_w_Halberd.jpg",
+"Tibia Mariner (Stormhill)": "https://static.wikia.nocookie.net/eldenring/images/7/7c/ER_Boss_Tibia_Mariner_%281.1%29.png",
+"Margit, the Fell Omen": "https://static.wikia.nocookie.net/eldenring/images/d/d0/ER_Margit_Boss.png",
+"Grafted Scion": "https://static.wikia.nocookie.net/eldenring/images/9/9b/ER_Grafted_Scion.png",
+"Godrick the Grafted": "https://static.wikia.nocookie.net/eldenring/images/4/43/ER_Godrick_the_Grafted.jpg",
+"Cleanrot Knight": "https://static.wikia.nocookie.net/eldenring/images/1/1e/ER_Cleanrot_Knight_w_Halo_Scythe.jpg",
+"Erdtree Burial Watchdog (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/6/6a/ER_Erdtree_Burial_Watchdog_w_Sword.png",
+"Night's Cavalry (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Tibia Mariner (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/7/7c/ER_Boss_Tibia_Mariner_%281.1%29.png",
+"Bell Bearing Hunter (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/d/d5/ER_Bell_Bearing_Hunter_Church_of_Vows.png",
+"Adan, Thief of Fire": "https://static.wikia.nocookie.net/eldenring/images/4/4e/ER_Adan%2C_Thief_of_Fire.png",
+"Bloodhound Knight": "https://static.wikia.nocookie.net/eldenring/images/d/da/ER_Bloodhound_Knight.png",
+"Deathbird (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/7/75/Limgrave_Deathbird.png",
+"Death Rite Bird (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/a/ae/DRB_-_Ghostflame_Ignition.png",
+"Omenkiller": "https://static.wikia.nocookie.net/eldenring/images/4/4c/ER_Enemy_Omenkiller.png",
+"Erdtree Avatar (West Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/9/9c/Eldenringerdtreeavatar.jpg",
+"Spirit-Caller Snail (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/a/a2/ER_Spiritcaller_Snail_Enemy_2.jpeg",
+"Bols, Carian Knight": "https://static.wikia.nocookie.net/eldenring/images/2/20/ER_Bols%2C_Carian_Knight.png",
+"Glintstone Dragon Smarag": "https://static.wikia.nocookie.net/eldenring/images/6/6d/ER_Glintstone_Dragon_Smarag.png",
+"Crystalian Duo (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/6/64/ER_Crystalian_Spear.jpeg",
+"Glintstone Dragon Adula (Moonlight Altar)": "https://static.wikia.nocookie.net/eldenring/images/b/b8/ER_Glintstone_Dragon_Adula.png",
+"Alecto, Black Knife Ringleader": "https://static.wikia.nocookie.net/eldenring/images/d/db/ER_Alecto.jpeg",
+"Red Wolf of Radagon": "https://static.wikia.nocookie.net/eldenring/images/4/43/ER_Red_Wolf_of_Radagon.png",
+"Rennala, Queen of the Full Moon": "https://static.wikia.nocookie.net/eldenring/images/f/f5/Queen_Rennala.webp",
+"Crystalian": "https://static.wikia.nocookie.net/eldenring/images/6/64/ER_Crystalian_Spear.jpeg",
+"Night's Cavalry (Bellum Highway)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Erdtree Avatar (East Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/9/9c/Eldenringerdtreeavatar.jpg",
+"Cemetery Shade (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/8/8a/ER_Cemetery_Shade_Gelmir.jpeg",
+"Black Knife Assassin (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/3/36/ER_Black_Knife_Assassin_Leyndell.jpeg",
+"Royal Revenant": "https://static.wikia.nocookie.net/eldenring/images/6/63/ER_Royal_Revenant.png",
+"Royal Knight Loretta": "https://static.wikia.nocookie.net/eldenring/images/3/3d/Loretta.png",
+"Glintstone Dragon Adula (Three Sisters)": "https://static.wikia.nocookie.net/eldenring/images/b/b8/ER_Glintstone_Dragon_Adula.png",
+"Onyx Lord (Liurnia)": "https://static.wikia.nocookie.net/eldenring/images/5/59/ER_Onyx_Lord.png",
+"Magma Wyrm Makar": "https://static.wikia.nocookie.net/eldenring/images/6/6a/ER_Magma_Wyrm_Makar.png",
+"Putrid Avatar (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Putrid_Avatar_Caelid.png",
+"Erdtree Burial Watchdog Duo": "https://static.wikia.nocookie.net/eldenring/images/6/6a/ER_Erdtree_Burial_Watchdog_w_Sword.png",
+"Mad Pumpkin Head Duo": "https://static.wikia.nocookie.net/eldenring/images/6/6f/ER_Mad_Pumpkin_Head_w_Flail.png",
+"Magma Wyrm (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/3/33/ER_Magma_Wyrm_Gael_Tunnel.png",
+"Frenzied Duelist": "https://static.wikia.nocookie.net/eldenring/images/6/60/ER_Frenzied_Duelist.png",
+"Cleanrot Knight Duo": "https://static.wikia.nocookie.net/eldenring/images/1/1e/ER_Cleanrot_Knight_w_Halo_Scythe.jpg",
+"Decaying Ekzykes": "https://static.wikia.nocookie.net/eldenring/images/9/94/ER_Decaying_Ekzykes.png",
+"Cemetery Shade (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/8/8a/ER_Cemetery_Shade_Gelmir.jpeg",
+"Night's Cavalry (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Death Rite Bird (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/a/ae/DRB_-_Ghostflame_Ignition.png",
+"Crucible Knight & Misbegotten Warrior": "https://static.wikia.nocookie.net/eldenring/images/2/23/ER_Crucible_Axe_Knight.jpg",
+"Starscourge Radahn": "https://static.wikia.nocookie.net/eldenring/images/6/68/ER_Starscourge_Radahn.png",
+"Putrid Tree Spirit (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/7/7d/ER_Elphael_Putrid_Tree_Spirit.png",
+"Commander O'Neil": "https://static.wikia.nocookie.net/eldenring/images/b/bc/ER_Commander_O%27Neil.png",
+"Nox Swordstress & Nox Priest": "https://static.wikia.nocookie.net/eldenring/images/f/f2/ER_Nox_Swordstress.png",
+"Fallingstar Beast (Caelid)": "https://static.wikia.nocookie.net/eldenring/images/0/07/ER_Fallingstar_Beast_Sellia_Crystal_Tunnel.png",
+"Putrid Crystalian Trio": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Putrid_Crystalian_Staff.jpeg",
+"Battlemage Hugues": "https://static.wikia.nocookie.net/eldenring/images/8/82/ER_Battlemage.png",
+"Bell Bearing Hunter (Dragonbarrow)": "https://static.wikia.nocookie.net/eldenring/images/d/d5/ER_Bell_Bearing_Hunter_Church_of_Vows.png",
+"Godskin Apostle (Divine Tower of Caelid)": "https://static.wikia.nocookie.net/eldenring/images/4/41/ER_Render_Godskin_Apostle.png",
+"Putrid Avatar (Dragonbarrow)": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Putrid_Avatar_Caelid.png",
+"Beastman of Farum Azula Duo": "https://static.wikia.nocookie.net/eldenring/images/2/2d/ER_Beastman.png",
+"Flying Dragon Greyll": "https://static.wikia.nocookie.net/eldenring/images/c/ca/ER_Flying_Dragon_Greyll.png",
+"Night's Cavalry (Dragonbarrow)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Black Blade Kindred (Dragonbarrow)": "https://static.wikia.nocookie.net/eldenring/images/1/1e/ER_Black_Blade_Kindred_Bestial_Sanctum.png",
+"Ancient Dragon Lansseax": "https://static.wikia.nocookie.net/eldenring/images/4/45/ER_Ancient_Dragon_Lansseax.png",
+"Necromancer Garris": "https://static.wikia.nocookie.net/eldenring/images/1/19/ER_Necromancer_Garris.png",
+"Black Knife Assassin (Sage's Cave)": "https://static.wikia.nocookie.net/eldenring/images/3/36/ER_Black_Knife_Assassin_Leyndell.jpeg",
+"Perfumer Tricia & Misbegotten Warrior": "https://static.wikia.nocookie.net/eldenring/images/5/5a/ER_Misbegotten_Warrior_Perfumer_Tricia.jpeg",
+"Tibia Mariner (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/7/7c/ER_Boss_Tibia_Mariner_%281.1%29.png",
+"Erdtree Burial Watchdog (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/6/6a/ER_Erdtree_Burial_Watchdog_w_Sword.png",
+"Stonedigger Troll (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/2/22/ER_Boss_Stonedigger_Troll_%28Limgrave_Tunnels%29_Closeup.png",
+"Elemer of the Briar": "https://static.wikia.nocookie.net/eldenring/images/5/56/ER_Elemer_of_the_Briar_2.png",
+"Demi-Human Queen Gilika": "https://static.wikia.nocookie.net/eldenring/images/d/df/ER_Demihuman_Queen_Gilika.png",
+"Godefroy the Grafted": "https://static.wikia.nocookie.net/eldenring/images/b/b8/ER_Godefroy_the_Grafted.png",
+"Night's Cavalry (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Fallingstar Beast (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/0/07/ER_Fallingstar_Beast_Sellia_Crystal_Tunnel.png",
+"Omenkiller & Miranda the Blighted Bloom": "https://static.wikia.nocookie.net/eldenring/images/4/4c/ER_Enemy_Omenkiller.png",
+"Crystalian Duo (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/6/64/ER_Crystalian_Spear.jpeg",
+"Wormface": "https://static.wikia.nocookie.net/eldenring/images/9/9b/ER_Wormface_Cloak.png",
+"Sanguine Noble": "https://static.wikia.nocookie.net/eldenring/images/3/33/ER_Enemy_Sanguine_Noble.png",
+"Godskin Apostle (Windmill Village)": "https://static.wikia.nocookie.net/eldenring/images/4/41/ER_Render_Godskin_Apostle.png",
+"Black Knife Assassin (Sainted Hero's Grave)": "https://static.wikia.nocookie.net/eldenring/images/3/36/ER_Black_Knife_Assassin_Leyndell.jpeg",
+"Ancient Hero of Zamor (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/1/18/ER_Zamor_Weeping_Evergaol.jpeg",
+"Tree Sentinel Duo": "https://static.wikia.nocookie.net/eldenring/images/c/cf/ER_Tree_Sentinel_w_Greatshield.jpg",
+"Onyx Lord (Altus Plateau)": "https://static.wikia.nocookie.net/eldenring/images/5/59/ER_Onyx_Lord.png",
+"Deathbird (Capital Outskirts)": "https://static.wikia.nocookie.net/eldenring/images/7/75/Limgrave_Deathbird.png",
+"Bell Bearing Hunter (Capital Outskirts)": "https://static.wikia.nocookie.net/eldenring/images/d/d5/ER_Bell_Bearing_Hunter_Church_of_Vows.png",
+"Grave Warden Duelist (Capital Outskirts)": "https://static.wikia.nocookie.net/eldenring/images/b/b7/ER_Grave_Warden_Duelist_Murkwater_Catacombs.png",
+"Crucible Knight & Crucible Knight Ordovis": "https://static.wikia.nocookie.net/eldenring/images/e/e3/ER_Crucible_Knight_Ordovis.jpg",
+"Draconic Tree Sentinel (Capital Outskirts)": "https://static.wikia.nocookie.net/eldenring/images/b/be/ER_Draconic_Tree_Sentinel_Farum_Azula.png",
+"Godfrey, First Elden Lord (Golden Shade)": "https://static.wikia.nocookie.net/eldenring/images/f/f9/ER_Godfrey%2C_First_Elden_Lord.png",
+"Morgott, the Omen King": "https://static.wikia.nocookie.net/eldenring/images/5/51/Morgott.jpg",
+"Esgar, Priest of Blood": "https://static.wikia.nocookie.net/eldenring/images/b/ba/ER_Esgar%2C_Priests_of_Blood.png",
+"Mohg, the Omen": "https://static.wikia.nocookie.net/eldenring/images/8/83/Mohg.jpg",
+"Fell Twins": "https://static.wikia.nocookie.net/eldenring/images/4/4d/ER_Fell_Twin_w_Axe.jpg",
+"Sir Gideon Ofnir, the All-Knowing": "https://static.wikia.nocookie.net/eldenring/images/9/98/ER_NPC_Closeup_Gideon.png",
+"Godfrey, First Elden Lord (Hoarah Loux)": "https://static.wikia.nocookie.net/eldenring/images/2/25/ER_Godfrey_Phase_1.png",
+"Radagon of the Golden Order": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Radagon-of-the-golden-order-boss-elden-ring-wiki-guide.jpg",
+"Elden Beast": "https://static.wikia.nocookie.net/eldenring/images/2/2a/Elden-beast-boss-elden-ring-wiki-guide.jpg",
+"Red Wolf of the Champion": "https://static.wikia.nocookie.net/eldenring/images/9/97/ER_Red_Wolf_of_the_Champion.png",
+"Demi-Human Queen Margot": "https://static.wikia.nocookie.net/eldenring/images/3/32/ER_Demihuman_Queen_Margot.png",
+"Full-Grown Fallingstar Beast": "https://static.wikia.nocookie.net/eldenring/images/1/17/ER_Fallingstar_Beast.png",
+"Ulcerated Tree Spirit (Mt. Gelmir)": "https://static.wikia.nocookie.net/eldenring/images/8/80/ER_Stormveil_Castle_Ulcerated_Tree_Spirit.png",
+"Godskin Noble (Volcano Manor)": "https://static.wikia.nocookie.net/eldenring/images/a/a0/ER_Godskin_Noble_Liurnia.jpeg",
+"Rykard, Lord of Blasphemy": "https://static.wikia.nocookie.net/eldenring/images/e/e5/Eldenringrykardcutscene1.jpg",
+"Kindred of Rot Duo": "https://static.wikia.nocookie.net/eldenring/images/2/2c/ER_Kindred_of_Rot.png",
+"Magma Wyrm (Mt. Gelmir)": "https://static.wikia.nocookie.net/eldenring/images/3/33/ER_Magma_Wyrm_Gael_Tunnel.png",
+"Demi-Human Queen Maggie": "https://static.wikia.nocookie.net/eldenring/images/b/b5/ER_Demihuman_Queen_Maggie.png",
+"Abductor Virgins": "https://static.wikia.nocookie.net/eldenring/images/2/2f/ER_Iron_Virgin_w_Wheel.jpg",
+"Night's Cavalry (Forbidden Lands)": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Black Blade Kindred (Forbidden Lands)": "https://static.wikia.nocookie.net/eldenring/images/1/1e/ER_Black_Blade_Kindred_Bestial_Sanctum.png",
+"Ulcerated Tree Spirit (Mountaintops)": "https://static.wikia.nocookie.net/eldenring/images/8/80/ER_Stormveil_Castle_Ulcerated_Tree_Spirit.png",
+"Death Rite Bird (Mountaintops)": "https://static.wikia.nocookie.net/eldenring/images/a/ae/DRB_-_Ghostflame_Ignition.png",
+"Commander Niall": "https://static.wikia.nocookie.net/eldenring/images/f/f5/Commander_Niall.jpg",
+"Erdtree Avatar (Mountaintops)": "https://static.wikia.nocookie.net/eldenring/images/9/9c/Eldenringerdtreeavatar.jpg",
+"Borealis the Freezing Fog": "https://static.wikia.nocookie.net/eldenring/images/f/fa/ER_Borealis_the_Freezing_Fog.png",
+"Spirit-Caller Snail (Mountaintops)": "https://static.wikia.nocookie.net/eldenring/images/a/a2/ER_Spiritcaller_Snail_Enemy_2.jpeg",
+"Vyke, Knight of the Roundtable": "https://static.wikia.nocookie.net/eldenring/images/2/2d/ER_Vyke_Gaol.png",
+"Ancient Hero of Zamor (Mountaintops)": "https://static.wikia.nocookie.net/eldenring/images/1/18/ER_Zamor_Weeping_Evergaol.jpeg",
+"Godskin Apostle & Godskin Noble": "https://static.wikia.nocookie.net/eldenring/images/4/41/ER_Render_Godskin_Apostle.png",
+"Fire Giant": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Fire_Giant_%281.1%29.png",
+"Stray Mimic Tear": "https://static.wikia.nocookie.net/eldenring/images/9/95/ER_Stray_Mimic_Tear.png",
+"Putrid Grave Warden Duelist": "https://static.wikia.nocookie.net/eldenring/images/0/05/ER_Grave_Warden_Duelist_w_Greataxe.png",
+"Night's Cavalry Duo": "https://static.wikia.nocookie.net/eldenring/images/8/8d/Night%27s_Cavalry_Glaive.png",
+"Astel, Stars of Darkness": "https://static.wikia.nocookie.net/eldenring/images/8/80/ER_Astel%2C_Stars_of_Darkness.png",
+"Great Wyrm Theodorix": "https://static.wikia.nocookie.net/eldenring/images/6/66/ER_Great_Wyrm_Theodorix.png",
+"Misbegotten Crusader": "https://static.wikia.nocookie.net/eldenring/images/5/57/ER_Misbegotten_Crusader.png",
+"Putrid Avatar (Consecrated Snowfield)": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Putrid_Avatar_Caelid.png",
+"Death Rite Bird (Consecrated Snowfield)": "https://static.wikia.nocookie.net/eldenring/images/a/ae/DRB_-_Ghostflame_Ignition.png",
+"Loretta, Knight of the Haligtree": "https://static.wikia.nocookie.net/eldenring/images/3/3d/Loretta.png",
+"Malenia, Blade of Miquella": "https://static.wikia.nocookie.net/eldenring/images/5/54/Elden_Ring_Screenshot_07.jpg",
+"Godskin Duo": "https://static.wikia.nocookie.net/eldenring/images/9/9a/Godskin_Duo.jpg",
+"Dragonlord Placidusax": "https://static.wikia.nocookie.net/eldenring/images/d/d1/Dragonlord-placidusax-boss-elden-ring.jpg",
+"Maliketh, the Black Blade": "https://static.wikia.nocookie.net/eldenring/images/f/fd/ER_Beast_Clergyman.png",
+"Dragonkin Soldier (Siofra River)": "https://static.wikia.nocookie.net/eldenring/images/d/d6/ER_Dragonkin_Soldier.png",
+"Ancestor Spirit": "https://static.wikia.nocookie.net/eldenring/images/e/e6/ER_Ancestor_Spirit.png",
+"Mimic Tear": "https://static.wikia.nocookie.net/eldenring/images/e/e8/ER_Mimic_Tear.png",
+"Regal Ancestor Spirit": "https://static.wikia.nocookie.net/eldenring/images/e/e3/ER_Regal_Ancestor_Spirit.png",
+"Valiant Gargoyles": "https://static.wikia.nocookie.net/eldenring/images/b/ba/ER_Leyndell_Royal_Capital_Valiant_Gargoyle.jpg",
+"Mohg, Lord of Blood": "https://static.wikia.nocookie.net/eldenring/images/b/bc/ER_Mohg_Phase_1.png",
+"Dragonkin Soldier of Nokstella": "https://static.wikia.nocookie.net/eldenring/images/1/1d/ER_Dragonkin_Soldier_Ainsel_River.png",
+"Dragonkin Soldier (Lake of Rot)": "https://static.wikia.nocookie.net/eldenring/images/d/d6/ER_Dragonkin_Soldier.png",
+"Astel, Naturalborn of the Void": "https://static.wikia.nocookie.net/eldenring/images/9/93/ER_Astel%2C_Naturalborn_of_the_Void.png",
+"Crucible Knight Siluria": "https://static.wikia.nocookie.net/eldenring/images/d/d7/ER_Crucible_Knight_Siluria.jpg",
+"Fia's Champions": "https://static.wikia.nocookie.net/eldenring/images/2/2b/ER_Fias_Champs_cropped.png",
+"Lichdragon Fortissax": "https://static.wikia.nocookie.net/eldenring/images/3/3c/ER_Lichdragon_Fortissax.png",
+"Knight of the Solitary Gaol": "https://static.wikia.nocookie.net/eldenring/images/a/a9/ER_Boss_Blackgaol_Knight_profile.png",
+"Ghostflame Dragon (Gravesite Plain)": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Boss_Ghostflame_Dragon_Breath.png",
+"Demi-Human Swordmaster Onze": "https://static.wikia.nocookie.net/eldenring/images/e/e1/ER_Boss_Demi-Human_Swordmaster_Onze_profile.png",
+"Divine Beast Dancing Lion": "https://static.wikia.nocookie.net/eldenring/images/3/3e/Shadow_of_the_Erdtree_promotional_screenshot_7.jpg",
+"Chief Bloodfiend": "https://static.wikia.nocookie.net/eldenring/images/3/3f/ER_Boss_Chief_Bloodfiend.png",
+"Ancient Dragon-Man": "https://static.wikia.nocookie.net/eldenring/images/7/7e/ER_Boss_Ancient-Dragon_Man_3.png",
+"Death Knight (Fog Rift Catacombs)": "https://static.wikia.nocookie.net/eldenring/images/4/4d/Death_Knight.webp",
+"Blackgaol Knight": "https://static.wikia.nocookie.net/eldenring/images/a/a9/ER_Boss_Blackgaol_Knight_profile.png",
+"Furnace Golem": "https://static.wikia.nocookie.net/eldenring/images/4/47/Furnace_Golem.jpg",
+"Red Bear": "https://static.wikia.nocookie.net/eldenring/images/2/28/SE_Character_Face_Red_Bear.png",
+"Rellana, Twin Moon Knight": "https://static.wikia.nocookie.net/eldenring/images/0/04/Rellana%2C_Twin_Moon_Knight.png",
+"Black Knight Garrew": "https://static.wikia.nocookie.net/eldenring/images/1/10/Garrew.png",
+"Ralva the Great Red Bear": "https://static.wikia.nocookie.net/eldenring/images/9/9e/Ralva.webp",
+"Dryleaf Dane": "https://static.wikia.nocookie.net/eldenring/images/b/b2/ER_NPC_Dane.png",
+"Ghostflame Dragon (Scadu Altus)": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Boss_Ghostflame_Dragon_Breath.png",
+"Black Knight Edredd": "https://static.wikia.nocookie.net/eldenring/images/4/4e/Edreed.png",
+"Curseblade Labirith": "https://static.wikia.nocookie.net/eldenring/images/4/44/CursebladeLabirith.JPG",
+"Metyr, Mother of Fingers": "https://static.wikia.nocookie.net/eldenring/images/1/10/ER_Boss_Metyr%2C_Mother_of_Fingers.png",
+"Count Ymir, Mother of Fingers": "https://static.wikia.nocookie.net/eldenring/images/d/d1/ER_NPC_Ymir.png",
+"Golden Hippopotamus": "https://static.wikia.nocookie.net/eldenring/images/1/13/ER_Golden_Hippopotamus.png",
+"Messmer the Impaler": "https://static.wikia.nocookie.net/eldenring/images/4/45/Messmer%2C_the_Impaler.jpg",
+"Commander Gaius": "https://static.wikia.nocookie.net/eldenring/images/7/74/ER_Boss_Commander_Gaius.png",
+"Tree Sentinel Duo (Hinterland)": "https://static.wikia.nocookie.net/eldenring/images/c/cf/ER_Tree_Sentinel_w_Greatshield.jpg",
+"Fallingstar Beast (Hinterland)": "https://static.wikia.nocookie.net/eldenring/images/0/07/ER_Fallingstar_Beast_Sellia_Crystal_Tunnel.png",
+"Rakshasa": "https://static.wikia.nocookie.net/eldenring/images/f/f6/ER_Render_Rakshasa.png",
+"Jori, Elder Inquisitor": "https://static.wikia.nocookie.net/eldenring/images/6/69/ER_Boss_Jori%2C_Elder_Inquisitor.png",
+"Midra, Lord of Frenzied Flame": "https://static.wikia.nocookie.net/eldenring/images/9/9c/Shadow_of_the_Erdtree_promotional_screenshot_11.jpg",
+"Demi-Human Queen Marigga": "https://static.wikia.nocookie.net/eldenring/images/b/bc/ER_Boss_Demi-Human_Queen_Marigga.png",
+"Dancer of Ranah": "https://static.wikia.nocookie.net/eldenring/images/8/85/ER_Boss_Dancer_of_Ranah.png",
+"Ghostflame Dragon (Cerulean Coast)": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Boss_Ghostflame_Dragon_Breath.png",
+"Putrescent Knight": "https://static.wikia.nocookie.net/eldenring/images/2/23/Putrescent_Knight.jpg",
+"Death Rite Bird (Charo's Hidden Grave)": "https://static.wikia.nocookie.net/eldenring/images/a/ae/DRB_-_Ghostflame_Ignition.png",
+"Lamenter": "https://static.wikia.nocookie.net/eldenring/images/7/73/ER_Boss_Lamenter_profile.png",
+"Tibia Mariner (Charo's Hidden Grave)": "https://static.wikia.nocookie.net/eldenring/images/7/7c/ER_Boss_Tibia_Mariner_%281.1%29.png",
+"Death Knight (Scorpion River Catacombs)": "https://static.wikia.nocookie.net/eldenring/images/4/4d/Death_Knight.webp",
+"Divine Beast Dancing Lion (Rauh)": "https://static.wikia.nocookie.net/eldenring/images/3/3e/Shadow_of_the_Erdtree_promotional_screenshot_7.jpg",
+"Romina, Saint of the Bud": "https://static.wikia.nocookie.net/eldenring/images/a/ad/ER_Boss_Romina_Saint_of_the_Bud.png",
+"Jagged Peak Drake": "https://static.wikia.nocookie.net/eldenring/images/1/1e/ER_Boss_Jagged_Peak_Drake_%28bottom%29.png",
+"Jagged Peak Drake Duo": "https://static.wikia.nocookie.net/eldenring/images/1/1e/ER_Boss_Jagged_Peak_Drake_%28bottom%29.png",
+"Ancient Dragon Senessax": "https://static.wikia.nocookie.net/eldenring/images/4/48/ER_Boss_Ancient_Dragon_Senessax.png",
+"Bayle the Dread": "https://static.wikia.nocookie.net/eldenring/images/a/a6/ER_Boss_Bayle_the_Dread.png",
+"Leda and Allies": "https://static.wikia.nocookie.net/eldenring/images/7/76/ER_Character_Leda_Profile.png",
+"Promised Consort Radahn": "https://static.wikia.nocookie.net/eldenring/images/f/f0/Promised_Consort_Radahn_CloseUp.jpg"
+};
+const SECNAME = Object.fromEntries(SECTIONS.map(x=>[x[0],x[1]]));
+const ALL_DONE_AT_START = true;
+
+const KEY = "elden-ring-boss-checklist-v1";
+const IMGKEY = "elden-ring-boss-images-v1";
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+let hovered = null;
+
+// Resize an image file to a small JPEG data URL so many fit in browser storage
+function shrink(file, max=360){
+  return new Promise(res=>{
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const s = Math.min(1, max/Math.max(im.width, im.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(im.width*s); cv.height = Math.round(im.height*s);
+      const ctx = cv.getContext("2d"); ctx.fillStyle="#231b21"; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL("image/jpeg",0.82)); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+// Small picker: choose a file, paste a link, or remove
+function openPicker(name, bid, apply){
+  const ov = document.getElementById("picker"); ov.classList.remove("hidden");
+  document.getElementById("pkTitle").textContent = name;
+  const url = document.getElementById("pkUrl"); url.value = (customImg[bid]||"").startsWith("data:") ? "" : (customImg[bid]||"");
+  const close = () => ov.classList.add("hidden");
+  document.getElementById("pkFile").onchange = async e => { const f = e.target.files[0]; if (f) { apply(await shrink(f)); close(); } e.target.value=""; };
+  document.getElementById("pkSave").onclick = () => { if (url.value.trim()) apply(url.value.trim()); close(); };
+  document.getElementById("pkRemove").onclick = () => { apply(null); close(); };
+  document.getElementById("pkClose").onclick = close;
+  ov.onclick = e => { if (e.target===ov) close(); };
+}
+
+// Ctrl/Cmd+V while hovering a card pastes a copied image or screenshot onto it
+document.addEventListener("paste", async e=>{
+  if (!hovered || document.activeElement.tagName==="INPUT") return;
+  const item = [...e.clipboardData.items].find(i=>i.type.startsWith("image/"));
+  if (item) { e.preventDefault(); return hovered.apply(await shrink(item.getAsFile())); }
+  const txt = e.clipboardData.getData("text");
+  if (/^https?:\/\/\S+$/.test(txt.trim())) hovered.apply(txt.trim());
+});
+
+// Back up / restore checks + images as a file
+function exportData(){
+  const blob = new Blob([JSON.stringify({done, customImg})], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "elden-ring-boss-checklist-backup.json"; a.click();
+}
+function importData(file){
+  const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
+    done = d.done||{}; customImg = d.customImg||{}; save(KEY,done); save(IMGKEY,customImg); render(); } catch(e){ alert("Not a valid backup file."); } };
+  r.readAsText(file);
+}
+let done = load(KEY), customImg = load(IMGKEY);
+function id(n){ return n.replace(/[()&]/g,"").replace(/\s+/g," ").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-"); }
+if (ALL_DONE_AT_START && !localStorage.getItem(KEY+"-started")) {
+  BOSSES.forEach(b=>done[id(b[0])]=true); save(KEY, done);
+  try { localStorage.setItem(KEY+"-started","1"); } catch(e){}
+}
+// Data built into a saved copy of the page: fills in anything this browser doesn't have yet
+if (window.SEED) {
+  if (!Object.keys(done).length) done = window.SEED.done || {};
+  customImg = Object.assign({}, window.SEED.customImg || {}, customImg);
+  save(KEY, done); save(IMGKEY, customImg);
+}
+
+// Download a copy of this page with the current checks and photos embedded in it
+function exportPage(){
+  const doc = document.documentElement.cloneNode(true);
+  doc.querySelector("#main").innerHTML = "";
+  doc.querySelector("#picker").classList.add("hidden");
+  const json = JSON.stringify({done, customImg}).replace(/</g, "\\u003c");
+  doc.querySelector("#seed").textContent = "window.SEED=" + json + ";";
+  const html = "<!DOCTYPE html>\n" + doc.outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  a.download = "elden-ring-boss-checklist-with-photos.html"; a.click();
+}
+
+const slug = n => n.replace(/[()&]/g,"").replace(/\s+/g," ").trim();
+
+const initials = n => slug(n).split(" ").filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");
+
+// Shows the photo you added; otherwise a monogram placeholder. No automatic web requests.
+function setImage(box, name){
+  const src = customImg[id(name)] || WIKI_IMG[name];
+  box.innerHTML = `<div class="ph">${initials(name)}</div>`;
+  if (!src) return;
+  const img = new Image(); img.alt = name; img.referrerPolicy = "no-referrer";
+  img.onload = () => { box.innerHTML = ""; box.appendChild(img); };
+  img.onerror = () => { box.innerHTML = `<div class="ph">${initials(name)}</div><div class="imgerr">Link blocked — paste the image instead</div>`; };
+  img.src = src;
+}
+
+function render(){
+  const main = document.getElementById("main"); main.innerHTML = "";
+  SECTIONS.forEach(([act,label,grp])=>{
+    const sec = document.createElement("section"); sec.className = "act"; sec.dataset.act = grp;
+    sec.innerHTML = `<h2>${label}<small class="actcount"></small></h2><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    BOSSES.filter(b=>b[1]===act).forEach(([name,a,loc,req,note])=>{
+      const c = document.createElement("div"); c.className = "card"; c.dataset.id = id(name);
+      c.dataset.search = (name+" "+loc+" "+(REWARDS[name]||"")+" "+note).toLowerCase(); c.dataset.req = req;
+      c.innerHTML = `
+        <div class="check"></div><div class="stamp">DEFEATED</div>
+        <div class="img"></div>
+        <button class="imgbtn">add image</button>
+        <div class="body">
+          <h3 class="name">${name}</h3>
+          <div class="meta">${loc ? "📍 "+loc+"<br>" : ""}${SECNAME[a]}${note ? " · "+note : ""}${REWARDS[name] ? `<br><span class="reward">🎁 ${REWARDS[name]}</span>` : ""}</div>
+          <div class="tags"><span class="tag ${req?"req":""}">${req?"Required":"Optional"}</span></div>
+        </div>`;
+      setImage(c.querySelector(".img"), name);
+      c.addEventListener("click", e=>{
+        if (e.target.classList.contains("imgbtn")) return;
+        done[c.dataset.id] = !done[c.dataset.id]; if(!done[c.dataset.id]) delete done[c.dataset.id];
+        save(KEY, done); update();
+      });
+      const applyImg = val => {
+        if (val) customImg[c.dataset.id] = val; else delete customImg[c.dataset.id];
+        if (!save(IMGKEY, customImg)) { alert("Browser storage is full — try a smaller image."); }
+        setImage(c.querySelector(".img"), name);
+      };
+      c.querySelector(".imgbtn").addEventListener("click", e=>{
+        e.stopPropagation(); openPicker(name, c.dataset.id, applyImg);
+      });
+      // drag & drop an image file (or an image dragged from another tab) onto the card
+      c.addEventListener("dragover", e=>{ e.preventDefault(); c.classList.add("drop"); });
+      c.addEventListener("dragleave", ()=>c.classList.remove("drop"));
+      c.addEventListener("drop", async e=>{
+        e.preventDefault(); c.classList.remove("drop");
+        const f = [...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));
+        if (f) return applyImg(await shrink(f));
+        const url = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+        if (url && /^https?:/.test(url)) applyImg(url.trim());
+      });
+      c.addEventListener("mouseenter", ()=>hovered = {name, id:c.dataset.id, apply:applyImg});
+      c.addEventListener("mouseleave", ()=>{ if (hovered && hovered.id===c.dataset.id) hovered = null; });
+      grid.appendChild(c);
+    });
+    main.appendChild(sec);
+  });
+  update();
+}
+
+let actFilter = "all";
+function update(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const st = document.getElementById("status").value;
+  document.querySelectorAll(".card").forEach(c=>{
+    const isDone = !!done[c.dataset.id];
+    c.classList.toggle("done", isDone);
+    let show = !q || c.dataset.search.includes(q);
+    if (st==="todo" && isDone) show=false;
+    if (st==="done" && !isDone) show=false;
+    if (st==="req" && c.dataset.req!=="true") show=false;
+    c.classList.toggle("hidden", !show);
+  });
+  document.querySelectorAll(".act").forEach(s=>{
+    const cards = s.querySelectorAll(".card");
+    const d = [...cards].filter(c=>done[c.dataset.id]).length;
+    s.querySelector(".actcount").textContent = `${d} / ${cards.length}`;
+    const anyVisible = [...cards].some(c=>!c.classList.contains("hidden"));
+    s.classList.toggle("hidden", (actFilter!=="all" && s.dataset.act!==actFilter) || !anyVisible);
+  });
+  const total = BOSSES.length, n = BOSSES.filter(b=>done[id(b[0])]).length;
+  document.getElementById("countText").textContent = `${n} / ${total} defeated`;
+  const p = Math.round(n/total*100);
+  document.getElementById("pct").textContent = p+"%";
+  document.getElementById("fill").style.width = p+"%";
+}
+
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-act]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); actFilter = b.dataset.act; update();
+}));
+document.getElementById("search").addEventListener("input", update);
+document.getElementById("status").addEventListener("change", update);
+document.getElementById("reset").addEventListener("click", ()=>{
+  if (confirm("Clear all defeated bosses?")) { done = {}; save(KEY, done); update(); }
+});
+// Defeated-in-color toggle; one setting shared by every checklist in this folder
+const CM = "boss-checklists-color-mode";
+function setColorMode(on){ document.body.classList.toggle("colorful", on); document.getElementById("colorMode").setAttribute("aria-pressed", on); try { localStorage.setItem(CM, on ? "1" : ""); } catch(e){} }
+document.getElementById("colorMode").addEventListener("click", ()=>setColorMode(!document.body.classList.contains("colorful")));
+setColorMode((()=>{ try { return !!localStorage.getItem(CM); } catch(e){ return false; } })());
+render();
+</script>
+</body>
+</html>

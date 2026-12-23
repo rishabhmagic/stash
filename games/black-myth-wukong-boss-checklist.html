@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="games"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Myth: Wukong Boss Checklist</title>
+<style>
+  :root{
+    --bg:#0e0b10; --panel:#1a1419; --panel2:#231b21; --line:#3a2c34;
+    --text:#efe6e9; --muted:#a8969e; --red:#c8323c; --red2:#ff5a64; --gold:#d8b46a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top,#2a1520 0%,var(--bg) 55%);color:var(--text);
+    font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+  header{padding:32px 20px 12px;text-align:center}
+  h1{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:.06em;font-weight:normal}
+  h1 span{color:var(--red2)}
+  .sub{color:var(--muted);font-style:italic;margin-top:6px}
+  .progress{max-width:720px;margin:18px auto 0;padding:0 20px}
+  .bar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .4s}
+  .count{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px;font-family:system-ui,sans-serif}
+  .controls{position:sticky;top:0;z-index:5;background:rgba(14,11,16,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-family:system-ui,sans-serif}
+  .controls button,.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 12px;font-size:14px}
+  .controls button{cursor:pointer}
+  .controls button.on{background:var(--red);border-color:var(--red2)}
+  .controls input{min-width:200px}
+  main{max-width:1280px;margin:0 auto;padding:10px 20px 60px}
+  .act h2{font-weight:normal;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:8px;margin:34px 0 16px;
+    display:flex;justify-content:space-between;align-items:baseline}
+  .act h2 small{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+    transition:transform .15s,filter .3s,opacity .3s,border-color .2s;user-select:none}
+  .card:hover{transform:translateY(-3px);border-color:var(--red)}
+  .card.done{filter:grayscale(1) brightness(.55);opacity:.75}
+  .card.done:hover{filter:grayscale(1) brightness(.7)}
+  .img{aspect-ratio:4/3;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .img img{width:100%;height:100%;object-fit:contain;padding:8px}
+  .ph{font-size:46px;color:var(--red2);letter-spacing:.05em;text-shadow:0 0 18px rgba(255,90,100,.35)}
+  .ph::after{content:"";position:absolute;inset:14px;border:1px dashed var(--line);border-radius:8px}
+  .body{padding:12px 14px 14px}
+  .name{font-size:18px;margin:0 0 6px}
+  .meta{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.5}
+  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-family:system-ui,sans-serif;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .tag.req{border-color:var(--gold);color:var(--gold)}
+  .check{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+    background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:system-ui;font-size:16px;z-index:2}
+  .card.done .check{background:var(--red);border-color:var(--red2)}
+  .card.done .check::after{content:"✓"}
+  .stamp{display:none;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;
+    font-family:system-ui;font-weight:800;letter-spacing:.2em;font-size:20px;color:#fff;border:3px solid #fff;padding:4px 12px;border-radius:6px}
+  .card.done .stamp{display:block}
+  .imgbtn{position:absolute;top:12px;left:12px;z-index:3;font-family:system-ui;font-size:11px;background:rgba(0,0,0,.6);
+    color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 7px;cursor:pointer;opacity:0;transition:opacity .2s}
+  .card:hover .imgbtn{opacity:1}
+  .hidden{display:none!important}
+  .card.drop{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .imgbtn{opacity:.85!important}
+  .imgerr{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:system-ui;font-size:11px;color:var(--gold)}
+  .tip{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px;padding:10px 20px 0}
+  .tip b{color:var(--text)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+  .pk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(420px,100%);font-family:system-ui,sans-serif}
+  .pk h3{margin:0 0 14px;font-weight:600}
+  .pk input[type=url]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+  .pk button,.pkbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .pkbtn{display:block;text-align:center;background:var(--red);border-color:var(--red2)}
+  .pk .primary{background:var(--red);border-color:var(--red2)}
+  .pk .or{color:var(--muted);font-size:12px;text-align:center;margin:12px 0 8px}
+  .pk .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  footer{text-align:center;color:var(--muted);font-family:system-ui;font-size:12px;padding:20px}
+  .reward{color:var(--gold)}
+  .dlc{font:700 11px system-ui;letter-spacing:.06em;vertical-align:middle;padding:2px 6px;border-radius:4px;border:1px solid var(--gold);color:var(--gold);margin-left:6px}
+  /* Defeated in color: keep the art, mark the win with a red frame and the check */
+  .colorful .card.done,.colorful .card.done:hover{filter:none;opacity:1;border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+  .colorful .card.done .stamp{display:none}
+  .controls button[aria-pressed=true]{background:var(--red);border-color:var(--red2)}
+</style>
+<style>
+  :root{--red:#b3261e;--red2:#ff7a52;--gold:#e2c073;--bg:#0c0907;--panel:#18120e;--panel2:#211812;--line:#3d2c20}
+  body{background:radial-gradient(ellipse at top,#2c120c 0%,var(--bg) 55%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Black Myth: <span>Wukong</span></h1>
+  <div class="sub">Boss Checklist — click a boss to mark it defeated</div>
+  <div class="progress">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="count"><span id="countText">0 / 0 defeated</span><span id="pct">0%</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button data-act="all" class="on">All</button>
+  <button data-act="c1">Chapter 1</button>
+  <button data-act="c2">Chapter 2</button>
+  <button data-act="c3">Chapter 3</button>
+  <button data-act="c4">Chapter 4</button>
+  <button data-act="c5">Chapter 5</button>
+  <button data-act="c6">Chapter 6</button>
+  <button data-act="mei">Mount Mei</button>
+  <select id="status">
+    <option value="all">All bosses</option>
+    <option value="todo">Not defeated</option>
+    <option value="done">Defeated</option>
+    <option value="req">Required only</option>
+  </select>
+  <input id="search" type="search" placeholder="Search name, location or reward…">
+  <button id="colorMode" type="button" aria-pressed="false" title="Keep defeated bosses in full color">Defeated in color</button>
+  <button id="reset">Reset progress</button>
+  <button onclick="exportPage()" title="Download this page with your photos and checks built in — open it on any computer">Save page with my photos</button>
+  <button onclick="exportData()">Back up</button>
+  <button onclick="document.getElementById('impFile').click()">Restore</button>
+  <input id="impFile" type="file" accept="application/json" class="hidden" onchange="this.files[0]&&importData(this.files[0]);this.value=''">
+</div>
+<div class="tip">📷 To add a photo: hover a boss and <b>paste</b> (Ctrl/⌘+V) a copied image or screenshot, <b>drag</b> an image onto it, or click <b>add image</b>.</div>
+
+<div id="picker" class="overlay hidden">
+  <div class="pk">
+    <h3>Image for <span id="pkTitle"></span></h3>
+    <label class="pkbtn">Choose image file…<input id="pkFile" type="file" accept="image/*" class="hidden"></label>
+    <div class="or">or paste an image link (some sites, like the wiki, block this — copying the image itself always works)</div>
+    <input id="pkUrl" type="url" placeholder="https://…">
+    <div class="row"><button id="pkSave" class="primary">Save link</button><button id="pkRemove">Remove image</button><button id="pkClose">Cancel</button></div>
+  </div>
+</div>
+
+<main id="main"></main>
+<footer>Pictures: fan wikis (Fandom, wiki.gg). Progress is saved in your browser (localStorage) — no database. Use “Back up” to save your checks and photos to a file.</footer>
+
+<script id="seed">window.SEED=null;</script>
+<script>
+// name, act, location, required(true/false), note
+// Boss list: name, section, location, main path (true/false), note, reward
+const SECTIONS = [["p", "Prologue", "c1"], ["c1", "Chapter 1: Black Wind Mountain", "c1"], ["c2", "Chapter 2: Yellow Wind Ridge", "c2"], ["c3", "Chapter 3: The New West", "c3"], ["c4", "Chapter 4: The Webbed Hollow", "c4"], ["c5", "Chapter 5: Flaming Mountains", "c5"], ["c6", "Chapter 6: Mount Huaguo", "c6"], ["mei", "Secret ending: Mount Mei", "mei"]];
+const BOSSES = [
+  ["Erlang (Prologue)", "p", "", true, "Yaoguai King", ""],
+  ["Bullguard", "c1", "", true, "Yaoguai Chief", ""],
+  ["Guangzhi", "c1", "", true, "Yaoguai Chief", ""],
+  ["Lingxuzi", "c1", "", true, "Yaoguai King", ""],
+  ["Guangmou", "c1", "", true, "Yaoguai Chief", ""],
+  ["Wandering Wight", "c1", "", false, "Yaoguai Chief", ""],
+  ["Baw-Li-Guhh-Lang", "c1", "", false, "Yaoguai Chief", ""],
+  ["Whiteclad Noble", "c1", "", true, "Yaoguai King", ""],
+  ["Elder Jinchi", "c1", "", false, "Yaoguai King", ""],
+  ["Black Wind King", "c1", "", true, "Yaoguai King", ""],
+  ["Red Loong", "c1", "", false, "Yaoguai King", ""],
+  ["Black Bear Guai", "c1", "", true, "Yaoguai King", ""],
+  ["Lang-Li-Guhh-Baw", "c2", "", false, "Yaoguai Chief", ""],
+  ["Earth Wolf", "c2", "", false, "Yaoguai Chief", ""],
+  ["Second Prince of Flowing Sands", "c2", "", true, "Yaoguai Chief", ""],
+  ["King of Flowing Sands", "c2", "", false, "Yaoguai Chief", ""],
+  ["First Prince of the Flowing Sands", "c2", "", true, "Yaoguai Chief", ""],
+  ["Mother of Stones", "c2", "", false, "Yaoguai Chief", ""],
+  ["Man-in-Stone", "c2", "", false, "Yaoguai Chief", ""],
+  ["Tiger's Acolyte", "c2", "", false, "Yaoguai Chief", ""],
+  ["Gore-Eye Daoist", "c2", "", true, "Yaoguai Chief", ""],
+  ["Mad Tiger", "c2", "", false, "Yaoguai Chief", ""],
+  ["Tiger Vanguard", "c2", "", true, "Yaoguai King", ""],
+  ["Stone Vanguard", "c2", "", true, "Yaoguai King", ""],
+  ["Shigandang", "c2", "", false, "Yaoguai King", ""],
+  ["Yellow-Robed Squire", "c2", "", false, "Yaoguai Chief", ""],
+  ["Fuban", "c2", "", false, "Yaoguai King", ""],
+  ["Black Loong", "c2", "", false, "Yaoguai King", ""],
+  ["Yellow Wind Sage", "c2", "", true, "Yaoguai King", ""],
+  ["Tiger Vanguard (Secret)", "c2", "", false, "Yaoguai Chief", ""],
+  ["Captain Lotus-Vision", "c3", "", false, "Yaoguai Chief", ""],
+  ["Captain Void-Illusion", "c3", "", false, "Yaoguai Chief", ""],
+  ["Captain Wise-Voice", "c3", "", true, "Yaoguai King", ""],
+  ["Captain Kalpa-Wave", "c3", "", true, "Yaoguai Chief", ""],
+  ["Chen Loong", "c3", "", false, "Yaoguai Chief", ""],
+  ["Apramāṇa Bat", "c3", "", false, "Yaoguai Chief", ""],
+  ["Lang-Li-Guhh-Lang", "c3", "", false, "Yaoguai Chief", ""],
+  ["Old Ginseng Guai", "c3", "", false, "Yaoguai Chief", ""],
+  ["Kang-Jin Loong", "c3", "", true, "Yaoguai King", ""],
+  ["Kang-Jin Star", "c3", "", true, "Yaoguai King", ""],
+  ["Cyan Loong", "c3", "", false, "Yaoguai King", ""],
+  ["Yin Tiger", "c3", "", false, "Yaoguai Chief", ""],
+  ["Non-White", "c3", "", false, "Yaoguai Chief", ""],
+  ["Non-Pure", "c3", "", false, "Yaoguai Chief", ""],
+  ["Non-Able", "c3", "", false, "Yaoguai Chief", ""],
+  ["Non-Void", "c3", "", false, "Yaoguai Chief", ""],
+  ["Green-Capped Martialist", "c3", "", false, "Yaoguai Chief", ""],
+  ["Monk from the Sea", "c3", "", false, "Yaoguai Chief", ""],
+  ["Macaque Chief", "c3", "", true, "Yaoguai Chief", ""],
+  ["Yellowbrow", "c3", "", true, "Yaoguai King", ""],
+  ["The Second Sister", "c4", "", true, "Yaoguai Chief", ""],
+  ["Venom Daoist", "c4", "", false, "Yaoguai Chief", ""],
+  ["Elder Amourworm", "c4", "", false, "Yaoguai Chief", ""],
+  ["Centipede Guai", "c4", "", false, "Yaoguai Chief", ""],
+  ["Zhu Bajie", "c4", "", true, "Yaoguai King", ""],
+  ["Bodhisattva's Right Hand", "c4", "", false, "Yaoguai Chief", ""],
+  ["Baw-Li-Guhh-Baw", "c4", "", false, "Yaoguai Chief", ""],
+  ["Commander Beetle", "c4", "", false, "Yaoguai Chief", ""],
+  ["Fungiwoman", "c4", "", false, "Yaoguai Chief", ""],
+  ["Violet Spider", "c4", "", true, "Yaoguai King", ""],
+  ["Yellow Loong", "c4", "", false, "Yaoguai King", ""],
+  ["The Scorpionlord", "c4", "", false, "Yaoguai King", ""],
+  ["The First Sister", "c4", "", false, "Yaoguai Chief", ""],
+  ["The Third Sister", "c4", "", false, "Yaoguai Chief", ""],
+  ["The Fourth Sister", "c4", "", false, "Yaoguai Chief", ""],
+  ["The Fifth Sister", "c4", "", false, "Yaoguai Chief", ""],
+  ["The Sixth Sister", "c4", "", false, "Yaoguai Chief", ""],
+  ["Daoist Mi", "c4", "", false, "Yaoguai Chief", ""],
+  ["The Duskveil", "c4", "", true, "Yaoguai King", ""],
+  ["Hundred-Eyed Daoist Master", "c4", "", true, "Yaoguai King", ""],
+  ["Pale-Axe Stalwart", "c5", "", false, "Yaoguai Chief", ""],
+  ["Five Element Carts", "c5", "", false, "Yaoguai Chief", ""],
+  ["Father of Stones", "c5", "", false, "Yaoguai Chief", ""],
+  ["Quick as Fire, Fast as Wind", "c5", "", false, "Yaoguai Chief", ""],
+  ["Flint Chief", "c5", "", false, "Yaoguai Chief", ""],
+  ["Cloudy Mist, Misty Cloud", "c5", "", false, "Yaoguai Chief", ""],
+  ["Nine-Capped Lingzhi Guai", "c5", "", false, "Yaoguai Chief", ""],
+  ["Flint Vanguard", "c5", "", false, "Yaoguai Chief", ""],
+  ["Mother of Flamlings", "c5", "", false, "Yaoguai Chief", ""],
+  ["Baw-Lang-Lang", "c5", "", false, "Yaoguai Chief", ""],
+  ["Top Takes Bottom, Bottom Takes Top", "c5", "", false, "Yaoguai Chief", ""],
+  ["Keeper of the Flaming Mountains", "c5", "", true, "Yaoguai King", ""],
+  ["Yin-Yang Fish", "c5", "", true, "Yaoguai King", ""],
+  ["Bishui Golden-Eyed Beast", "c5", "", false, "Yaoguai King", ""],
+  ["Red Boy", "c5", "", true, "Yaoguai King", ""],
+  ["Yaksha King", "c5", "", true, "Yaoguai King", ""],
+  ["Jiao-Loong of Waves", "c6", "", false, "Yaoguai Chief", ""],
+  ["Poison Chief", "c6", "", false, "Yaoguai Chief", ""],
+  ["Water-Wood Beast", "c6", "", false, "Yaoguai Chief", ""],
+  ["Lang-Baw-Baw", "c6", "", false, "Yaoguai Chief", ""],
+  ["Son of Stones", "c6", "", false, "Yaoguai Chief", ""],
+  ["Supreme Celestial Inspector", "c6", "", true, "Yaoguai King", ""],
+  ["Gold Armored Rhino", "c6", "", true, "Yaoguai Chief", ""],
+  ["Cloudtreading Deer", "c6", "", false, "Yaoguai Chief", ""],
+  ["Feng-Tail General", "c6", "", true, "Yaoguai Chief", ""],
+  ["Emerald-Armed Mantis", "c6", "", true, "Yaoguai Chief", ""],
+  ["Giant Shigandang", "c6", "", false, "Yaoguai King", ""],
+  ["Stone Monkey", "c6", "", true, "Yaoguai King", ""],
+  ["The Great Sage's Broken Shell", "c6", "", true, "Yaoguai King", ""],
+  ["The Four Heavenly Kings", "mei", "", false, "Yaoguai King", ""],
+  ["Erlang, the Sacred Divinity", "mei", "", false, "Yaoguai King", ""],
+  ["Erlang Shen", "mei", "", false, "Yaoguai King", ""]
+];
+const REWARDS = Object.fromEntries(BOSSES.filter(b=>b[5]).map(b=>[b[0],b[5]]));
+// Boss pictures from fan wikis. A photo you add yourself takes priority.
+const WIKI_IMG = {
+"Erlang (Prologue)": "https://static.wikia.nocookie.net/blackmythwukong/images/d/de/Erlang%2C_the_Sacred_Divinity.jpg",
+"Bullguard": "https://static.wikia.nocookie.net/blackmythwukong/images/1/1b/Bullguard.jpg",
+"Guangzhi": "https://static.wikia.nocookie.net/blackmythwukong/images/1/19/Guangzhi.jpg",
+"Lingxuzi": "https://static.wikia.nocookie.net/blackmythwukong/images/1/17/Lingxuzi.jpg",
+"Guangmou": "https://static.wikia.nocookie.net/blackmythwukong/images/4/42/Guangmou.jpg",
+"Wandering Wight": "https://static.wikia.nocookie.net/blackmythwukong/images/0/01/Wandering_Wight.jpg",
+"Baw-Li-Guhh-Lang": "https://static.wikia.nocookie.net/blackmythwukong/images/d/df/Baw-Li-Guhh-Lang.jpg",
+"Whiteclad Noble": "https://static.wikia.nocookie.net/blackmythwukong/images/4/46/Whiteclad_Noble.jpg",
+"Elder Jinchi": "https://static.wikia.nocookie.net/blackmythwukong/images/2/23/Elder_Jinchi.jpg",
+"Black Wind King": "https://static.wikia.nocookie.net/blackmythwukong/images/b/b0/Black_Wind_King.jpg",
+"Red Loong": "https://static.wikia.nocookie.net/blackmythwukong/images/7/75/Red_Loong.jpg",
+"Black Bear Guai": "https://static.wikia.nocookie.net/blackmythwukong/images/0/01/Black_Bear_Guai.jpg",
+"Lang-Li-Guhh-Baw": "https://static.wikia.nocookie.net/blackmythwukong/images/3/31/Lang-Li-Guhh-Baw.jpg",
+"Earth Wolf": "https://static.wikia.nocookie.net/blackmythwukong/images/4/47/Earth_Wolf.jpg",
+"Second Prince of Flowing Sands": "https://static.wikia.nocookie.net/blackmythwukong/images/c/c8/Second_Prince_of_Flowing_Sands.jpg",
+"King of Flowing Sands": "https://static.wikia.nocookie.net/blackmythwukong/images/3/36/King_of_Flowing_Sands.jpg",
+"First Prince of the Flowing Sands": "https://static.wikia.nocookie.net/blackmythwukong/images/c/cf/First_Prince_of_the_Flowing_Sands.jpg",
+"Mother of Stones": "https://static.wikia.nocookie.net/blackmythwukong/images/d/db/Mother_of_Stones.jpg",
+"Man-in-Stone": "https://static.wikia.nocookie.net/blackmythwukong/images/5/5e/Man-in-Stone.jpg",
+"Tiger's Acolyte": "https://static.wikia.nocookie.net/blackmythwukong/images/2/26/Tiger%27s_Acolyte.jpg",
+"Gore-Eye Daoist": "https://static.wikia.nocookie.net/blackmythwukong/images/c/c4/Gore-Eye_Daoist.jpg",
+"Mad Tiger": "https://static.wikia.nocookie.net/blackmythwukong/images/7/77/Mad_Tiger.jpg",
+"Tiger Vanguard": "https://static.wikia.nocookie.net/blackmythwukong/images/0/00/Tiger_Vanguard.jpg",
+"Stone Vanguard": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f3/Stone_Vanguard.jpg",
+"Shigandang": "https://static.wikia.nocookie.net/blackmythwukong/images/6/6c/Shigandang.jpg",
+"Yellow-Robed Squire": "https://static.wikia.nocookie.net/blackmythwukong/images/f/fe/Yellow-Robed_Squire.jpg",
+"Fuban": "https://static.wikia.nocookie.net/blackmythwukong/images/2/23/Fuban.jpg",
+"Black Loong": "https://static.wikia.nocookie.net/blackmythwukong/images/2/2d/Black_Loong.jpg",
+"Yellow Wind Sage": "https://static.wikia.nocookie.net/blackmythwukong/images/4/40/Yellow_Wind_Sage.jpg",
+"Tiger Vanguard (Secret)": "https://static.wikia.nocookie.net/blackmythwukong/images/0/01/Tiger_Vanguard_Secret.jpg",
+"Captain Lotus-Vision": "https://static.wikia.nocookie.net/blackmythwukong/images/b/bf/Captain_Lotus-Vision.jpg",
+"Captain Void-Illusion": "https://static.wikia.nocookie.net/blackmythwukong/images/7/77/Captain_Void-Illusion.jpg",
+"Captain Wise-Voice": "https://static.wikia.nocookie.net/blackmythwukong/images/4/45/Captain_Wise-Voice.jpg",
+"Captain Kalpa-Wave": "https://static.wikia.nocookie.net/blackmythwukong/images/6/61/Captain_Kalpa-Wave.jpg",
+"Chen Loong": "https://static.wikia.nocookie.net/blackmythwukong/images/6/6b/Chen_Loong.jpg",
+"Apramāṇa Bat": "https://static.wikia.nocookie.net/blackmythwukong/images/a/ab/Apramana_Bat.jpg",
+"Lang-Li-Guhh-Lang": "https://static.wikia.nocookie.net/blackmythwukong/images/3/3f/Lang-Li-Guhh-Lang.jpg",
+"Old Ginseng Guai": "https://static.wikia.nocookie.net/blackmythwukong/images/0/00/Old_Ginseng_Guai.jpg",
+"Kang-Jin Loong": "https://static.wikia.nocookie.net/blackmythwukong/images/c/c3/Kang-Jin_Loong.jpg",
+"Kang-Jin Star": "https://static.wikia.nocookie.net/blackmythwukong/images/e/e4/Kang-Jin_Star.jpg",
+"Cyan Loong": "https://static.wikia.nocookie.net/blackmythwukong/images/8/83/Cyan_Loong.jpg",
+"Yin Tiger": "https://static.wikia.nocookie.net/blackmythwukong/images/f/fe/Yin_Tiger.jpg",
+"Non-White": "https://static.wikia.nocookie.net/blackmythwukong/images/9/97/Non-White.jpg",
+"Non-Pure": "https://static.wikia.nocookie.net/blackmythwukong/images/1/17/Non-Pure.jpg",
+"Non-Able": "https://static.wikia.nocookie.net/blackmythwukong/images/6/66/Non-Able.jpg",
+"Non-Void": "https://static.wikia.nocookie.net/blackmythwukong/images/e/e0/Non-Void.jpg",
+"Green-Capped Martialist": "https://static.wikia.nocookie.net/blackmythwukong/images/5/54/Green-Capped_Martialist.jpg",
+"Monk from the Sea": "https://static.wikia.nocookie.net/blackmythwukong/images/d/d2/Monk_from_the_Sea.jpg",
+"Macaque Chief": "https://static.wikia.nocookie.net/blackmythwukong/images/0/0a/Macaque_Chief.jpg",
+"Yellowbrow": "https://static.wikia.nocookie.net/blackmythwukong/images/9/9d/Yellowbrow.jpg",
+"The Second Sister": "https://static.wikia.nocookie.net/blackmythwukong/images/a/a6/The_Second_Sister.jpg",
+"Venom Daoist": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f5/Venom_Daoist.jpg",
+"Elder Amourworm": "https://static.wikia.nocookie.net/blackmythwukong/images/d/d9/Elder_Amourworm.jpg",
+"Centipede Guai": "https://static.wikia.nocookie.net/blackmythwukong/images/6/6c/Centipede_Guai.jpg",
+"Zhu Bajie": "https://static.wikia.nocookie.net/blackmythwukong/images/3/37/Zhu_Bajie_3.jpg",
+"Bodhisattva's Right Hand": "https://static.wikia.nocookie.net/blackmythwukong/images/b/b4/Bodhisattva%27s_Right_Hand.jpg",
+"Baw-Li-Guhh-Baw": "https://static.wikia.nocookie.net/blackmythwukong/images/0/0a/Baw-Li-Guhh-Baw.jpg",
+"Commander Beetle": "https://static.wikia.nocookie.net/blackmythwukong/images/1/18/Commander_Beetle.jpg",
+"Fungiwoman": "https://static.wikia.nocookie.net/blackmythwukong/images/7/7d/Fungiwoman.jpg",
+"Violet Spider": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f9/Violet_Spider.jpg",
+"Yellow Loong": "https://static.wikia.nocookie.net/blackmythwukong/images/d/d4/Yellow_Loong.jpg",
+"The Scorpionlord": "https://static.wikia.nocookie.net/blackmythwukong/images/4/40/The_Scorpionlord.jpg",
+"The First Sister": "https://static.wikia.nocookie.net/blackmythwukong/images/7/70/The_First_Sister.jpg",
+"The Third Sister": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f2/The_Third_Sister.jpg",
+"The Fourth Sister": "https://static.wikia.nocookie.net/blackmythwukong/images/4/40/The_Fourth_Sister_4.jpg",
+"The Fifth Sister": "https://static.wikia.nocookie.net/blackmythwukong/images/e/e0/The_Fifth_Sister.jpg",
+"The Sixth Sister": "https://static.wikia.nocookie.net/blackmythwukong/images/c/cc/The_Sixth_Sister.jpg",
+"Daoist Mi": "https://static.wikia.nocookie.net/blackmythwukong/images/1/18/Daoist_Mi.jpg",
+"The Duskveil": "https://static.wikia.nocookie.net/blackmythwukong/images/c/ce/The_Duskveil.jpg",
+"Hundred-Eyed Daoist Master": "https://static.wikia.nocookie.net/blackmythwukong/images/b/bd/Hundred-Eyed_Daoist_Master.jpg",
+"Pale-Axe Stalwart": "https://static.wikia.nocookie.net/blackmythwukong/images/0/09/Pale-Axe_Stalwart.jpg",
+"Five Element Carts": "https://static.wikia.nocookie.net/blackmythwukong/images/8/8f/Brown-Iron_Cart.jpg",
+"Father of Stones": "https://static.wikia.nocookie.net/blackmythwukong/images/7/7f/Father_of_Stones.jpg",
+"Quick as Fire, Fast as Wind": "https://static.wikia.nocookie.net/blackmythwukong/images/a/a4/Quick_as_Fire.jpg",
+"Flint Chief": "https://static.wikia.nocookie.net/blackmythwukong/images/a/a6/Flint_Chief.jpg",
+"Cloudy Mist, Misty Cloud": "https://static.wikia.nocookie.net/blackmythwukong/images/a/a0/Cloudy_Mist.jpg",
+"Nine-Capped Lingzhi Guai": "https://static.wikia.nocookie.net/blackmythwukong/images/4/41/Nine-Capped_Lingzhi_Guai.jpg",
+"Flint Vanguard": "https://static.wikia.nocookie.net/blackmythwukong/images/f/ff/Flint_Vanguard.jpg",
+"Mother of Flamlings": "https://static.wikia.nocookie.net/blackmythwukong/images/5/56/Mother_of_Flamlings.jpg",
+"Baw-Lang-Lang": "https://static.wikia.nocookie.net/blackmythwukong/images/1/18/Baw-Lang-lang.jpg",
+"Top Takes Bottom, Bottom Takes Top": "https://static.wikia.nocookie.net/blackmythwukong/images/a/a6/Top_Takes_Bottom.jpg",
+"Keeper of the Flaming Mountains": "https://static.wikia.nocookie.net/blackmythwukong/images/8/87/Keeper_of_the_Flaming_Mountains.jpg",
+"Yin-Yang Fish": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f3/Yin-Yang_Fish.jpg",
+"Bishui Golden-Eyed Beast": "https://static.wikia.nocookie.net/blackmythwukong/images/9/9b/Bishui_Golden-Eyed_Beast.jpg",
+"Red Boy": "https://static.wikia.nocookie.net/blackmythwukong/images/c/c0/Red_Boy.jpg",
+"Yaksha King": "https://static.wikia.nocookie.net/blackmythwukong/images/b/b0/Yaksha_King.jpg",
+"Jiao-Loong of Waves": "https://static.wikia.nocookie.net/blackmythwukong/images/7/7f/Jiao-Loong_of_Waves.jpg",
+"Poison Chief": "https://static.wikia.nocookie.net/blackmythwukong/images/4/45/Poison_Chief.jpg",
+"Water-Wood Beast": "https://static.wikia.nocookie.net/blackmythwukong/images/a/a6/Water-Wood_Beast.jpg",
+"Lang-Baw-Baw": "https://static.wikia.nocookie.net/blackmythwukong/images/9/9b/Lang-Baw-Baw.jpg",
+"Son of Stones": "https://static.wikia.nocookie.net/blackmythwukong/images/3/3b/Son_of_Stones.jpg",
+"Supreme Celestial Inspector": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f2/Supreme_Celestial_Inspector.jpg",
+"Gold Armored Rhino": "https://static.wikia.nocookie.net/blackmythwukong/images/8/89/Gold_Armored_Rhino.jpg",
+"Cloudtreading Deer": "https://static.wikia.nocookie.net/blackmythwukong/images/2/2d/Cloudtreading_Deer.jpg",
+"Feng-Tail General": "https://static.wikia.nocookie.net/blackmythwukong/images/f/f9/Feng-Tail_General.jpg",
+"Emerald-Armed Mantis": "https://static.wikia.nocookie.net/blackmythwukong/images/1/18/Emerald-Armed_Mantis.jpg",
+"Giant Shigandang": "https://static.wikia.nocookie.net/blackmythwukong/images/6/61/Giant_Shigandang.jpg",
+"Stone Monkey": "https://static.wikia.nocookie.net/blackmythwukong/images/4/4e/Stone_Monkey.jpg",
+"The Great Sage's Broken Shell": "https://static.wikia.nocookie.net/blackmythwukong/images/e/e3/The_Great_Sage%27s_Broken_Shell.jpg",
+"The Four Heavenly Kings": "https://static.wikia.nocookie.net/blackmythwukong/images/b/b1/The_Four_Heavenly_Kings.jpg",
+"Erlang, the Sacred Divinity": "https://static.wikia.nocookie.net/blackmythwukong/images/d/de/Erlang%2C_the_Sacred_Divinity.jpg",
+"Erlang Shen": "https://static.wikia.nocookie.net/blackmythwukong/images/1/11/Erlang_Shen.jpg"
+};
+const SECNAME = Object.fromEntries(SECTIONS.map(x=>[x[0],x[1]]));
+const ALL_DONE_AT_START = true;
+
+const KEY = "wukong-boss-checklist-v1";
+const IMGKEY = "wukong-boss-images-v1";
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+let hovered = null;
+
+// Resize an image file to a small JPEG data URL so many fit in browser storage
+function shrink(file, max=360){
+  return new Promise(res=>{
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const s = Math.min(1, max/Math.max(im.width, im.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(im.width*s); cv.height = Math.round(im.height*s);
+      const ctx = cv.getContext("2d"); ctx.fillStyle="#231b21"; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL("image/jpeg",0.82)); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+// Small picker: choose a file, paste a link, or remove
+function openPicker(name, bid, apply){
+  const ov = document.getElementById("picker"); ov.classList.remove("hidden");
+  document.getElementById("pkTitle").textContent = name;
+  const url = document.getElementById("pkUrl"); url.value = (customImg[bid]||"").startsWith("data:") ? "" : (customImg[bid]||"");
+  const close = () => ov.classList.add("hidden");
+  document.getElementById("pkFile").onchange = async e => { const f = e.target.files[0]; if (f) { apply(await shrink(f)); close(); } e.target.value=""; };
+  document.getElementById("pkSave").onclick = () => { if (url.value.trim()) apply(url.value.trim()); close(); };
+  document.getElementById("pkRemove").onclick = () => { apply(null); close(); };
+  document.getElementById("pkClose").onclick = close;
+  ov.onclick = e => { if (e.target===ov) close(); };
+}
+
+// Ctrl/Cmd+V while hovering a card pastes a copied image or screenshot onto it
+document.addEventListener("paste", async e=>{
+  if (!hovered || document.activeElement.tagName==="INPUT") return;
+  const item = [...e.clipboardData.items].find(i=>i.type.startsWith("image/"));
+  if (item) { e.preventDefault(); return hovered.apply(await shrink(item.getAsFile())); }
+  const txt = e.clipboardData.getData("text");
+  if (/^https?:\/\/\S+$/.test(txt.trim())) hovered.apply(txt.trim());
+});
+
+// Back up / restore checks + images as a file
+function exportData(){
+  const blob = new Blob([JSON.stringify({done, customImg})], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "black-myth-wukong-boss-checklist-backup.json"; a.click();
+}
+function importData(file){
+  const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
+    done = d.done||{}; customImg = d.customImg||{}; save(KEY,done); save(IMGKEY,customImg); render(); } catch(e){ alert("Not a valid backup file."); } };
+  r.readAsText(file);
+}
+let done = load(KEY), customImg = load(IMGKEY);
+function id(n){ return n.replace(/[()&]/g,"").replace(/\s+/g," ").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-"); }
+if (ALL_DONE_AT_START && !localStorage.getItem(KEY+"-started")) {
+  BOSSES.forEach(b=>done[id(b[0])]=true); save(KEY, done);
+  try { localStorage.setItem(KEY+"-started","1"); } catch(e){}
+}
+// Data built into a saved copy of the page: fills in anything this browser doesn't have yet
+if (window.SEED) {
+  if (!Object.keys(done).length) done = window.SEED.done || {};
+  customImg = Object.assign({}, window.SEED.customImg || {}, customImg);
+  save(KEY, done); save(IMGKEY, customImg);
+}
+
+// Download a copy of this page with the current checks and photos embedded in it
+function exportPage(){
+  const doc = document.documentElement.cloneNode(true);
+  doc.querySelector("#main").innerHTML = "";
+  doc.querySelector("#picker").classList.add("hidden");
+  const json = JSON.stringify({done, customImg}).replace(/</g, "\\u003c");
+  doc.querySelector("#seed").textContent = "window.SEED=" + json + ";";
+  const html = "<!DOCTYPE html>\n" + doc.outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  a.download = "black-myth-wukong-boss-checklist-with-photos.html"; a.click();
+}
+
+const slug = n => n.replace(/[()&]/g,"").replace(/\s+/g," ").trim();
+
+const initials = n => slug(n).split(" ").filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");
+
+// Shows the photo you added; otherwise a monogram placeholder. No automatic web requests.
+function setImage(box, name){
+  const src = customImg[id(name)] || WIKI_IMG[name];
+  box.innerHTML = `<div class="ph">${initials(name)}</div>`;
+  if (!src) return;
+  const img = new Image(); img.alt = name; img.referrerPolicy = "no-referrer";
+  img.onload = () => { box.innerHTML = ""; box.appendChild(img); };
+  img.onerror = () => { box.innerHTML = `<div class="ph">${initials(name)}</div><div class="imgerr">Link blocked — paste the image instead</div>`; };
+  img.src = src;
+}
+
+function render(){
+  const main = document.getElementById("main"); main.innerHTML = "";
+  SECTIONS.forEach(([act,label,grp])=>{
+    const sec = document.createElement("section"); sec.className = "act"; sec.dataset.act = grp;
+    sec.innerHTML = `<h2>${label}<small class="actcount"></small></h2><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    BOSSES.filter(b=>b[1]===act).forEach(([name,a,loc,req,note])=>{
+      const c = document.createElement("div"); c.className = "card"; c.dataset.id = id(name);
+      c.dataset.search = (name+" "+loc+" "+(REWARDS[name]||"")+" "+note).toLowerCase(); c.dataset.req = req;
+      c.innerHTML = `
+        <div class="check"></div><div class="stamp">DEFEATED</div>
+        <div class="img"></div>
+        <button class="imgbtn">add image</button>
+        <div class="body">
+          <h3 class="name">${name}</h3>
+          <div class="meta">${loc ? "📍 "+loc+"<br>" : ""}${SECNAME[a]}${note ? " · "+note : ""}${REWARDS[name] ? `<br><span class="reward">🎁 ${REWARDS[name]}</span>` : ""}</div>
+          <div class="tags"><span class="tag ${req?"req":""}">${req?"Required":"Optional"}</span></div>
+        </div>`;
+      setImage(c.querySelector(".img"), name);
+      c.addEventListener("click", e=>{
+        if (e.target.classList.contains("imgbtn")) return;
+        done[c.dataset.id] = !done[c.dataset.id]; if(!done[c.dataset.id]) delete done[c.dataset.id];
+        save(KEY, done); update();
+      });
+      const applyImg = val => {
+        if (val) customImg[c.dataset.id] = val; else delete customImg[c.dataset.id];
+        if (!save(IMGKEY, customImg)) { alert("Browser storage is full — try a smaller image."); }
+        setImage(c.querySelector(".img"), name);
+      };
+      c.querySelector(".imgbtn").addEventListener("click", e=>{
+        e.stopPropagation(); openPicker(name, c.dataset.id, applyImg);
+      });
+      // drag & drop an image file (or an image dragged from another tab) onto the card
+      c.addEventListener("dragover", e=>{ e.preventDefault(); c.classList.add("drop"); });
+      c.addEventListener("dragleave", ()=>c.classList.remove("drop"));
+      c.addEventListener("drop", async e=>{
+        e.preventDefault(); c.classList.remove("drop");
+        const f = [...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));
+        if (f) return applyImg(await shrink(f));
+        const url = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+        if (url && /^https?:/.test(url)) applyImg(url.trim());
+      });
+      c.addEventListener("mouseenter", ()=>hovered = {name, id:c.dataset.id, apply:applyImg});
+      c.addEventListener("mouseleave", ()=>{ if (hovered && hovered.id===c.dataset.id) hovered = null; });
+      grid.appendChild(c);
+    });
+    main.appendChild(sec);
+  });
+  update();
+}
+
+let actFilter = "all";
+function update(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const st = document.getElementById("status").value;
+  document.querySelectorAll(".card").forEach(c=>{
+    const isDone = !!done[c.dataset.id];
+    c.classList.toggle("done", isDone);
+    let show = !q || c.dataset.search.includes(q);
+    if (st==="todo" && isDone) show=false;
+    if (st==="done" && !isDone) show=false;
+    if (st==="req" && c.dataset.req!=="true") show=false;
+    c.classList.toggle("hidden", !show);
+  });
+  document.querySelectorAll(".act").forEach(s=>{
+    const cards = s.querySelectorAll(".card");
+    const d = [...cards].filter(c=>done[c.dataset.id]).length;
+    s.querySelector(".actcount").textContent = `${d} / ${cards.length}`;
+    const anyVisible = [...cards].some(c=>!c.classList.contains("hidden"));
+    s.classList.toggle("hidden", (actFilter!=="all" && s.dataset.act!==actFilter) || !anyVisible);
+  });
+  const total = BOSSES.length, n = BOSSES.filter(b=>done[id(b[0])]).length;
+  document.getElementById("countText").textContent = `${n} / ${total} defeated`;
+  const p = Math.round(n/total*100);
+  document.getElementById("pct").textContent = p+"%";
+  document.getElementById("fill").style.width = p+"%";
+}
+
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-act]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); actFilter = b.dataset.act; update();
+}));
+document.getElementById("search").addEventListener("input", update);
+document.getElementById("status").addEventListener("change", update);
+document.getElementById("reset").addEventListener("click", ()=>{
+  if (confirm("Clear all defeated bosses?")) { done = {}; save(KEY, done); update(); }
+});
+// Defeated-in-color toggle; one setting shared by every checklist in this folder
+const CM = "boss-checklists-color-mode";
+function setColorMode(on){ document.body.classList.toggle("colorful", on); document.getElementById("colorMode").setAttribute("aria-pressed", on); try { localStorage.setItem(CM, on ? "1" : ""); } catch(e){} }
+document.getElementById("colorMode").addEventListener("click", ()=>setColorMode(!document.body.classList.contains("colorful")));
+setColorMode((()=>{ try { return !!localStorage.getItem(CM); } catch(e){ return false; } })());
+render();
+</script>
+</body>
+</html>

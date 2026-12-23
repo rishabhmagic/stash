@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="interviews"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm working tool, exact and quick to scan
+   IDEA: an engineering datasheet, one spec panel per company in the pipeline
+   PICTURE: the board itself, each panel with a segmented stage bar
+   COLOUR and TYPE: cobalt title strip, white, black, pale cobalt zones; Space Grotesk 600 + Inter
+   LAYOUT: strip with filter counts, add row, responsive grid of panels */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1017,#e8ecf6);--mute:light-dark(#596074,#98a2ba);
+--zone:light-dark(#eef2ff,#111934);--line:light-dark(#d5dcf0,#26314f);--card:light-dark(#ffffff,#0f1528);
+--acc:light-dark(#1240e0,#6a8cff);--strip:light-dark(#1240e0,#0f2b9a);
+--ok:light-dark(#0e8549,#41cf88);--bad:light-dark(#d02a1e,#ff6d60);--next:light-dark(#b9c8ff,#2c3f86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;padding-bottom:0}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+.sync{margin:6px 0 0;font-size:14px;opacity:.85}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tab{background:transparent;border:0;color:#fff;padding:10px 16px 12px;border-radius:10px 10px 0 0;text-align:left;min-height:44px;opacity:.8}
+.tab b{display:block;font:600 28px/1 "Space Grotesk",sans-serif}
+.tab span{font-size:14px}
+.tab[aria-pressed=true]{background:var(--zone);color:var(--ink);opacity:1}
+.zone{background:var(--zone)}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 120px auto;gap:12px;align-items:end}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea{font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}
+textarea{min-height:88px;resize:vertical}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0a0d18)}
+.btn.ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#04140b)}
+.btn.bad[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:light-dark(#fff,#1a0503)}
+.btn.ghost{background:transparent}
+.tools{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 220px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px;align-content:start}
+.card.rejected{background:light-dark(#fbfbfd,#0d1120)}
+.top{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0;overflow:hidden;display:grid;place-items:center}
+.logo img{width:100%;height:100%;object-fit:contain}
+.mono{width:100%;height:100%;display:grid;place-items:center;color:#fff;font:600 20px "Space Grotesk",sans-serif;background:hsl(var(--h) 58% 42%)}
+.who h3{font-size:20px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.who p{margin:2px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--zone);color:var(--acc);white-space:nowrap}
+.pill.offer{background:var(--ok);color:light-dark(#fff,#04140b)}
+.pill.rejected{background:var(--bad);color:light-dark(#fff,#1a0503)}
+.bar{display:flex;gap:3px;height:12px}
+.bar i{flex:1;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--acc)}.bar i.ok{background:var(--ok)}.bar i.bad{background:var(--bad)}
+.bar i.next{background:repeating-linear-gradient(135deg,var(--next) 0 4px,transparent 4px 8px);outline:1px solid var(--next);outline-offset:-1px}
+.card.rejected .bar i.on{background:light-dark(#9aa3b8,#4a556f)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-top:-6px}
+.meta .num{color:var(--ink);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0a0d18)}
+.chip:disabled{cursor:default;opacity:.55}
+.chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;margin-right:7px;vertical-align:1px}
+.chip[aria-pressed=true]::before{background:currentColor}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.step{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.step button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:18px;line-height:1}
+.step .num{color:var(--ink);font-size:17px;min-width:1.6em;text-align:center}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{min-height:38px;padding:0 12px;font-size:14px}
+.notes{font-size:14px;color:var(--mute);margin:-4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:14px;padding:40px 24px;text-align:center;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:24px;margin:0 0 6px}
+.ov{position:fixed;inset:0;background:rgb(5 8 20/.55);display:none;place-items:center;padding:16px;z-index:10}
+.ov.open{display:grid}
+.dlg{background:var(--bg);border-radius:16px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px;display:grid;gap:16px}
+.dlg h2{margin:0;font-size:24px}
+.dz{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;border:1.5px dashed var(--line);border-radius:12px;padding:14px;background:var(--zone)}
+.dz.over{border-color:var(--acc)}
+.dz .logo{width:96px;height:96px;border-radius:14px}
+.dz p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.dz .acts a{display:inline-flex;align-items:center;color:var(--acc);font-size:14px;font-weight:500;min-height:38px}
+.msg{font-size:14px;color:var(--bad);margin:0;min-height:1em}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.foot div{display:flex;gap:10px}
+.xs{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.xs h3{margin:0;font-size:18px}
+.hint{margin:0;font-size:14px;color:var(--mute)}
+.msg.good{color:var(--ok)}
+#xText,#xDump{min-height:110px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 32px);font-size:15px}
+.toast.open{display:flex}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 12px}
+@media(max-width:700px){.add{grid-template-columns:110px minmax(0,1fr)}.add .f:first-child,.add .f:nth-child(2){grid-column:1/-1}}
+@media(max-width:600px){.tab{padding:8px 12px 10px}.tab b{font-size:22px}.dz{grid-template-columns:72px minmax(0,1fr)}.dz .logo{width:72px;height:72px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:background .25s}}
+</style>
+</head>
+<body>
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>Interview tracker</h1>
+      <p class="sync" id="sync">Loading your companies…</p>
+    </div>
+    <nav class="tabs" aria-label="Filter companies">
+      <button class="tab" data-f="all"><b>0</b><span>All</span></button>
+      <button class="tab" data-f="active"><b>0</b><span>In progress</span></button>
+      <button class="tab" data-f="offer"><b>0</b><span>Offers</span></button>
+      <button class="tab" data-f="rejected"><b>0</b><span>Rejected</span></button>
+    </nav>
+  </div>
+</header>
+
+<section class="band zone">
+  <div class="wrap">
+    <form class="add" id="addForm" autocomplete="off">
+      <label class="f">Company<input id="aName" required maxlength="80" placeholder="e.g. Stripe"></label>
+      <label class="f">Role (optional)<input id="aRole" maxlength="100" placeholder="e.g. Senior SWE, Risk"></label>
+      <label class="f">Interview rounds<input id="aRounds" type="number" min="1" max="12" value="4"></label>
+      <button class="btn pri" type="submit">Add company</button>
+    </form>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search companies or roles" aria-label="Search">
+      <select id="sort" aria-label="Sort">
+        <option value="created">Newest added</option>
+        <option value="progress">Furthest along</option>
+        <option value="updated">Recently updated</option>
+        <option value="name">A to Z</option>
+      </select>
+      <button class="btn" type="button" id="dataBtn">Import / export</button>
+    </div>
+  </div>
+</section>
+
+<main class="band">
+  <div class="wrap grid" id="grid"></div>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <form class="dlg" id="dForm" autocomplete="off">
+    <h2 id="dTitle">Edit company</h2>
+    <div class="dz" id="dz">
+      <div class="logo" id="dLogo"></div>
+      <div>
+        <p>Find the logo, right-click it and choose <strong>Copy image</strong>, then press Ctrl+V (⌘V on Mac) here. You can also drop or choose an image file.</p>
+        <div class="acts">
+          <a id="dFind" href="https://www.google.com/search?tbm=isch&q=logo" target="_blank" rel="noopener">Find logo on Google Images ↗</a>
+          <button type="button" class="btn" id="dPick">Choose file</button>
+          <button type="button" class="btn ghost" id="dClear">Remove</button>
+        </div>
+        <input type="file" id="dFile" accept="image/*" hidden>
+      </div>
+    </div>
+    <p class="msg" id="dMsg"></p>
+    <label class="f">Company<input id="dName" required maxlength="80"></label>
+    <label class="f">Role<input id="dRole" maxlength="100"></label>
+    <label class="f">Notes<textarea id="dNotes" maxlength="2000" placeholder="Recruiter, dates, prep topics…"></textarea></label>
+    <div class="foot">
+      <button type="button" class="btn ghost" id="dDel" style="color:var(--bad)">Delete company</button>
+      <div><button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn pri">Save</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="ov" id="xov" role="dialog" aria-modal="true" aria-labelledby="xTitle">
+  <div class="dlg">
+    <h2 id="xTitle">Import and export</h2>
+    <section class="xs">
+      <h3>Export</h3>
+      <p class="hint">JSON is a full backup with logos and can be imported back here. CSV opens in Excel or Google Sheets, without logos.</p>
+      <div class="acts">
+        <button class="btn pri" type="button" id="xJson">Download JSON</button>
+        <button class="btn" type="button" id="xCsv">Download CSV</button>
+        <button class="btn ghost" type="button" id="xCopy">Copy JSON</button>
+      </div>
+      <p class="msg" id="xOut" aria-live="polite"></p>
+      <textarea id="xDump" readonly hidden aria-label="Exported data"></textarea>
+    </section>
+    <section class="xs">
+      <h3>Import</h3>
+      <p class="hint">Choose a .json backup or a .csv file, or paste either one below. Merge updates companies with the same name and adds new ones. Replace all swaps in the imported list.</p>
+      <div class="acts">
+        <button class="btn" type="button" id="xPick">Choose file</button>
+        <input type="file" id="xFile" accept=".json,.csv,application/json,text/csv" hidden>
+      </div>
+      <textarea id="xText" placeholder="…or paste exported JSON or CSV here" aria-label="Data to import"></textarea>
+      <p class="msg" id="xMsg" aria-live="polite"></p>
+      <div class="acts" id="xApply" hidden>
+        <button class="btn pri" type="button" id="xMerge">Merge</button>
+        <button class="btn" type="button" id="xReplace">Replace all</button>
+      </div>
+    </section>
+    <div class="foot"><span></span><button class="btn" type="button" id="xClose">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>Undo</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const LS = 'interview-tracker.v1';
+const LOGO_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+function clean(c) {
+  if (!c || typeof c !== 'object') return null;
+  const name = String(c.name || '').trim().slice(0, 80);
+  if (!name) return null;
+  const rounds = Math.min(12, Math.max(1, parseInt(c.rounds) || 4));
+  const len = 2 + rounds;
+  const status = ['active', 'offer', 'rejected'].includes(c.status) ? c.status : 'active';
+  return {
+    id: (String(c.id || '').replace(/[^\w-]/g, '').slice(0, 40)) || newId(),
+    name, role: String(c.role || '').slice(0, 100), notes: String(c.notes || '').slice(0, 2000),
+    logo: typeof c.logo === 'string' && LOGO_RE.test(c.logo) ? c.logo : '',
+    rounds, done: status === 'offer' ? len : Math.min(len, Math.max(0, parseInt(c.done) || 0)),
+    status,
+    created: +c.created || Date.now(), updated: +c.updated || Date.now()
+  };
+}
+const steps = c => ['Phone screen', 'Tech screen', ...Array.from({length: c.rounds}, (_, i) => 'Round ' + (i + 1))];
+const pct = c => c.status === 'offer' ? 100 : Math.round(c.done / (steps(c).length + 1) * 100);
+const hue = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
+const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const logoHtml = c => c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<span class="mono" style="--h:${hue(c.name)}">${esc(initials(c.name))}</span>`;
+
+let list = [], filter = 'all', sort = 'created', q = '', synced = false, col = null;
+try {
+  const o = JSON.parse(localStorage.getItem(LS) || '{}');
+  list = (o.items || []).map(clean).filter(Boolean);
+  filter = ['all', 'active', 'offer', 'rejected'].includes(o.filter) ? o.filter : 'all';
+  sort = o.sort || 'created'; synced = !!o.synced;
+} catch (e) {}
+$('#sort').value = sort;
+
+function cache() {
+  try { localStorage.setItem(LS, JSON.stringify({items: list, filter, sort, synced})); } catch (e) {}
+}
+function setSync(s) {
+  $('#sync').textContent = {
+    ok: 'Saved to your Claude account, private to you',
+    saving: 'Saving…',
+    local: 'Saved and synced by Stash',
+    err: "Can't reach storage right now. Changes are kept in this browser",
+    wait: 'Connecting to storage…'
+  }[s];
+}
+
+function card(c) {
+  const S = steps(c), len = S.length, d = c.done, st = c.status;
+  const segs = [...S, 'Decision'].map((n, i) => {
+    let k = '';
+    if (st === 'offer') k = 'ok';
+    else if (i < d) k = 'on';
+    else if (i === d) k = st === 'rejected' ? 'bad' : 'next';
+    return `<i class="${k}" title="${esc(n)}"></i>`;
+  }).join('');
+  const pill = st === 'offer' ? 'Offer' : st === 'rejected' ? 'Rejected' : d === 0 ? 'Applied' : d >= len ? 'Awaiting decision' : 'Next: ' + S[d];
+  const sub = st === 'rejected' ? (d >= len ? 'Rejected after the final round' : 'Rejected at ' + S[d].toLowerCase())
+    : st === 'offer' ? 'Offer received' : `${d} of ${len} stages cleared`;
+  const chips = S.map((n, i) => `<li><button class="chip" data-act="step" data-i="${i}" aria-pressed="${i < d}" ${st !== 'active' ? 'disabled' : ''}>${esc(n)}</button></li>`).join('');
+  return `<article class="card ${st}" data-id="${esc(c.id)}">
+    <div class="top">
+      <button class="logo" data-act="edit" aria-label="Change logo for ${esc(c.name)}" title="Change logo">${logoHtml(c)}</button>
+      <div class="who"><h3>${esc(c.name)}</h3>${c.role ? `<p>${esc(c.role)}</p>` : ''}</div>
+      <span class="pill ${st}">${esc(pill)}</span>
+    </div>
+    <div class="bar" role="img" aria-label="${esc(sub)}, ${pct(c)}%">${segs}</div>
+    <div class="meta"><span>${esc(sub)}</span><span class="num">${pct(c)}%</span></div>
+    <ul class="chips" aria-label="Stages">${chips}</ul>
+    ${c.notes ? `<p class="notes">${esc(c.notes)}</p>` : ''}
+    <div class="row">
+      <div class="step">Rounds
+        <button data-act="rminus" aria-label="Fewer rounds">−</button><span class="num">${c.rounds}</span><button data-act="rplus" aria-label="More rounds">+</button>
+      </div>
+      <div class="acts">
+        <button class="btn ok" data-act="offer" aria-pressed="${st === 'offer'}">Offer</button>
+        <button class="btn bad" data-act="reject" aria-pressed="${st === 'rejected'}">Rejected</button>
+        <button class="btn ghost" data-act="edit">Edit</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const n = {all: list.length, active: 0, offer: 0, rejected: 0};
+  list.forEach(c => n[c.status]++);
+  document.querySelectorAll('.tab').forEach(t => {
+    t.querySelector('b').textContent = n[t.dataset.f];
+    t.setAttribute('aria-pressed', String(t.dataset.f === filter));
+  });
+  const v = list.filter(c => (filter === 'all' || c.status === filter) && (!q || (c.name + ' ' + c.role).toLowerCase().includes(q)));
+  const by = {
+    created: (a, b) => b.created - a.created,
+    updated: (a, b) => b.updated - a.updated,
+    progress: (a, b) => pct(b) - pct(a) || b.updated - a.updated,
+    name: (a, b) => a.name.localeCompare(b.name)
+  }[sort] || ((a, b) => b.created - a.created);
+  v.sort(by);
+  const label = {active: 'in progress', offer: 'with an offer', rejected: 'marked rejected'}[filter];
+  $('#grid').innerHTML = v.length ? v.map(card).join('')
+    : list.length ? `<div class="empty"><h2>Nothing here</h2>No companies ${q ? 'match that search' : label || ''} yet.</div>`
+    : `<div class="empty"><h2>No companies yet</h2>Add one above. Each gets phone screen, tech screen and your interview rounds ready to tick off.</div>`;
+}
+
+/* ---------- saving ---------- */
+const pending = new Set(), timers = {}, busy = {}, again = {};
+function commit(id) {
+  const c = list.find(x => x.id === id);
+  if (c) c.updated = Date.now();
+  cache(); render();
+  if (col) queue(id);
+}
+function queue(id) {
+  pending.add(id); setSync('saving');
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => flush(id), 450);
+}
+async function flush(id, retried) {
+  if (busy[id]) { again[id] = 1; return; }
+  busy[id] = 1;
+  const c = list.find(x => x.id === id);
+  let failed = false;
+  try { c ? await col.doc(id).set({...c}) : await col.doc(id).delete(); }
+  catch (e) {
+    failed = true;
+    if (e && e.code === 'unavailable' && !retried) { busy[id] = 0; setTimeout(() => flush(id, true), 800 + Math.random() * 800); return; }
+    if (e && e.code === 'quota_exceeded') toast('Storage is full. Remove a few logos or old companies.');
+    setSync('err');
+  }
+  busy[id] = 0;
+  if (again[id]) { again[id] = 0; flush(id); return; }
+  pending.delete(id);
+  if (!pending.size && !failed) setSync('ok');
+}
+
+function applySnap(snap) {
+  const remote = snap.docs.map(d => clean({...d.data(), id: d.id})).filter(Boolean);
+  if (!synced && !snap.metadata.fromCache && remote.length === 0 && list.length) {
+    synced = true; cache();
+    list.forEach(c => queue(c.id));      // first run: move what was saved in this browser to the account
+    return;
+  }
+  if (!snap.metadata.fromCache) synced = true;
+  const local = new Map(list.map(c => [c.id, c]));
+  const ids = new Set(remote.map(c => c.id));
+  let next = remote.map(c => pending.has(c.id) ? local.get(c.id) || null : c).filter(Boolean);
+  pending.forEach(id => { if (!ids.has(id) && local.has(id)) next.push(local.get(id)); });
+  list = next; cache(); render();
+}
+
+(async () => {
+  let db = null, user = null, uid = null;
+  for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+  try {
+    if (window.claude && window.claude.use) {
+      setSync('wait');
+      db = await claude.use('db'); user = await claude.use('user');
+      uid = user ? await user.id() : null;
+    }
+  } catch (e) {}
+  if (!db || !uid) { setSync('local'); return; }
+  col = db.collection('data/users/' + uid);
+  const t = setTimeout(() => setSync('err'), 10000);
+  col.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(t); if (!pending.size) setSync('ok'); }
+    applySnap(snap);
+  }, () => { clearTimeout(t); setSync('err'); });
+})();
+
+/* ---------- board actions ---------- */
+$('#addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = clean({id: newId(), name: $('#aName').value, role: $('#aRole').value, rounds: $('#aRounds').value});
+  if (!c) return;
+  list.push(c);
+  if (filter !== 'all' && filter !== 'active') filter = 'all';
+  commit(c.id);
+  $('#aName').value = ''; $('#aRole').value = ''; $('#aName').focus();
+  toast(`Added ${c.name}. Click its initials to add a logo.`);
+});
+
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.card').dataset.id;
+  const c = list.find(x => x.id === id); if (!c) return;
+  const len = steps(c).length, act = b.dataset.act;
+  if (act === 'step') { const i = +b.dataset.i; c.done = c.done === i + 1 ? i : i + 1; }
+  else if (act === 'rplus' || act === 'rminus') {
+    c.rounds = Math.min(12, Math.max(1, c.rounds + (act === 'rplus' ? 1 : -1)));
+    const L = 2 + c.rounds;
+    if (c.status === 'offer') c.done = L; else c.done = Math.min(c.done, L);
+  }
+  else if (act === 'offer') { if (c.status === 'offer') { c.status = 'active'; } else { c.status = 'offer'; c.done = len; } }
+  else if (act === 'reject') c.status = c.status === 'rejected' ? 'active' : 'rejected';
+  else if (act === 'edit') return openEdit(c);
+  commit(id);
+});
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { filter = t.dataset.f; cache(); render(); }));
+$('#search').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); render(); });
+$('#sort').addEventListener('change', e => { sort = e.target.value; cache(); render(); });
+
+/* ---------- edit dialog + logo ---------- */
+let editing = null, draftLogo = '';
+const ov = $('#ov');
+function showLogo() { $('#dLogo').innerHTML = logoHtml({name: $('#dName').value || editing.name, logo: draftLogo}); }
+function setFind() { $('#dFind').href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(($('#dName').value || 'company') + ' logo'); }
+function openEdit(c) {
+  editing = c; draftLogo = c.logo;
+  $('#dName').value = c.name; $('#dRole').value = c.role; $('#dNotes').value = c.notes; $('#dMsg').textContent = '';
+  showLogo(); setFind();
+  ov.classList.add('open'); $('#dName').focus();
+}
+function closeEdit() { ov.classList.remove('open'); editing = null; }
+$('#dName').addEventListener('input', () => { setFind(); if (!draftLogo) showLogo(); });
+$('#dCancel').addEventListener('click', closeEdit);
+ov.addEventListener('click', e => { if (e.target === ov) closeEdit(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (editing) closeEdit(); else if (xov.classList.contains('open')) closeData();
+});
+$('#dForm').addEventListener('submit', e => {
+  e.preventDefault(); if (!editing) return;
+  const name = $('#dName').value.trim(); if (!name) return;
+  Object.assign(editing, {name: name.slice(0, 80), role: $('#dRole').value.slice(0, 100), notes: $('#dNotes').value.slice(0, 2000), logo: draftLogo});
+  const id = editing.id; closeEdit(); commit(id);
+});
+$('#dDel').addEventListener('click', () => {
+  const c = editing; closeEdit();
+  list = list.filter(x => x.id !== c.id); commit(c.id);
+  toast(`Deleted ${c.name}`, () => { list.push(c); commit(c.id); });
+});
+
+async function toLogo(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const S = 160, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const x = cv.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
+    const w0 = img.naturalWidth || S, h0 = img.naturalHeight || S, r = Math.min((S - 16) / w0, (S - 16) / h0);
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, (S - w0 * r) / 2, (S - h0 * r) / 2, w0 * r, h0 * r);
+    let d = cv.toDataURL('image/webp', 0.9);
+    if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/png');
+    return d;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function takeImage(file) {
+  if (!file || !/^image\//.test(file.type)) { $('#dMsg').textContent = 'That isn’t an image. Copy the image itself (right-click › Copy image) and paste it.'; return; }
+  try { draftLogo = await toLogo(file); $('#dMsg').textContent = ''; showLogo(); }
+  catch (e) { $('#dMsg').textContent = 'Couldn’t read that image. Try another one.'; }
+}
+$('#dPick').addEventListener('click', () => $('#dFile').click());
+$('#dFile').addEventListener('change', e => { takeImage(e.target.files[0]); e.target.value = ''; });
+$('#dClear').addEventListener('click', () => { draftLogo = ''; showLogo(); });
+document.addEventListener('paste', e => {
+  if (!editing) return;
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); takeImage(item.getAsFile()); }
+  else if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) $('#dMsg').textContent = 'No image on the clipboard. Image links can’t load here, so copy the image itself.';
+});
+const dz = $('#dz');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('over');
+  const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
+  if (f) takeImage(f);
+  else $('#dMsg').textContent = 'Dragged images from other sites arrive as links, which can’t load here. Copy the image and paste it instead.';
+});
+
+/* ---------- import / export ---------- */
+const xov = $('#xov');
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const isoDay = t => new Date(t).toISOString().slice(0, 10);
+const STAT = {active: 'In progress', offer: 'Offer', rejected: 'Rejected'};
+const toJson = () => JSON.stringify({app: 'interview-tracker', version: 1, exported: new Date().toISOString(), companies: list}, null, 2);
+const csvCell = v => {
+  v = String(v ?? '');
+  if (/^[=+\-@]/.test(v)) v = "'" + v;             // keep spreadsheets from treating text as formulas
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+};
+function toCsv() {
+  const head = ['Company', 'Role', 'Status', 'Stages cleared', 'Total stages', 'Last stage cleared', 'Rounds', 'Progress %', 'Notes', 'Added', 'Updated', 'ID'];
+  const rows = list.map(c => {
+    const S = steps(c);
+    return [c.name, c.role, STAT[c.status], c.done, S.length, c.done ? S[c.done - 1] : '', c.rounds, pct(c), c.notes, isoDay(c.created), isoDay(c.updated), c.id];
+  });
+  return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+function parseCsv(t) {
+  const rows = []; let row = [], f = '', qd = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (qd) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else qd = false; } else f += ch; }
+    else if (ch === '"') qd = true;
+    else if (ch === ',') { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function parseImport(t) {
+  t = t.replace(/^﻿/, '').trim();
+  if (!t) return null;
+  let raw; missing = new Set();
+  if (t[0] === '{' || t[0] === '[') {
+    let o; try { o = JSON.parse(t); } catch (e) { throw Error('That JSON couldn’t be read. Check it was copied in full.'); }
+    raw = Array.isArray(o) ? o : o && o.companies;
+    if (!Array.isArray(raw)) throw Error('No companies list found in that JSON.');
+  } else {
+    const rows = parseCsv(t), h = (rows.shift() || []).map(x => x.trim().toLowerCase());
+    const ix = n => h.indexOf(n);
+    if (ix('company') < 0) throw Error('The CSV needs a “Company” column in its first row.');
+    [['role', 'role'], ['notes', 'notes'], ['rounds', 'rounds'], ['stages cleared', 'done'], ['status', 'status'], ['added', 'created']]
+      .forEach(([col, key]) => { if (ix(col) < 0) missing.add(key); });
+    raw = rows.filter(r => r.some(x => x.trim())).map(r => {
+      const g = n => { const i = ix(n); let v = i < 0 ? '' : (r[i] || '').trim(); return /^'[=+\-@]/.test(v) ? v.slice(1) : v; };
+      const s = g('status').toLowerCase();
+      return {id: g('id'), name: g('company'), role: g('role'), notes: g('notes'), rounds: g('rounds') || 4, done: g('stages cleared') || 0,
+        status: s.startsWith('offer') ? 'offer' : s.startsWith('reject') ? 'rejected' : 'active',
+        created: Date.parse(g('added')) || 0, updated: Date.parse(g('updated')) || 0};
+    });
+  }
+  const seen = new Set();
+  const items = raw.map(clean).filter(c => c && !seen.has(c.id) && seen.add(c.id));
+  if (!items.length) throw Error('No companies with a name were found.');
+  return items;
+}
+
+let incoming = null, missing = new Set();
+function preview() {
+  const msg = $('#xMsg'); msg.className = 'msg'; incoming = null; $('#xApply').hidden = true;
+  try {
+    const items = parseImport($('#xText').value);
+    if (!items) { msg.textContent = ''; return; }
+    const match = c => list.find(x => x.id === c.id) || list.find(x => x.name.toLowerCase() === c.name.toLowerCase());
+    const upd = items.filter(match).length;
+    incoming = items; $('#xApply').hidden = false; msg.className = 'msg good';
+    msg.textContent = `Found ${items.length} ${items.length === 1 ? 'company' : 'companies'}: ${items.length - upd} new, ${upd} already on your board.`;
+  } catch (e) { msg.textContent = e.message; }
+}
+function applyImport(replace) {
+  if (!incoming) return;
+  const before = list.map(c => ({...c})), ids = new Set(before.map(c => c.id));
+  if (replace) list = incoming.map(c => ({...c}));
+  else for (const n of incoming) {
+    const m = list.find(c => c.id === n.id) || list.find(c => c.name.toLowerCase() === n.name.toLowerCase());
+    if (m) {
+      const keep = {id: m.id, logo: n.logo || m.logo, created: Math.min(m.created, n.created)};
+      if (n.name.toLowerCase() === m.name.toLowerCase()) keep.name = m.name;
+      if (!n.role) keep.role = m.role;
+      if (!n.notes) keep.notes = m.notes;
+      missing.forEach(k => { keep[k] = m[k]; });
+      if (missing.has('rounds') || missing.has('status')) keep.done = m.done;
+      Object.assign(m, n, keep);
+      Object.assign(m, clean(m));
+    }
+    else list.push({...n});
+  }
+  list.forEach(c => ids.add(c.id));
+  const syncAll = () => { cache(); render(); if (col) ids.forEach(queue); };
+  syncAll();
+  const n = incoming.length; closeData();
+  toast(replace ? `Replaced your board with ${n} imported ${n === 1 ? 'company' : 'companies'}` : `Merged ${n} ${n === 1 ? 'company' : 'companies'}`,
+    () => { list = before; list.forEach(c => ids.add(c.id)); syncAll(); });
+}
+
+function openData() {
+  $('#xOut').textContent = ''; $('#xDump').hidden = true; $('#xText').value = ''; preview();
+  xov.classList.add('open'); $('#xJson').focus();
+}
+function closeData() { xov.classList.remove('open'); incoming = null; }
+async function saveFile(filename, data, label) {
+  const out = $('#xOut'); out.className = 'msg'; out.textContent = '';
+  if (!list.length) { out.textContent = 'There’s nothing to export yet.'; return; }
+  try {
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if (!dl) throw {code: 'unavailable'};
+    await dl.save({filename, data});
+    out.className = 'msg good'; out.textContent = `${label} saved as ${filename}.`;
+  } catch (e) {
+    const code = e && e.code;
+    out.textContent = code === 'declined' ? 'Download cancelled.'
+      : code === 'rate_limited' ? 'A save prompt is already open. Try again in a moment.'
+      : 'Downloads aren’t available in this view. Use Copy JSON and paste it into a file instead.';
+  }
+}
+$('#dataBtn').addEventListener('click', openData);
+$('#xClose').addEventListener('click', closeData);
+xov.addEventListener('click', e => { if (e.target === xov) closeData(); });
+$('#xJson').addEventListener('click', () => saveFile(`interview-tracker-${today()}.json`, toJson(), 'Backup'));
+$('#xCsv').addEventListener('click', () => saveFile(`interview-tracker-${today()}.csv`, toCsv(), 'Spreadsheet'));
+$('#xCopy').addEventListener('click', async () => {
+  const out = $('#xOut'), text = toJson();
+  try { await navigator.clipboard.writeText(text); out.className = 'msg good'; out.textContent = 'Copied. Paste it into a .json file or a note to keep it.'; }
+  catch (e) {
+    const d = $('#xDump'); d.value = text; d.hidden = false; d.focus(); d.select();
+    out.className = 'msg'; out.textContent = 'Copying was blocked. The data is selected below: press Ctrl+C (⌘C).';
+  }
+});
+$('#xPick').addEventListener('click', () => $('#xFile').click());
+$('#xFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.size > 20e6) { $('#xMsg').textContent = 'That file is too large to be a tracker export.'; return; }
+  $('#xText').value = await f.text(); preview();
+});
+let pt = null;
+$('#xText').addEventListener('input', () => { clearTimeout(pt); pt = setTimeout(preview, 250); });
+$('#xMerge').addEventListener('click', () => applyImport(false));
+$('#xReplace').addEventListener('click', () => applyImport(true));
+
+/* ---------- toast ---------- */
+let tt = null;
+function toast(msg, undo) {
+  $('#tMsg').textContent = msg;
+  const b = $('#tBtn'); b.hidden = !undo;
+  b.onclick = () => { $('#toast').classList.remove('open'); undo && undo(); };
+  $('#toast').classList.add('open');
+  clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('open'), undo ? 6000 : 3500);
+}
+
+render();
+}
+</script>
+</body>
+</html>

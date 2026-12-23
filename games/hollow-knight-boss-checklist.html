@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="games"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollow Knight Boss Checklist</title>
+<style>
+  :root{
+    --bg:#0e0b10; --panel:#1a1419; --panel2:#231b21; --line:#3a2c34;
+    --text:#efe6e9; --muted:#a8969e; --red:#c8323c; --red2:#ff5a64; --gold:#d8b46a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top,#2a1520 0%,var(--bg) 55%);color:var(--text);
+    font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+  header{padding:32px 20px 12px;text-align:center}
+  h1{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:.06em;font-weight:normal}
+  h1 span{color:var(--red2)}
+  .sub{color:var(--muted);font-style:italic;margin-top:6px}
+  .progress{max-width:720px;margin:18px auto 0;padding:0 20px}
+  .bar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .4s}
+  .count{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px;font-family:system-ui,sans-serif}
+  .controls{position:sticky;top:0;z-index:5;background:rgba(14,11,16,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-family:system-ui,sans-serif}
+  .controls button,.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 12px;font-size:14px}
+  .controls button{cursor:pointer}
+  .controls button.on{background:var(--red);border-color:var(--red2)}
+  .controls input{min-width:200px}
+  main{max-width:1280px;margin:0 auto;padding:10px 20px 60px}
+  .act h2{font-weight:normal;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:8px;margin:34px 0 16px;
+    display:flex;justify-content:space-between;align-items:baseline}
+  .act h2 small{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+    transition:transform .15s,filter .3s,opacity .3s,border-color .2s;user-select:none}
+  .card:hover{transform:translateY(-3px);border-color:var(--red)}
+  .card.done{filter:grayscale(1) brightness(.55);opacity:.75}
+  .card.done:hover{filter:grayscale(1) brightness(.7)}
+  .img{aspect-ratio:4/3;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .img img{width:100%;height:100%;object-fit:contain;padding:8px}
+  .ph{font-size:46px;color:var(--red2);letter-spacing:.05em;text-shadow:0 0 18px rgba(255,90,100,.35)}
+  .ph::after{content:"";position:absolute;inset:14px;border:1px dashed var(--line);border-radius:8px}
+  .body{padding:12px 14px 14px}
+  .name{font-size:18px;margin:0 0 6px}
+  .meta{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.5}
+  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-family:system-ui,sans-serif;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .tag.req{border-color:var(--gold);color:var(--gold)}
+  .check{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+    background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:system-ui;font-size:16px;z-index:2}
+  .card.done .check{background:var(--red);border-color:var(--red2)}
+  .card.done .check::after{content:"✓"}
+  .stamp{display:none;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;
+    font-family:system-ui;font-weight:800;letter-spacing:.2em;font-size:20px;color:#fff;border:3px solid #fff;padding:4px 12px;border-radius:6px}
+  .card.done .stamp{display:block}
+  .imgbtn{position:absolute;top:12px;left:12px;z-index:3;font-family:system-ui;font-size:11px;background:rgba(0,0,0,.6);
+    color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 7px;cursor:pointer;opacity:0;transition:opacity .2s}
+  .card:hover .imgbtn{opacity:1}
+  .hidden{display:none!important}
+  .card.drop{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .imgbtn{opacity:.85!important}
+  .imgerr{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:system-ui;font-size:11px;color:var(--gold)}
+  .tip{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px;padding:10px 20px 0}
+  .tip b{color:var(--text)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+  .pk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(420px,100%);font-family:system-ui,sans-serif}
+  .pk h3{margin:0 0 14px;font-weight:600}
+  .pk input[type=url]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+  .pk button,.pkbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .pkbtn{display:block;text-align:center;background:var(--red);border-color:var(--red2)}
+  .pk .primary{background:var(--red);border-color:var(--red2)}
+  .pk .or{color:var(--muted);font-size:12px;text-align:center;margin:12px 0 8px}
+  .pk .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  footer{text-align:center;color:var(--muted);font-family:system-ui;font-size:12px;padding:20px}
+  .reward{color:var(--gold)}
+  .dlc{font:700 11px system-ui;letter-spacing:.06em;vertical-align:middle;padding:2px 6px;border-radius:4px;border:1px solid var(--gold);color:var(--gold);margin-left:6px}
+  /* Defeated in color: keep the art, mark the win with a red frame and the check */
+  .colorful .card.done,.colorful .card.done:hover{filter:none;opacity:1;border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+  .colorful .card.done .stamp{display:none}
+  .controls button[aria-pressed=true]{background:var(--red);border-color:var(--red2)}
+</style>
+<style>
+  :root{--red:#3a6ea5;--red2:#8ec5ff;--gold:#e8d9a8;--bg:#0a0d12;--panel:#141a22;--panel2:#1b2330;--line:#2c3a4c}
+  body{background:radial-gradient(ellipse at top,#1a2a40 0%,var(--bg) 55%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hollow <span>Knight</span></h1>
+  <div class="sub">Boss Checklist — click a boss to mark it defeated</div>
+  <div class="progress">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="count"><span id="countText">0 / 0 defeated</span><span id="pct">0%</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button data-act="all" class="on">All</button>
+  <button data-act="main">Hallownest</button>
+  <button data-act="dream">Dream Bosses</button>
+  <button data-act="warrior">Warrior Dreams</button>
+  <button data-act="grimm">The Grimm Troupe</button>
+  <button data-act="god">Godmaster</button>
+  <select id="status">
+    <option value="all">All bosses</option>
+    <option value="todo">Not defeated</option>
+    <option value="done">Defeated</option>
+    <option value="req">Required only</option>
+  </select>
+  <input id="search" type="search" placeholder="Search name, location or reward…">
+  <button id="colorMode" type="button" aria-pressed="false" title="Keep defeated bosses in full color">Defeated in color</button>
+  <button id="reset">Reset progress</button>
+  <button onclick="exportPage()" title="Download this page with your photos and checks built in — open it on any computer">Save page with my photos</button>
+  <button onclick="exportData()">Back up</button>
+  <button onclick="document.getElementById('impFile').click()">Restore</button>
+  <input id="impFile" type="file" accept="application/json" class="hidden" onchange="this.files[0]&&importData(this.files[0]);this.value=''">
+</div>
+<div class="tip">📷 To add a photo: hover a boss and <b>paste</b> (Ctrl/⌘+V) a copied image or screenshot, <b>drag</b> an image onto it, or click <b>add image</b>.</div>
+
+<div id="picker" class="overlay hidden">
+  <div class="pk">
+    <h3>Image for <span id="pkTitle"></span></h3>
+    <label class="pkbtn">Choose image file…<input id="pkFile" type="file" accept="image/*" class="hidden"></label>
+    <div class="or">or paste an image link (some sites, like the wiki, block this — copying the image itself always works)</div>
+    <input id="pkUrl" type="url" placeholder="https://…">
+    <div class="row"><button id="pkSave" class="primary">Save link</button><button id="pkRemove">Remove image</button><button id="pkClose">Cancel</button></div>
+  </div>
+</div>
+
+<main id="main"></main>
+<footer>Pictures: fan wikis (Fandom, wiki.gg). Progress is saved in your browser (localStorage) — no database. Use “Back up” to save your checks and photos to a file.</footer>
+
+<script id="seed">window.SEED=null;</script>
+<script>
+// name, act, location, required(true/false), note
+// Boss list: name, section, location, main path (true/false), note, reward
+const SECTIONS = [["main", "Hallownest", "main"], ["dream", "Dream Bosses", "dream"], ["warrior", "Warrior Dreams", "warrior"], ["grimm", "The Grimm Troupe", "grimm"], ["god", "Godmaster", "god"]];
+const BOSSES = [
+  ["Gruz Mother", "main", "Forgotten Crossroads", false, "", ""],
+  ["False Knight", "main", "Forgotten Crossroads", false, "", "City Crest"],
+  ["Brooding Mawlek", "main", "Forgotten Crossroads", false, "", "Mask Shard"],
+  ["Hornet Protector", "main", "Greenpath", true, "", "Mothwing Cloak"],
+  ["Massive Moss Charger", "main", "Greenpath", false, "", ""],
+  ["Vengefly King", "main", "Greenpath", false, "", ""],
+  ["Mantis Lords", "main", "Mantis Village, Fungal Wastes", false, "", "Mark of Pride"],
+  ["Soul Warrior", "main", "Soul Sanctum, City of Tears", false, "", ""],
+  ["Soul Master", "main", "Soul Sanctum, City of Tears", false, "", "Desolate Dive"],
+  ["Dung Defender", "main", "Royal Waterways", false, "", "Defender's Crest"],
+  ["Flukemarm", "main", "Royal Waterways", false, "", "Flukenest"],
+  ["Crystal Guardian", "main", "Crystal Peak", false, "", ""],
+  ["Enraged Guardian", "main", "Crystal Peak", false, "Crystal Guardian, second fight", "Pale Ore"],
+  ["Broken Vessel", "main", "Ancient Basin", false, "", "Monarch Wings"],
+  ["Watcher Knight", "main", "Watcher's Spire, City of Tears", true, "Leads to the Dreamer Lurien", ""],
+  ["The Collector", "main", "Tower of Love, City of Tears", false, "", "Collector's Map"],
+  ["Uumuu", "main", "Teacher's Archives, Fog Canyon", true, "Leads to the Dreamer Monomon", ""],
+  ["Nosk", "main", "Deepnest", false, "", "Pale Ore"],
+  ["Traitor Lord", "main", "Queen's Gardens", false, "", "Unlocks the White Lady"],
+  ["Hornet Sentinel", "main", "Kingdom's Edge", false, "", "King's Brand"],
+  ["Oblobble", "main", "Colosseum of Fools", false, "Trial of the Warrior", ""],
+  ["God Tamer", "main", "Colosseum of Fools", false, "Trial of the Fool", ""],
+  ["Hive Knight", "main", "The Hive", false, "", "Hiveblood"],
+  ["The Hollow Knight", "main", "Black Egg Temple", true, "Final boss", ""],
+  ["Radiance", "main", "Black Egg Temple (dream)", false, "True ending, needs the Void Heart", ""],
+  ["Lost Kin", "dream", "Ancient Basin", false, "Dream of Broken Vessel", "Dream Wielder essence"],
+  ["Soul Tyrant", "dream", "Soul Sanctum, City of Tears", false, "Dream of Soul Master", ""],
+  ["Failed Champion", "dream", "Forgotten Crossroads", false, "Dream of False Knight", ""],
+  ["White Defender", "dream", "Royal Waterways", false, "Dream of Dung Defender", ""],
+  ["Grey Prince Zote", "dream", "Dirtmouth (Bretta's house)", false, "", ""],
+  ["Gorb", "warrior", "Howling Cliffs", false, "", ""],
+  ["Elder Hu", "warrior", "Fungal Wastes", false, "", ""],
+  ["Galien", "warrior", "Deepnest", false, "", ""],
+  ["Markoth", "warrior", "Kingdom's Edge", false, "", ""],
+  ["Marmu", "warrior", "Queen's Gardens", false, "", ""],
+  ["No Eyes", "warrior", "Greenpath (Stone Sanctuary)", false, "", ""],
+  ["Xero", "warrior", "Resting Grounds", false, "", ""],
+  ["Troupe Master Grimm", "grimm", "Dirtmouth", false, "", ""],
+  ["Nightmare King Grimm", "grimm", "Dirtmouth (dream)", false, "", ""],
+  ["Brothers Oro & Mato", "god", "Godhome", false, "", ""],
+  ["Paintmaster Sheo", "god", "Godhome", false, "", ""],
+  ["Great Nailsage Sly", "god", "Godhome", false, "", ""],
+  ["Winged Nosk", "god", "Godhome", false, "", ""],
+  ["Sisters of Battle", "god", "Godhome", false, "", ""],
+  ["Pure Vessel", "god", "Godhome", false, "", ""],
+  ["Absolute Radiance", "god", "Godhome", false, "Pantheon of Hallownest", ""]
+];
+const REWARDS = Object.fromEntries(BOSSES.filter(b=>b[5]).map(b=>[b[0],b[5]]));
+// Boss pictures from fan wikis. A photo you add yourself takes priority.
+const WIKI_IMG = {
+"Absolute Radiance": "https://cdn.wikimg.net/en/hkwiki/images/6/68/Absolute_Radiance_Icon.png",
+"Broken Vessel": "https://cdn.wikimg.net/en/hkwiki/images/e/e6/Broken_Vessel_Icon.png",
+"Brooding Mawlek": "https://cdn.wikimg.net/en/hkwiki/images/6/6f/Brooding_Mawlek_Icon.png",
+"Brothers Oro & Mato": "https://cdn.wikimg.net/en/hkwiki/images/6/63/Brothers_Oro_%26_Mato_Icon.png",
+"Crystal Guardian": "https://cdn.wikimg.net/en/hkwiki/images/a/af/Crystal_Guardian_Icon.png",
+"Dung Defender": "https://cdn.wikimg.net/en/hkwiki/images/b/bd/Dung_Defender_Icon.png",
+"Elder Hu": "https://cdn.wikimg.net/en/hkwiki/images/6/64/Elder_Hu_Icon.png",
+"Enraged Guardian": "https://cdn.wikimg.net/en/hkwiki/images/5/54/Enraged_Guardian_Icon.png",
+"Failed Champion": "https://cdn.wikimg.net/en/hkwiki/images/e/e7/Failed_Champion_Icon.png",
+"False Knight": "https://cdn.wikimg.net/en/hkwiki/images/c/c2/False_Knight_Icon.png",
+"Flukemarm": "https://cdn.wikimg.net/en/hkwiki/images/6/61/Flukemarm_Icon.png",
+"Galien": "https://cdn.wikimg.net/en/hkwiki/images/6/6f/Galien_Icon.png",
+"God Tamer": "https://cdn.wikimg.net/en/hkwiki/images/1/19/God_Tamer_Icon.png",
+"Gorb": "https://cdn.wikimg.net/en/hkwiki/images/2/27/Gorb_Icon.png",
+"Great Nailsage Sly": "https://cdn.wikimg.net/en/hkwiki/images/5/58/Great_Nailsage_Sly_Icon.png",
+"Gruz Mother": "https://cdn.wikimg.net/en/hkwiki/images/e/e2/Gruz_Mother_Icon.png",
+"Hive Knight": "https://cdn.wikimg.net/en/hkwiki/images/5/5f/Hive_Knight_Icon.png",
+"Hornet Protector": "https://cdn.wikimg.net/en/hkwiki/images/e/e9/Hornet_Protector_Icon.png",
+"Hornet Sentinel": "https://cdn.wikimg.net/en/hkwiki/images/f/f9/Hornet_Sentinel_Icon.png",
+"Lost Kin": "https://cdn.wikimg.net/en/hkwiki/images/b/be/Lost_Kin_Icon.png",
+"Mantis Lords": "https://cdn.wikimg.net/en/hkwiki/images/b/b2/Mantis_Lords_Icon.png",
+"Markoth": "https://cdn.wikimg.net/en/hkwiki/images/4/44/Markoth_Icon.png",
+"Marmu": "https://cdn.wikimg.net/en/hkwiki/images/1/10/Marmu_Icon.png",
+"Massive Moss Charger": "https://cdn.wikimg.net/en/hkwiki/images/3/3d/Massive_Moss_Charger_Icon.png",
+"Nightmare King Grimm": "https://cdn.wikimg.net/en/hkwiki/images/c/c3/Nightmare_King_Icon.png",
+"No Eyes": "https://cdn.wikimg.net/en/hkwiki/images/7/79/No_Eyes_Icon.png",
+"Nosk": "https://cdn.wikimg.net/en/hkwiki/images/8/8a/Nosk_Icon.png",
+"Oblobble": "https://cdn.wikimg.net/en/hkwiki/images/6/66/Oblobble_Icon.png",
+"Paintmaster Sheo": "https://cdn.wikimg.net/en/hkwiki/images/2/2f/Paintmaster_Sheo_Icon.png",
+"Pure Vessel": "https://cdn.wikimg.net/en/hkwiki/images/b/b1/Pure_Vessel_Icon.png",
+"Radiance": "https://cdn.wikimg.net/en/hkwiki/images/b/b8/Radiance_Icon.png",
+"Sisters of Battle": "https://cdn.wikimg.net/en/hkwiki/images/e/e8/Sisters_of_Battle_Icon.png",
+"Soul Master": "https://cdn.wikimg.net/en/hkwiki/images/e/e9/Soul_Master_Icon.png",
+"Soul Tyrant": "https://cdn.wikimg.net/en/hkwiki/images/6/6b/Soul_Tyrant_Icon.png",
+"Soul Warrior": "https://cdn.wikimg.net/en/hkwiki/images/0/0c/Soul_Warrior_Icon.png",
+"The Collector": "https://cdn.wikimg.net/en/hkwiki/images/9/9e/The_Collector_Icon.png",
+"The Hollow Knight": "https://cdn.wikimg.net/en/hkwiki/images/2/24/The_Hollow_Knight_Icon.png",
+"Traitor Lord": "https://cdn.wikimg.net/en/hkwiki/images/1/15/Traitor_Lord_Icon.png",
+"Troupe Master Grimm": "https://cdn.wikimg.net/en/hkwiki/images/2/23/Troupe_Master_Grimm_Icon.png",
+"Uumuu": "https://cdn.wikimg.net/en/hkwiki/images/d/d9/Uumuu_Icon.png",
+"Vengefly King": "https://cdn.wikimg.net/en/hkwiki/images/0/08/Vengefly_King_Icon.png",
+"Watcher Knight": "https://cdn.wikimg.net/en/hkwiki/images/b/b3/Watcher_Knight_Icon.png",
+"White Defender": "https://cdn.wikimg.net/en/hkwiki/images/1/1f/White_Defender_Icon.png",
+"Winged Nosk": "https://cdn.wikimg.net/en/hkwiki/images/c/c1/Winged_Nosk_Icon.png",
+"Xero": "https://cdn.wikimg.net/en/hkwiki/images/0/00/Xero_Icon.png",
+"Grey Prince Zote": "https://cdn.wikimg.net/en/hkwiki/images/8/81/Grey_Prince_Zote_Circle.png"
+};
+const SECNAME = Object.fromEntries(SECTIONS.map(x=>[x[0],x[1]]));
+const ALL_DONE_AT_START = true;
+
+const KEY = "hollow-knight-boss-checklist-v1";
+const IMGKEY = "hollow-knight-boss-images-v1";
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+let hovered = null;
+
+// Resize an image file to a small JPEG data URL so many fit in browser storage
+function shrink(file, max=360){
+  return new Promise(res=>{
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const s = Math.min(1, max/Math.max(im.width, im.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(im.width*s); cv.height = Math.round(im.height*s);
+      const ctx = cv.getContext("2d"); ctx.fillStyle="#231b21"; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL("image/jpeg",0.82)); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+// Small picker: choose a file, paste a link, or remove
+function openPicker(name, bid, apply){
+  const ov = document.getElementById("picker"); ov.classList.remove("hidden");
+  document.getElementById("pkTitle").textContent = name;
+  const url = document.getElementById("pkUrl"); url.value = (customImg[bid]||"").startsWith("data:") ? "" : (customImg[bid]||"");
+  const close = () => ov.classList.add("hidden");
+  document.getElementById("pkFile").onchange = async e => { const f = e.target.files[0]; if (f) { apply(await shrink(f)); close(); } e.target.value=""; };
+  document.getElementById("pkSave").onclick = () => { if (url.value.trim()) apply(url.value.trim()); close(); };
+  document.getElementById("pkRemove").onclick = () => { apply(null); close(); };
+  document.getElementById("pkClose").onclick = close;
+  ov.onclick = e => { if (e.target===ov) close(); };
+}
+
+// Ctrl/Cmd+V while hovering a card pastes a copied image or screenshot onto it
+document.addEventListener("paste", async e=>{
+  if (!hovered || document.activeElement.tagName==="INPUT") return;
+  const item = [...e.clipboardData.items].find(i=>i.type.startsWith("image/"));
+  if (item) { e.preventDefault(); return hovered.apply(await shrink(item.getAsFile())); }
+  const txt = e.clipboardData.getData("text");
+  if (/^https?:\/\/\S+$/.test(txt.trim())) hovered.apply(txt.trim());
+});
+
+// Back up / restore checks + images as a file
+function exportData(){
+  const blob = new Blob([JSON.stringify({done, customImg})], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "hollow-knight-boss-checklist-backup.json"; a.click();
+}
+function importData(file){
+  const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
+    done = d.done||{}; customImg = d.customImg||{}; save(KEY,done); save(IMGKEY,customImg); render(); } catch(e){ alert("Not a valid backup file."); } };
+  r.readAsText(file);
+}
+let done = load(KEY), customImg = load(IMGKEY);
+function id(n){ return n.replace(/[()&]/g,"").replace(/\s+/g," ").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-"); }
+if (ALL_DONE_AT_START && !localStorage.getItem(KEY+"-started")) {
+  BOSSES.forEach(b=>done[id(b[0])]=true); save(KEY, done);
+  try { localStorage.setItem(KEY+"-started","1"); } catch(e){}
+}
+// Data built into a saved copy of the page: fills in anything this browser doesn't have yet
+if (window.SEED) {
+  if (!Object.keys(done).length) done = window.SEED.done || {};
+  customImg = Object.assign({}, window.SEED.customImg || {}, customImg);
+  save(KEY, done); save(IMGKEY, customImg);
+}
+
+// Download a copy of this page with the current checks and photos embedded in it
+function exportPage(){
+  const doc = document.documentElement.cloneNode(true);
+  doc.querySelector("#main").innerHTML = "";
+  doc.querySelector("#picker").classList.add("hidden");
+  const json = JSON.stringify({done, customImg}).replace(/</g, "\\u003c");
+  doc.querySelector("#seed").textContent = "window.SEED=" + json + ";";
+  const html = "<!DOCTYPE html>\n" + doc.outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  a.download = "hollow-knight-boss-checklist-with-photos.html"; a.click();
+}
+
+const slug = n => n.replace(/[()&]/g,"").replace(/\s+/g," ").trim();
+
+const initials = n => slug(n).split(" ").filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");
+
+// Shows the photo you added; otherwise a monogram placeholder. No automatic web requests.
+function setImage(box, name){
+  const src = customImg[id(name)] || WIKI_IMG[name];
+  box.innerHTML = `<div class="ph">${initials(name)}</div>`;
+  if (!src) return;
+  const img = new Image(); img.alt = name; img.referrerPolicy = "no-referrer";
+  img.onload = () => { box.innerHTML = ""; box.appendChild(img); };
+  img.onerror = () => { box.innerHTML = `<div class="ph">${initials(name)}</div><div class="imgerr">Link blocked — paste the image instead</div>`; };
+  img.src = src;
+}
+
+function render(){
+  const main = document.getElementById("main"); main.innerHTML = "";
+  SECTIONS.forEach(([act,label,grp])=>{
+    const sec = document.createElement("section"); sec.className = "act"; sec.dataset.act = grp;
+    sec.innerHTML = `<h2>${label}<small class="actcount"></small></h2><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    BOSSES.filter(b=>b[1]===act).forEach(([name,a,loc,req,note])=>{
+      const c = document.createElement("div"); c.className = "card"; c.dataset.id = id(name);
+      c.dataset.search = (name+" "+loc+" "+(REWARDS[name]||"")+" "+note).toLowerCase(); c.dataset.req = req;
+      c.innerHTML = `
+        <div class="check"></div><div class="stamp">DEFEATED</div>
+        <div class="img"></div>
+        <button class="imgbtn">add image</button>
+        <div class="body">
+          <h3 class="name">${name}</h3>
+          <div class="meta">${loc ? "📍 "+loc+"<br>" : ""}${SECNAME[a]}${note ? " · "+note : ""}${REWARDS[name] ? `<br><span class="reward">🎁 ${REWARDS[name]}</span>` : ""}</div>
+          <div class="tags"><span class="tag ${req?"req":""}">${req?"Required":"Optional"}</span></div>
+        </div>`;
+      setImage(c.querySelector(".img"), name);
+      c.addEventListener("click", e=>{
+        if (e.target.classList.contains("imgbtn")) return;
+        done[c.dataset.id] = !done[c.dataset.id]; if(!done[c.dataset.id]) delete done[c.dataset.id];
+        save(KEY, done); update();
+      });
+      const applyImg = val => {
+        if (val) customImg[c.dataset.id] = val; else delete customImg[c.dataset.id];
+        if (!save(IMGKEY, customImg)) { alert("Browser storage is full — try a smaller image."); }
+        setImage(c.querySelector(".img"), name);
+      };
+      c.querySelector(".imgbtn").addEventListener("click", e=>{
+        e.stopPropagation(); openPicker(name, c.dataset.id, applyImg);
+      });
+      // drag & drop an image file (or an image dragged from another tab) onto the card
+      c.addEventListener("dragover", e=>{ e.preventDefault(); c.classList.add("drop"); });
+      c.addEventListener("dragleave", ()=>c.classList.remove("drop"));
+      c.addEventListener("drop", async e=>{
+        e.preventDefault(); c.classList.remove("drop");
+        const f = [...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));
+        if (f) return applyImg(await shrink(f));
+        const url = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+        if (url && /^https?:/.test(url)) applyImg(url.trim());
+      });
+      c.addEventListener("mouseenter", ()=>hovered = {name, id:c.dataset.id, apply:applyImg});
+      c.addEventListener("mouseleave", ()=>{ if (hovered && hovered.id===c.dataset.id) hovered = null; });
+      grid.appendChild(c);
+    });
+    main.appendChild(sec);
+  });
+  update();
+}
+
+let actFilter = "all";
+function update(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const st = document.getElementById("status").value;
+  document.querySelectorAll(".card").forEach(c=>{
+    const isDone = !!done[c.dataset.id];
+    c.classList.toggle("done", isDone);
+    let show = !q || c.dataset.search.includes(q);
+    if (st==="todo" && isDone) show=false;
+    if (st==="done" && !isDone) show=false;
+    if (st==="req" && c.dataset.req!=="true") show=false;
+    c.classList.toggle("hidden", !show);
+  });
+  document.querySelectorAll(".act").forEach(s=>{
+    const cards = s.querySelectorAll(".card");
+    const d = [...cards].filter(c=>done[c.dataset.id]).length;
+    s.querySelector(".actcount").textContent = `${d} / ${cards.length}`;
+    const anyVisible = [...cards].some(c=>!c.classList.contains("hidden"));
+    s.classList.toggle("hidden", (actFilter!=="all" && s.dataset.act!==actFilter) || !anyVisible);
+  });
+  const total = BOSSES.length, n = BOSSES.filter(b=>done[id(b[0])]).length;
+  document.getElementById("countText").textContent = `${n} / ${total} defeated`;
+  const p = Math.round(n/total*100);
+  document.getElementById("pct").textContent = p+"%";
+  document.getElementById("fill").style.width = p+"%";
+}
+
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-act]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); actFilter = b.dataset.act; update();
+}));
+document.getElementById("search").addEventListener("input", update);
+document.getElementById("status").addEventListener("change", update);
+document.getElementById("reset").addEventListener("click", ()=>{
+  if (confirm("Clear all defeated bosses?")) { done = {}; save(KEY, done); update(); }
+});
+// Defeated-in-color toggle; one setting shared by every checklist in this folder
+const CM = "boss-checklists-color-mode";
+function setColorMode(on){ document.body.classList.toggle("colorful", on); document.getElementById("colorMode").setAttribute("aria-pressed", on); try { localStorage.setItem(CM, on ? "1" : ""); } catch(e){} }
+document.getElementById("colorMode").addEventListener("click", ()=>setColorMode(!document.body.classList.contains("colorful")));
+setColorMode((()=>{ try { return !!localStorage.getItem(CM); } catch(e){ return false; } })());
+render();
+</script>
+</body>
+</html>

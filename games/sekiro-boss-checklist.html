@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="games"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekiro Boss Checklist</title>
+<style>
+  :root{
+    --bg:#0e0b10; --panel:#1a1419; --panel2:#231b21; --line:#3a2c34;
+    --text:#efe6e9; --muted:#a8969e; --red:#c8323c; --red2:#ff5a64; --gold:#d8b46a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top,#2a1520 0%,var(--bg) 55%);color:var(--text);
+    font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+  header{padding:32px 20px 12px;text-align:center}
+  h1{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:.06em;font-weight:normal}
+  h1 span{color:var(--red2)}
+  .sub{color:var(--muted);font-style:italic;margin-top:6px}
+  .progress{max-width:720px;margin:18px auto 0;padding:0 20px}
+  .bar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .4s}
+  .count{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px;font-family:system-ui,sans-serif}
+  .controls{position:sticky;top:0;z-index:5;background:rgba(14,11,16,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-family:system-ui,sans-serif}
+  .controls button,.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 12px;font-size:14px}
+  .controls button{cursor:pointer}
+  .controls button.on{background:var(--red);border-color:var(--red2)}
+  .controls input{min-width:200px}
+  main{max-width:1280px;margin:0 auto;padding:10px 20px 60px}
+  .act h2{font-weight:normal;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:8px;margin:34px 0 16px;
+    display:flex;justify-content:space-between;align-items:baseline}
+  .act h2 small{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+    transition:transform .15s,filter .3s,opacity .3s,border-color .2s;user-select:none}
+  .card:hover{transform:translateY(-3px);border-color:var(--red)}
+  .card.done{filter:grayscale(1) brightness(.55);opacity:.75}
+  .card.done:hover{filter:grayscale(1) brightness(.7)}
+  .img{aspect-ratio:4/3;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .img img{width:100%;height:100%;object-fit:contain;padding:8px}
+  .ph{font-size:46px;color:var(--red2);letter-spacing:.05em;text-shadow:0 0 18px rgba(255,90,100,.35)}
+  .ph::after{content:"";position:absolute;inset:14px;border:1px dashed var(--line);border-radius:8px}
+  .body{padding:12px 14px 14px}
+  .name{font-size:18px;margin:0 0 6px}
+  .meta{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.5}
+  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-family:system-ui,sans-serif;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .tag.req{border-color:var(--gold);color:var(--gold)}
+  .check{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+    background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:system-ui;font-size:16px;z-index:2}
+  .card.done .check{background:var(--red);border-color:var(--red2)}
+  .card.done .check::after{content:"✓"}
+  .stamp{display:none;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;
+    font-family:system-ui;font-weight:800;letter-spacing:.2em;font-size:20px;color:#fff;border:3px solid #fff;padding:4px 12px;border-radius:6px}
+  .card.done .stamp{display:block}
+  .imgbtn{position:absolute;top:12px;left:12px;z-index:3;font-family:system-ui;font-size:11px;background:rgba(0,0,0,.6);
+    color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 7px;cursor:pointer;opacity:0;transition:opacity .2s}
+  .card:hover .imgbtn{opacity:1}
+  .hidden{display:none!important}
+  .card.drop{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .imgbtn{opacity:.85!important}
+  .imgerr{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:system-ui;font-size:11px;color:var(--gold)}
+  .tip{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px;padding:10px 20px 0}
+  .tip b{color:var(--text)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+  .pk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(420px,100%);font-family:system-ui,sans-serif}
+  .pk h3{margin:0 0 14px;font-weight:600}
+  .pk input[type=url]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+  .pk button,.pkbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .pkbtn{display:block;text-align:center;background:var(--red);border-color:var(--red2)}
+  .pk .primary{background:var(--red);border-color:var(--red2)}
+  .pk .or{color:var(--muted);font-size:12px;text-align:center;margin:12px 0 8px}
+  .pk .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  footer{text-align:center;color:var(--muted);font-family:system-ui;font-size:12px;padding:20px}
+  .reward{color:var(--gold)}
+  .dlc{font:700 11px system-ui;letter-spacing:.06em;vertical-align:middle;padding:2px 6px;border-radius:4px;border:1px solid var(--gold);color:var(--gold);margin-left:6px}
+  /* Defeated in color: keep the art, mark the win with a red frame and the check */
+  .colorful .card.done,.colorful .card.done:hover{filter:none;opacity:1;border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+  .colorful .card.done .stamp{display:none}
+  .controls button[aria-pressed=true]{background:var(--red);border-color:var(--red2)}
+</style>
+<style>
+  :root{--red:#a3262b;--red2:#ff6b5e;--gold:#d9c48f;--bg:#0d0b0a;--panel:#191513;--panel2:#211b18;--line:#3a302a}
+  body{background:radial-gradient(ellipse at top,#2a1612 0%,var(--bg) 55%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sekiro: <span>Shadows Die Twice</span></h1>
+  <div class="sub">Boss Checklist — click a boss to mark it defeated</div>
+  <div class="progress">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="count"><span id="countText">0 / 0 defeated</span><span id="pct">0%</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button data-act="all" class="on">All</button>
+  <button data-act="boss">Bosses</button>
+  <button data-act="mini">Mini-bosses</button>
+  <button data-act="inner">Gauntlets of Strength</button>
+  <select id="status">
+    <option value="all">All bosses</option>
+    <option value="todo">Not defeated</option>
+    <option value="done">Defeated</option>
+    <option value="req">Required only</option>
+  </select>
+  <input id="search" type="search" placeholder="Search name, location or reward…">
+  <button id="colorMode" type="button" aria-pressed="false" title="Keep defeated bosses in full color">Defeated in color</button>
+  <button id="reset">Reset progress</button>
+  <button onclick="exportPage()" title="Download this page with your photos and checks built in — open it on any computer">Save page with my photos</button>
+  <button onclick="exportData()">Back up</button>
+  <button onclick="document.getElementById('impFile').click()">Restore</button>
+  <input id="impFile" type="file" accept="application/json" class="hidden" onchange="this.files[0]&&importData(this.files[0]);this.value=''">
+</div>
+<div class="tip">📷 To add a photo: hover a boss and <b>paste</b> (Ctrl/⌘+V) a copied image or screenshot, <b>drag</b> an image onto it, or click <b>add image</b>.</div>
+
+<div id="picker" class="overlay hidden">
+  <div class="pk">
+    <h3>Image for <span id="pkTitle"></span></h3>
+    <label class="pkbtn">Choose image file…<input id="pkFile" type="file" accept="image/*" class="hidden"></label>
+    <div class="or">or paste an image link (some sites, like the wiki, block this — copying the image itself always works)</div>
+    <input id="pkUrl" type="url" placeholder="https://…">
+    <div class="row"><button id="pkSave" class="primary">Save link</button><button id="pkRemove">Remove image</button><button id="pkClose">Cancel</button></div>
+  </div>
+</div>
+
+<main id="main"></main>
+<footer>Pictures: fan wikis (Fandom, wiki.gg). Progress is saved in your browser (localStorage) — no database. Use “Back up” to save your checks and photos to a file.</footer>
+
+<script id="seed">window.SEED=null;</script>
+<script>
+// name, act, location, required(true/false), note
+// Boss list: name, section, location, main path (true/false), note, reward
+const SECTIONS = [["boss", "Bosses", "boss"], ["mini", "Mini-bosses", "mini"], ["inner", "Gauntlets of Strength", "inner"]];
+const BOSSES = [
+  ["Gyoubu Masataka Oniwa", "boss", "Ashina Outskirts", true, "", ""],
+  ["Lady Butterfly", "boss", "Hirata Estate", true, "", ""],
+  ["Genichiro Ashina", "boss", "Ashina Castle", true, "", ""],
+  ["Folding Screen Monkeys", "boss", "Senpou Temple, Mt. Kongo", true, "", ""],
+  ["Guardian Ape", "boss", "Sunken Valley", true, "", ""],
+  ["Corrupted Monk", "boss", "Ashina Depths (Mibu Village)", true, "", ""],
+  ["Great Shinobi - Owl", "boss", "Ashina Castle", false, "", ""],
+  ["Headless Ape", "boss", "Ashina Depths", true, "", ""],
+  ["Owl (Father)", "boss", "Hirata Estate (revisited)", false, "", ""],
+  ["True Monk", "boss", "Fountainhead Palace", true, "True Corrupted Monk", ""],
+  ["Divine Dragon", "boss", "Fountainhead Palace", true, "", ""],
+  ["Demon of Hatred", "boss", "Ashina Outskirts", false, "", ""],
+  ["Isshin Ashina (Shura)", "boss", "Ashina Castle", false, "Emma and Isshin Ashina, Shura ending", ""],
+  ["Isshin, the Sword Saint", "boss", "Ashina Castle", true, "Final boss", ""],
+  ["Chained Ogre", "mini", "Ashina Outskirts", false, "", ""],
+  ["General Naomori Kawarada", "mini", "Ashina Outskirts", false, "", ""],
+  ["Leader Shigenori Yamauchi", "mini", "", false, "", ""],
+  ["Juzou the Drunkard", "mini", "Hirata Estate", false, "", ""],
+  ["Shinobi Hunter Enshin of Misen", "mini", "", false, "", ""],
+  ["Blazing Bull", "mini", "Ashina Castle", false, "", ""],
+  ["General Tenzen Yamauchi", "mini", "", false, "", ""],
+  ["Ashina Elite - Jinsuke Saze", "mini", "Ashina Castle", false, "", ""],
+  ["Ashina Elite - Ujinari Mizuo", "mini", "", false, "", ""],
+  ["Seven Ashina Spears - Shikibu Toshikatsu Yamauchi", "mini", "Ashina Castle", false, "", ""],
+  ["Seven Ashina Spears - Shume Masaji Oniwa", "mini", "Ashina Castle", false, "", ""],
+  ["General Kuranosuke Matsumoto", "mini", "", false, "", ""],
+  ["Lone Shadow Longswordsman", "mini", "", false, "", ""],
+  ["Lone Shadow Masanaga the Spear-Bearer", "mini", "Hirata Estate (revisited)", false, "", ""],
+  ["Lone Shadow Vilehand", "mini", "", false, "", ""],
+  ["Armoured Warrior", "mini", "Senpou Temple, Mt. Kongo", false, "", ""],
+  ["Long-Arm Centipede Sen'un", "mini", "Senpou Temple, Mt. Kongo", false, "", ""],
+  ["Long-arm Centipede Giraffe", "mini", "Hirata Estate (revisited)", false, "", ""],
+  ["Snake Eyes Shirahagi", "mini", "Sunken Valley", false, "", ""],
+  ["Snake Eyes Shirafuji", "mini", "Ashina Depths", false, "", ""],
+  ["Great Serpent", "mini", "Sunken Valley", false, "", ""],
+  ["Tokujiro the Glutton", "mini", "Ashina Depths (Poison Pool)", false, "", ""],
+  ["Mist Noble", "mini", "Ashina Depths (Hidden Forest)", false, "", ""],
+  ["O'Rin of the Water", "mini", "Ashina Depths (Mibu Village)", false, "", ""],
+  ["Shigekichi of the Red Guard", "mini", "", false, "", ""],
+  ["Headless", "mini", "Five hidden spots", false, "", ""],
+  ["Shichimen Warrior", "mini", "Several locations", false, "", ""],
+  ["Sakura Bull of the Palace", "mini", "Fountainhead Palace", false, "", ""],
+  ["Okami Leader Shizu", "mini", "Fountainhead Palace", false, "", ""],
+  ["Inner Father", "inner", "Gauntlets of Strength", false, "", ""],
+  ["Inner Genichiro", "inner", "Gauntlets of Strength", false, "", ""],
+  ["Inner Isshin", "inner", "Gauntlets of Strength", false, "", ""]
+];
+const REWARDS = Object.fromEntries(BOSSES.filter(b=>b[5]).map(b=>[b[0],b[5]]));
+// Boss pictures from fan wikis. A photo you add yourself takes priority.
+const WIKI_IMG = {
+"Corrupted Monk": "https://static.wikia.nocookie.net/shadowsdietwice/images/0/08/Corrupted_Monk_Icon.png",
+"Demon of Hatred": "https://static.wikia.nocookie.net/shadowsdietwice/images/8/8e/Demon_of_Hatred_Icon.png",
+"Divine Dragon": "https://static.wikia.nocookie.net/shadowsdietwice/images/1/1b/Divine_Dragon_Icon.png",
+"Folding Screen Monkeys": "https://static.wikia.nocookie.net/shadowsdietwice/images/1/1a/Folding_Screen_Monkeys_Icon.png",
+"Genichiro Ashina": "https://static.wikia.nocookie.net/shadowsdietwice/images/6/6a/Genichiro_Ashina_Icon.png",
+"Great Shinobi - Owl": "https://static.wikia.nocookie.net/shadowsdietwice/images/0/0c/Great_Shinobi_-_Owl_Icon.png",
+"Guardian Ape": "https://static.wikia.nocookie.net/shadowsdietwice/images/2/2b/Guardian_Ape_Icon.png",
+"Gyoubu Masataka Oniwa": "https://static.wikia.nocookie.net/shadowsdietwice/images/e/ed/Gyoubu_Masataka_Oniwa_Icon.png",
+"Headless Ape": "https://static.wikia.nocookie.net/shadowsdietwice/images/b/ba/Headless_Ape_Icon.png",
+"Isshin, the Sword Saint": "https://static.wikia.nocookie.net/shadowsdietwice/images/6/6a/Isshin%2C_the_Sword_Saint_Icon.png",
+"Isshin Ashina (Shura)": "https://static.wikia.nocookie.net/shadowsdietwice/images/0/0c/Isshin_Ashina_%28Shura%29_Icon.png",
+"Lady Butterfly": "https://static.wikia.nocookie.net/shadowsdietwice/images/a/ad/Lady_Butterfly_Icon.png",
+"Owl (Father)": "https://static.wikia.nocookie.net/shadowsdietwice/images/7/7b/Owl_%28Father%29_Icon.png",
+"True Monk": "https://static.wikia.nocookie.net/shadowsdietwice/images/4/4d/True_Monk_Icon.png",
+"Inner Father": "https://static.wikia.nocookie.net/shadowsdietwice/images/7/7b/Owl_%28Father%29_Icon.png",
+"Inner Genichiro": "https://static.wikia.nocookie.net/shadowsdietwice/images/6/6a/Genichiro_Ashina_Icon.png",
+"Inner Isshin": "https://static.wikia.nocookie.net/shadowsdietwice/images/6/6a/Isshin%2C_the_Sword_Saint_Icon.png",
+"Armoured Warrior": "https://static.wikia.nocookie.net/shadowsdietwice/images/f/f6/Armoured_Warrior.png",
+"Ashina Elite - Jinsuke Saze": "https://static.wikia.nocookie.net/shadowsdietwice/images/2/28/Ashina_Elite_-_Jinsuke_Saze.png",
+"Ashina Elite - Ujinari Mizuo": "https://static.wikia.nocookie.net/shadowsdietwice/images/c/cc/Ashina_Elite_-_Ujinari_Mizuo.png",
+"Blazing Bull": "https://static.wikia.nocookie.net/shadowsdietwice/images/c/c4/Blazing_Bull.png",
+"Chained Ogre": "https://static.wikia.nocookie.net/shadowsdietwice/images/0/0d/Chained_Ogre.png",
+"General Kuranosuke Matsumoto": "https://static.wikia.nocookie.net/shadowsdietwice/images/4/48/General_Kuranosuke_Matsumoto.png",
+"General Naomori Kawarada": "https://static.wikia.nocookie.net/shadowsdietwice/images/3/3b/General_Naomori_Kawarada.png",
+"General Tenzen Yamauchi": "https://static.wikia.nocookie.net/sekiro/images/2/2c/General_Tenzen_Yamauchi.png",
+"Great Serpent": "https://static.wikia.nocookie.net/shadowsdietwice/images/9/9e/Great_Serpent.png",
+"Headless": "https://static.wikia.nocookie.net/shadowsdietwice/images/d/d4/Headless.png",
+"Juzou the Drunkard": "https://static.wikia.nocookie.net/sekiro/images/3/37/Juzou_the_Drunkard.png",
+"Leader Shigenori Yamauchi": "https://static.wikia.nocookie.net/shadowsdietwice/images/4/41/Leader_Shigenori_Yamauchi.png",
+"Lone Shadow Longswordsman": "https://static.wikia.nocookie.net/shadowsdietwice/images/2/28/Lone_Shadow_Longswordsman.png",
+"Lone Shadow Masanaga the Spear-Bearer": "https://static.wikia.nocookie.net/shadowsdietwice/images/4/4e/Loneshadow1.jpg",
+"Lone Shadow Vilehand": "https://static.wikia.nocookie.net/shadowsdietwice/images/1/1b/Lone_Shadow_Vilehand.png",
+"Long-Arm Centipede Sen'un": "https://static.wikia.nocookie.net/shadowsdietwice/images/8/8e/Long-Arm_Centipede_Sen%27un.png",
+"Long-arm Centipede Giraffe": "https://static.wikia.nocookie.net/shadowsdietwice/images/6/66/Long-arm_Centipede_Giraffe.png",
+"Mist Noble": "https://static.wikia.nocookie.net/shadowsdietwice/images/0/01/Mist_Noble.png",
+"O'Rin of the Water": "https://static.wikia.nocookie.net/shadowsdietwice/images/3/38/O%27Rin_of_the_Water.png",
+"Okami Leader Shizu": "https://static.wikia.nocookie.net/shadowsdietwice/images/9/98/Okami_Leader_Shizu.png",
+"Sakura Bull of the Palace": "https://static.wikia.nocookie.net/shadowsdietwice/images/4/4d/Sakura_Bull_of_the_Palace.png",
+"Seven Ashina Spears - Shikibu Toshikatsu Yamauchi": "https://static.wikia.nocookie.net/shadowsdietwice/images/d/d9/Seven_Ashina_Spears_-_Shikibu_Toshikatsu_Yamauchi.png",
+"Seven Ashina Spears - Shume Masaji Oniwa": "https://static.wikia.nocookie.net/shadowsdietwice/images/a/a7/Seven_Ashina_Spears_-_Shume_Masaji_Oniwa.png",
+"Shichimen Warrior": "https://static.wikia.nocookie.net/shadowsdietwice/images/7/7a/Shichimen_Warrior.png",
+"Shigekichi of the Red Guard": "https://static.wikia.nocookie.net/shadowsdietwice/images/3/39/Shigekichi_of_the_Red_Guard.png",
+"Shinobi Hunter Enshin of Misen": "https://static.wikia.nocookie.net/shadowsdietwice/images/3/30/Shinobi_Hunter_Enshin_of_Misen.png",
+"Snake Eyes Shirafuji": "https://static.wikia.nocookie.net/shadowsdietwice/images/1/15/Snake_Eyes_Shirafuji.png",
+"Snake Eyes Shirahagi": "https://static.wikia.nocookie.net/shadowsdietwice/images/2/29/Snake_Eyes_Shirahagi.png",
+"Tokujiro the Glutton": "https://static.wikia.nocookie.net/shadowsdietwice/images/b/bb/Tokujiro_the_Glutton.png"
+};
+const SECNAME = Object.fromEntries(SECTIONS.map(x=>[x[0],x[1]]));
+const ALL_DONE_AT_START = true;
+
+const KEY = "sekiro-boss-checklist-v1";
+const IMGKEY = "sekiro-boss-images-v1";
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+let hovered = null;
+
+// Resize an image file to a small JPEG data URL so many fit in browser storage
+function shrink(file, max=360){
+  return new Promise(res=>{
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const s = Math.min(1, max/Math.max(im.width, im.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(im.width*s); cv.height = Math.round(im.height*s);
+      const ctx = cv.getContext("2d"); ctx.fillStyle="#231b21"; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL("image/jpeg",0.82)); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+// Small picker: choose a file, paste a link, or remove
+function openPicker(name, bid, apply){
+  const ov = document.getElementById("picker"); ov.classList.remove("hidden");
+  document.getElementById("pkTitle").textContent = name;
+  const url = document.getElementById("pkUrl"); url.value = (customImg[bid]||"").startsWith("data:") ? "" : (customImg[bid]||"");
+  const close = () => ov.classList.add("hidden");
+  document.getElementById("pkFile").onchange = async e => { const f = e.target.files[0]; if (f) { apply(await shrink(f)); close(); } e.target.value=""; };
+  document.getElementById("pkSave").onclick = () => { if (url.value.trim()) apply(url.value.trim()); close(); };
+  document.getElementById("pkRemove").onclick = () => { apply(null); close(); };
+  document.getElementById("pkClose").onclick = close;
+  ov.onclick = e => { if (e.target===ov) close(); };
+}
+
+// Ctrl/Cmd+V while hovering a card pastes a copied image or screenshot onto it
+document.addEventListener("paste", async e=>{
+  if (!hovered || document.activeElement.tagName==="INPUT") return;
+  const item = [...e.clipboardData.items].find(i=>i.type.startsWith("image/"));
+  if (item) { e.preventDefault(); return hovered.apply(await shrink(item.getAsFile())); }
+  const txt = e.clipboardData.getData("text");
+  if (/^https?:\/\/\S+$/.test(txt.trim())) hovered.apply(txt.trim());
+});
+
+// Back up / restore checks + images as a file
+function exportData(){
+  const blob = new Blob([JSON.stringify({done, customImg})], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sekiro-boss-checklist-backup.json"; a.click();
+}
+function importData(file){
+  const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
+    done = d.done||{}; customImg = d.customImg||{}; save(KEY,done); save(IMGKEY,customImg); render(); } catch(e){ alert("Not a valid backup file."); } };
+  r.readAsText(file);
+}
+let done = load(KEY), customImg = load(IMGKEY);
+function id(n){ return n.replace(/[()&]/g,"").replace(/\s+/g," ").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-"); }
+if (ALL_DONE_AT_START && !localStorage.getItem(KEY+"-started")) {
+  BOSSES.forEach(b=>done[id(b[0])]=true); save(KEY, done);
+  try { localStorage.setItem(KEY+"-started","1"); } catch(e){}
+}
+// Data built into a saved copy of the page: fills in anything this browser doesn't have yet
+if (window.SEED) {
+  if (!Object.keys(done).length) done = window.SEED.done || {};
+  customImg = Object.assign({}, window.SEED.customImg || {}, customImg);
+  save(KEY, done); save(IMGKEY, customImg);
+}
+
+// Download a copy of this page with the current checks and photos embedded in it
+function exportPage(){
+  const doc = document.documentElement.cloneNode(true);
+  doc.querySelector("#main").innerHTML = "";
+  doc.querySelector("#picker").classList.add("hidden");
+  const json = JSON.stringify({done, customImg}).replace(/</g, "\\u003c");
+  doc.querySelector("#seed").textContent = "window.SEED=" + json + ";";
+  const html = "<!DOCTYPE html>\n" + doc.outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  a.download = "sekiro-boss-checklist-with-photos.html"; a.click();
+}
+
+const slug = n => n.replace(/[()&]/g,"").replace(/\s+/g," ").trim();
+
+const initials = n => slug(n).split(" ").filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");
+
+// Shows the photo you added; otherwise a monogram placeholder. No automatic web requests.
+function setImage(box, name){
+  const src = customImg[id(name)] || WIKI_IMG[name];
+  box.innerHTML = `<div class="ph">${initials(name)}</div>`;
+  if (!src) return;
+  const img = new Image(); img.alt = name; img.referrerPolicy = "no-referrer";
+  img.onload = () => { box.innerHTML = ""; box.appendChild(img); };
+  img.onerror = () => { box.innerHTML = `<div class="ph">${initials(name)}</div><div class="imgerr">Link blocked — paste the image instead</div>`; };
+  img.src = src;
+}
+
+function render(){
+  const main = document.getElementById("main"); main.innerHTML = "";
+  SECTIONS.forEach(([act,label,grp])=>{
+    const sec = document.createElement("section"); sec.className = "act"; sec.dataset.act = grp;
+    sec.innerHTML = `<h2>${label}<small class="actcount"></small></h2><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    BOSSES.filter(b=>b[1]===act).forEach(([name,a,loc,req,note])=>{
+      const c = document.createElement("div"); c.className = "card"; c.dataset.id = id(name);
+      c.dataset.search = (name+" "+loc+" "+(REWARDS[name]||"")+" "+note).toLowerCase(); c.dataset.req = req;
+      c.innerHTML = `
+        <div class="check"></div><div class="stamp">DEFEATED</div>
+        <div class="img"></div>
+        <button class="imgbtn">add image</button>
+        <div class="body">
+          <h3 class="name">${name}</h3>
+          <div class="meta">${loc ? "📍 "+loc+"<br>" : ""}${SECNAME[a]}${note ? " · "+note : ""}${REWARDS[name] ? `<br><span class="reward">🎁 ${REWARDS[name]}</span>` : ""}</div>
+          <div class="tags"><span class="tag ${req?"req":""}">${req?"Required":"Optional"}</span></div>
+        </div>`;
+      setImage(c.querySelector(".img"), name);
+      c.addEventListener("click", e=>{
+        if (e.target.classList.contains("imgbtn")) return;
+        done[c.dataset.id] = !done[c.dataset.id]; if(!done[c.dataset.id]) delete done[c.dataset.id];
+        save(KEY, done); update();
+      });
+      const applyImg = val => {
+        if (val) customImg[c.dataset.id] = val; else delete customImg[c.dataset.id];
+        if (!save(IMGKEY, customImg)) { alert("Browser storage is full — try a smaller image."); }
+        setImage(c.querySelector(".img"), name);
+      };
+      c.querySelector(".imgbtn").addEventListener("click", e=>{
+        e.stopPropagation(); openPicker(name, c.dataset.id, applyImg);
+      });
+      // drag & drop an image file (or an image dragged from another tab) onto the card
+      c.addEventListener("dragover", e=>{ e.preventDefault(); c.classList.add("drop"); });
+      c.addEventListener("dragleave", ()=>c.classList.remove("drop"));
+      c.addEventListener("drop", async e=>{
+        e.preventDefault(); c.classList.remove("drop");
+        const f = [...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));
+        if (f) return applyImg(await shrink(f));
+        const url = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+        if (url && /^https?:/.test(url)) applyImg(url.trim());
+      });
+      c.addEventListener("mouseenter", ()=>hovered = {name, id:c.dataset.id, apply:applyImg});
+      c.addEventListener("mouseleave", ()=>{ if (hovered && hovered.id===c.dataset.id) hovered = null; });
+      grid.appendChild(c);
+    });
+    main.appendChild(sec);
+  });
+  update();
+}
+
+let actFilter = "all";
+function update(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const st = document.getElementById("status").value;
+  document.querySelectorAll(".card").forEach(c=>{
+    const isDone = !!done[c.dataset.id];
+    c.classList.toggle("done", isDone);
+    let show = !q || c.dataset.search.includes(q);
+    if (st==="todo" && isDone) show=false;
+    if (st==="done" && !isDone) show=false;
+    if (st==="req" && c.dataset.req!=="true") show=false;
+    c.classList.toggle("hidden", !show);
+  });
+  document.querySelectorAll(".act").forEach(s=>{
+    const cards = s.querySelectorAll(".card");
+    const d = [...cards].filter(c=>done[c.dataset.id]).length;
+    s.querySelector(".actcount").textContent = `${d} / ${cards.length}`;
+    const anyVisible = [...cards].some(c=>!c.classList.contains("hidden"));
+    s.classList.toggle("hidden", (actFilter!=="all" && s.dataset.act!==actFilter) || !anyVisible);
+  });
+  const total = BOSSES.length, n = BOSSES.filter(b=>done[id(b[0])]).length;
+  document.getElementById("countText").textContent = `${n} / ${total} defeated`;
+  const p = Math.round(n/total*100);
+  document.getElementById("pct").textContent = p+"%";
+  document.getElementById("fill").style.width = p+"%";
+}
+
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-act]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); actFilter = b.dataset.act; update();
+}));
+document.getElementById("search").addEventListener("input", update);
+document.getElementById("status").addEventListener("change", update);
+document.getElementById("reset").addEventListener("click", ()=>{
+  if (confirm("Clear all defeated bosses?")) { done = {}; save(KEY, done); update(); }
+});
+// Defeated-in-color toggle; one setting shared by every checklist in this folder
+const CM = "boss-checklists-color-mode";
+function setColorMode(on){ document.body.classList.toggle("colorful", on); document.getElementById("colorMode").setAttribute("aria-pressed", on); try { localStorage.setItem(CM, on ? "1" : ""); } catch(e){} }
+document.getElementById("colorMode").addEventListener("click", ()=>setColorMode(!document.body.classList.contains("colorful")));
+setColorMode((()=>{ try { return !!localStorage.getItem(CM); } catch(e){ return false; } })());
+render();
+</script>
+</body>
+</html>

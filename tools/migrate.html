@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-ui="off"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stash · Move data from this browser</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0e0e11;color:#ececf1;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{margin:0 0 6px;font-size:26px}
+  .sub{margin:0 0 28px;color:#9a9aa6}
+  table{width:100%;border-collapse:collapse;margin:8px 0 24px;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+  th{color:#9a9aa6;font-weight:500;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+  td small{color:#9a9aa6}
+  label{display:block;margin:0 0 6px;color:#9a9aa6;font-size:13px}
+  input[type=password]{width:100%;padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#17171c;color:#fff;font-size:15px}
+  button{padding:10px 16px;border:0;border-radius:9px;background:#7c6cf0;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+  button.ghost{background:#24242c}
+  button:disabled{opacity:.5;cursor:default}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 24px}
+  .ok{color:#3ecf8e}.warn{color:#f5b041}.bad{color:#ff8a80}
+  .note{padding:12px 14px;border-radius:10px;background:#17171c;color:#b9b9c4;font-size:13.5px}
+  code{background:#24242c;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Move data from this browser</h1>
+  <p class="sub">Open this file from your PC (not the website), in the same browser you used the trackers in. It reads what those local pages saved and uploads it to your private <code>stash-data</code> repo.</p>
+
+  <table>
+    <thead><tr><th>Tracker</th><th>Found in this browser</th><th>On GitHub</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <label for="tok">GitHub token (the same one you'll paste into the site)</label>
+  <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off">
+  <div class="bar">
+    <button id="check">Check GitHub</button>
+    <button id="upload" disabled>Upload selected</button>
+    <button class="ghost" id="backup">Download a backup file</button>
+  </div>
+  <p id="msg"></p>
+  <p class="note">If a tracker shows an older list here than a backup file you have (for example an anime or interview export), upload anyway, then open that tracker on the site and use its own <b>Import</b> button with the backup file.</p>
+</main>
+<script>
+const K = window.Stash, $ = s => document.querySelector(s);
+const NAMES = { games: 'Games + boss checklists', anime: 'Anime', interviews: 'Interviews' };
+const parse = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+function summary(app) {
+  const { data, text } = K.collect(app), keys = [...Object.keys(data), ...Object.keys(text)];
+  const kb = Math.round(K.fileBody(app, { data, text }).length / 1024);
+  let what = '';
+  if (app === 'games') {
+    const g = parse('games-library-v2'), bosses = keys.filter(k => /-boss-checklist-v1$/.test(k)).map(k => k.replace('-boss-checklist-v1', ''));
+    what = `${Array.isArray(g) ? g.length + ' games' : 'no games list'}; checklists: ${bosses.join(', ') || 'none'}${keys.some(k => k.startsWith('ssfish-')) ? ', silksong fish' : ''}`;
+  }
+  if (app === 'anime') { const a = parse('animeTracker.v1'); what = a && a.items ? a.items.length + ' shows' : 'nothing'; }
+  if (app === 'interviews') { const i = parse('interview-tracker.v1'); what = i && i.items ? i.items.length + ' companies' : 'nothing'; }
+  return { keys: keys.length, kb, what };
+}
+const remote = {};
+function render() {
+  $('#rows').innerHTML = Object.keys(K.APPS).map(app => {
+    const s = summary(app), r = remote[app];
+    const gh = r === undefined ? '<small>not checked</small>'
+      : r === null ? '<span class="ok">empty, ready</span>'
+      : r.error ? `<span class="bad">${r.error}</span>`
+      : `<span class="warn">has data (${r.updated ? new Date(r.updated).toLocaleString() : 'unknown date'})</span><br><small>uploading replaces it; the old copy stays in history</small>`;
+    const can = s.keys > 0 && r !== undefined && !(r && r.error);
+    return `<tr><td><b>${NAMES[app]}</b></td><td>${s.keys ? s.what + `<br><small>${s.keys} keys · ${s.kb} KB</small>` : '<small>nothing saved</small>'}</td>
+      <td>${gh}</td><td><input type="checkbox" data-app="${app}" ${can && r === null ? 'checked' : ''} ${can ? '' : 'disabled'} aria-label="Upload ${NAMES[app]}"></td></tr>`;
+  }).join('');
+  $('#upload').disabled = !Object.keys(remote).length;
+}
+render();
+
+$('#check').onclick = async () => {
+  const tok = $('#tok').value.trim(), msg = $('#msg');
+  msg.className = ''; msg.textContent = 'Checking…';
+  try {
+    await K.checkToken(tok);
+    for (const app of Object.keys(K.APPS)) {
+      try { const f = await K.getFile(K.dataPath(app), tok); remote[app] = f ? { sha: f.sha, updated: f.file.updated } : null; }
+      catch (e) { remote[app] = { error: e.message }; }
+    }
+    msg.textContent = 'Connected. Tick what to upload.'; msg.className = 'ok';
+  } catch (e) { msg.textContent = e.message; msg.className = 'bad'; }
+  render();
+};
+
+$('#upload').onclick = async () => {
+  const tok = $('#tok').value.trim(), msg = $('#msg');
+  const apps = [...document.querySelectorAll('input[data-app]:checked')].map(b => b.dataset.app);
+  if (!apps.length) { msg.textContent = 'Nothing ticked.'; return; }
+  for (const app of apps) {
+    msg.className = ''; msg.textContent = `Uploading ${NAMES[app]}…`;
+    try {
+      const r = remote[app];
+      const sha = await K.putFile(K.dataPath(app), K.fileBody(app, K.collect(app)), r && r.sha, `${app}: import from local pages`, tok);
+      remote[app] = { sha, updated: new Date().toISOString() };
+      localStorage.removeItem('stash:meta:' + app);
+    } catch (e) { msg.textContent = `${NAMES[app]} failed: ${e.message}`; msg.className = 'bad'; render(); return; }
+  }
+  msg.textContent = 'Done. Open the site and unlock it to see your data.'; msg.className = 'ok';
+  render();
+};
+
+$('#backup').onclick = () => {
+  const all = {};
+  Object.keys(K.APPS).forEach(app => { all[app] = JSON.parse(K.fileBody(app, K.collect(app))); });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 1)], { type: 'application/json' }));
+  a.download = `stash-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+};
+</script>
+</body>
+</html>

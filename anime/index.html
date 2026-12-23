@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="anime"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime Tracker</title>
+<style>
+:root{
+  --bg:#0e0f13; --panel:#171920; --panel2:#1f222b; --line:#2a2e39; --text:#e9eaf0; --muted:#9097a6; --dim:#646b7a;
+  --accent:#7c9cff; --accent2:#b18cff; --good:#4ad49a; --warn:#ffb454; --bad:#ff6b7a; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Yu Gothic UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1480px;margin:0 auto;padding:0 24px}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:rgba(14,15,19,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;padding:14px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{margin:0;font-size:20px;letter-spacing:.2px}
+.brand h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{color:var(--muted);font-size:13px}
+.stats b{color:var(--text);font-weight:600}
+.search{position:relative;flex:1 1 360px;max-width:560px}
+.search input{width:100%;padding:10px 14px 10px 38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.55}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:#3a4050;background:#262a35}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#0b0c10;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad)}
+.btn.danger.confirm{background:var(--bad);color:#140507;border-color:var(--bad)}
+.btn.small{padding:6px 10px;font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;padding:0 0 12px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;color:var(--muted)}
+.chip.on{background:var(--text);color:#0e0f13;border-color:var(--text)}
+.chip .n{opacity:.6;margin-left:4px}
+.sel{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.spacer{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 11px;cursor:pointer;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--text)}
+
+/* Grid */
+main{padding:22px 0 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:22px 18px}
+.card{position:relative;cursor:pointer;outline:none}
+.cover{position:relative;aspect-ratio:2/3;border-radius:var(--radius);overflow:hidden;background:var(--panel2);box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s}
+.card:hover .cover,.card:focus-visible .cover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.card:focus-visible .cover{outline:2px solid var(--accent);outline-offset:2px}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;font-weight:700;font-size:17px;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.ph .big{position:absolute;top:12px;left:14px;font-size:54px;opacity:.28;letter-spacing:-2px}
+.badge{position:absolute;top:8px;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:700;background:rgba(10,11,14,.78);backdrop-filter:blur(6px)}
+.badge.score{right:8px}
+.badge.note{left:8px;max-width:calc(100% - 70px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--warn);font-weight:600}
+.pills{position:absolute;bottom:10px;left:8px;right:44px;display:flex;flex-wrap:wrap;gap:4px}
+.status-dot{font-size:11px;align-self:center;padding:3px 8px;border-radius:6px;background:rgba(10,11,14,.8);font-weight:600}
+.status-dot.new{background:var(--accent);color:#0b0c10}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(10,11,14,.7)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--good),#7fe7bd)}
+.prog.behind i{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.t3 .sp{color:var(--muted)}
+.t3 .nw{color:var(--accent);font-weight:600}
+/* Status button + menu */
+.sbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 7px;border-radius:7px;border:1px solid transparent;background:rgba(10,11,14,.82);color:var(--c);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;backdrop-filter:blur(6px);transition:.12s}
+.sbtn i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.sbtn:hover{border-color:var(--c)}
+.sbtn svg{opacity:.6}
+.sbtn.mini{padding:5px 6px}
+.sbtn.mini span{display:none}
+.sbtn.flat{background:var(--panel2);border-color:var(--line)}
+.sbtn.flat:hover{border-color:var(--c)}
+.smenu{position:fixed;z-index:90;min-width:190px;background:#1d2029;border:1px solid #343a48;border-radius:12px;padding:5px;box-shadow:0 16px 40px rgba(0,0,0,.55);animation:pop .12s}
+.smenu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;cursor:pointer;font-size:13.5px;text-align:left}
+.smenu button:hover,.smenu button:focus{background:#2a2e3a;outline:none}
+.smenu button.on{background:#262a35;font-weight:700}
+.smenu button i{width:9px;height:9px;border-radius:50%}
+.smenu kbd{margin-left:auto;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.sseg{display:flex;flex-wrap:wrap;gap:6px}
+.sseg button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;color:var(--muted)}
+.sseg button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sseg button:hover{border-color:var(--c);color:var(--text)}
+.sseg button.on{border-color:var(--c);color:var(--text);background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:600}
+
+/* Views */
+#grid.compact{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:16px 12px}
+#grid.compact .t1{font-size:12.5px}
+#grid.compact .t2{font-size:11.5px;-webkit-line-clamp:1}
+#grid.compact .t3,#grid.compact .badge.note{display:none}
+#grid.compact .sbtn span{display:none}
+#grid.compact .pills{right:40px}
+#grid.list{display:flex;flex-direction:column;gap:6px}
+.lhead,.lrow{display:grid;grid-template-columns:46px minmax(220px,1fr) 150px 170px 120px 64px 64px 70px 34px;gap:14px;align-items:center}
+.lhead{padding:0 12px 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);border-bottom:1px solid var(--line);margin-bottom:4px}
+.lhead button{background:none;border:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;text-align:left}
+.lhead button:hover,.lhead button.on{color:var(--text)}
+.lrow{padding:7px 12px;border-radius:12px;background:var(--panel);border:1px solid transparent;transition:.12s}
+.lrow:hover,.lrow:focus-visible{border-color:var(--line);background:#1b1e26;outline:none}
+.lthumb{width:46px;height:64px;border-radius:7px;overflow:hidden;position:relative;background:var(--panel2)}
+.lthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lthumb .ph{padding:4px;font-size:0}.lthumb .ph .big{font-size:18px;top:4px;left:6px;opacity:.6}
+.lrow .t1,.lrow .t2{margin:0;-webkit-line-clamp:1}
+.lrow .t2{margin-top:2px}
+.lrow .nat{color:var(--dim)}
+.lsea{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.mbar{flex:1;max-width:70px;height:5px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--good)}
+.mbar.behind i{background:var(--accent)}
+.npill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--accent);color:#0b0c10;white-space:nowrap}
+.lmeta,.lnum{font-size:13px;color:var(--muted)}
+.lnum.sc{color:var(--good);font-weight:600}
+.lrow .del{position:static;opacity:.0;width:30px;height:30px}
+.lrow:hover .del{opacity:1}
+#grid.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;max-height:calc(100vh - 190px);transition:.12s}
+.col.over{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--panel))}
+.colh{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:600;border-bottom:1px solid var(--line)}
+.colh i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.colh .n{margin-left:auto;color:var(--dim);font-weight:500;font-size:12.5px}
+.colb{padding:8px;display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:90px}
+.colb .drophint{color:var(--dim);font-size:12.5px;text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:10px}
+.bcard{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:6px;border-radius:10px;background:var(--panel2);border:1px solid transparent;cursor:grab}
+.bcard:hover{border-color:#3a4050}
+.bcard.dragging{opacity:.4}
+.bcard .lthumb{width:42px;height:58px}
+.bcard .t1{margin:0;font-size:13px;-webkit-line-clamp:2}
+.bcard .t2{margin:1px 0 0;font-size:11.5px;-webkit-line-clamp:1}
+.bcard .t3{margin:2px 0 0;font-size:11.5px}
+.hide-board{}
+@media (max-width:980px){
+  .lhead,.lrow{grid-template-columns:46px minmax(150px,1fr) 130px 130px 34px}
+  .lhead>:nth-child(n+5):not(:last-child),.lrow>:nth-child(n+5):not(:last-child){display:none}
+}
+
+/* Season list */
+.shead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.shead h4{margin:0 auto 0 0}
+.seasons{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:26px 40px 1fr auto;gap:12px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);cursor:pointer;transition:.12s}
+.srow:hover{border-color:#3a4050}
+.srow.on{border-color:rgba(74,212,154,.45);background:rgba(74,212,154,.07)}
+.srow.extra{opacity:.82}
+.srow.future{opacity:.55;cursor:default}
+.srow.cur{box-shadow:inset 3px 0 0 var(--accent)}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid #4a5163;display:grid;place-items:center;color:transparent;font-size:13px;font-weight:900}
+.srow.on .chk{background:var(--good);border-color:var(--good);color:#06140e}
+.srow img,.srow .noimg{width:40px;height:56px;border-radius:6px;object-fit:cover;background:var(--bg)}
+.srow .sn{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.srow .st{font-weight:600;line-height:1.25}
+.srow .sm{font-size:12px;color:var(--muted)}
+.srow .tag{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--bg);color:var(--muted);margin-left:4px}
+.srow .tag.air{color:var(--accent)}
+.srow .tag.up{color:var(--warn)}
+.srow .tag.new{background:var(--accent);color:#0b0c10;font-weight:700}
+.srow .acts{display:flex;gap:6px;align-items:center}
+.lnk{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:none;white-space:nowrap}
+.lnk:hover{color:var(--text);border-color:#3a4050}
+.srow:not(:hover) .lnk.hov{visibility:hidden}
+.del{position:absolute;bottom:8px;right:8px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(10,11,14,.8);color:var(--bad);cursor:pointer;opacity:0;transition:.15s;display:grid;place-items:center}
+.card:hover .del,.del:focus{opacity:1}
+.del:hover{background:var(--bad);color:#140507}
+.t1{margin:10px 2px 0;font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t2{margin:3px 2px 0;font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t3{margin:2px 2px 0;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+mark{background:rgba(124,156,255,.28);color:inherit;border-radius:3px;padding:0 1px}
+.empty{text-align:center;color:var(--muted);padding:80px 20px}
+.empty h3{color:var(--text);margin:0 0 6px}
+.group-h{grid-column:1/-1;margin:14px 0 -6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--line);padding-bottom:6px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,6,8,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.overlay.open{display:flex}
+.modal{width:min(920px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .18s ease-out}
+.modal.narrow{width:min(640px,100%)}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mhead h2{margin:0;font-size:17px}
+.x{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:18px;line-height:1}
+.mbody{padding:20px}
+.banner{height:200px;background:var(--panel2) center/cover no-repeat;position:relative}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,25,32,0) 30%,var(--panel) 100%)}
+.banner .x{position:absolute;top:14px;right:14px;z-index:2;background:rgba(10,11,14,.7)}
+.dtop{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:0 24px;margin-top:-110px;position:relative;z-index:1}
+.dcover{border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:var(--panel2);position:relative;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.dcover img{width:100%;height:100%;object-fit:cover;display:block}
+.dtitles{padding-top:118px}
+.dtitles h2{margin:0;font-size:24px;line-height:1.2}
+.dtitles .alt{color:var(--muted);margin-top:5px;font-size:15px}
+.dtitles .nat{color:var(--dim);margin-top:2px;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.meta span{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12.5px;color:var(--muted)}
+.meta span.sc{color:var(--good);font-weight:700}
+.genres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.genres button{border:0;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;background:rgba(124,156,255,.14);color:#b9c8ff}
+.dsec{padding:18px 24px 0}
+.dsec h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.syn{color:#c9ccd6;white-space:pre-line;max-height:240px;overflow:auto;padding-right:6px}
+.aka{color:var(--muted);font-size:13px}
+.mine{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:70px;resize:vertical}
+.full{grid-column:1/-1}
+.dfoot{display:flex;flex-wrap:wrap;gap:8px;padding:20px 24px 24px;align-items:center}
+.hint{font-size:12px;color:var(--dim)}
+
+/* Search results */
+.results{display:flex;flex-direction:column;gap:8px;margin-top:14px;max-height:56vh;overflow:auto}
+.res{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.res:hover{border-color:var(--accent)}
+.res img{width:52px;height:74px;object-fit:cover;border-radius:7px;background:var(--bg)}
+.res .rt{font-weight:600}
+.res .rs{font-size:12.5px;color:var(--muted)}
+.res .in{font-size:12px;color:var(--good)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.iocard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2)}
+.iocard h3{margin:0 0 4px;font-size:15px}
+.iocard p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.iocard .row{display:flex;gap:8px;flex-wrap:wrap}
+.radio{display:flex;gap:14px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.drop.over,.drop:hover{border-color:var(--accent);color:var(--text)}
+
+/* Toast */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#242833;border:1px solid #343a48;padding:10px 14px;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center;animation:pop .18s}
+.toast button{background:none;border:0;color:var(--accent);font-weight:700;cursor:pointer}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 12px}
+  .dtop{grid-template-columns:120px 1fr;gap:14px;padding:0 16px;margin-top:-70px}
+  .dtitles{padding-top:74px}.dtitles h2{font-size:19px}
+  .mine,.io{grid-template-columns:1fr}
+  .dsec,.dfoot{padding-left:16px;padding-right:16px}
+  .search kbd{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><h1><span>Anime</span> Tracker</h1><div class="stats" id="stats"></div></div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search English, Japanese (romaji or 日本語), genre, studio…" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <button class="btn primary" id="addBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>Add anime</button>
+      <button class="btn" id="ioBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import / Export</button>
+    </div>
+    <div class="bar">
+      <div class="chips" id="statusChips"></div>
+      <select class="sel" id="genreSel"></select>
+      <select class="sel" id="formatSel"></select>
+      <select class="sel" id="folderSel" title="Folder the show was found in"></select>
+      <div class="spacer"></div>
+      <select class="sel" id="sortSel" title="Sort">
+        <option value="list">Sort: My list order</option>
+        <option value="title">Sort: Title A–Z</option>
+        <option value="score">Sort: AniList score</option>
+        <option value="rating">Sort: My rating</option>
+        <option value="year">Sort: Newest first</option>
+        <option value="yearAsc">Sort: Oldest first</option>
+        <option value="eps">Sort: Most episodes</option>
+        <option value="newS">Sort: New seasons first</option>
+      </select>
+      <div class="seg" id="langSeg" title="Main title language">
+        <button data-lang="en">English</button><button data-lang="jp">Japanese</button>
+      </div>
+      <div class="seg" id="viewSeg" title="View">
+        <button data-view="grid" title="Poster grid"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg> Grid</button>
+        <button data-view="compact" title="Compact grid"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="11" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1"/></svg> Compact</button>
+        <button data-view="list" title="List"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> List</button>
+        <button data-view="board" title="Board: drag shows between statuses"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="15" rx="1.5"/></svg> Board</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap"><div class="grid" id="grid"></div></main>
+<div class="smenu" id="smenu" hidden></div>
+
+<!-- Detail modal -->
+<div class="overlay" id="detailOv"><div class="modal" id="detail"></div></div>
+
+<!-- Add / rematch modal -->
+<div class="overlay" id="addOv"><div class="modal narrow">
+  <div class="mhead"><h2 id="addTitle">Add anime</h2><button class="x" data-close>×</button></div>
+  <div class="mbody">
+    <div class="tabs"><button class="chip on" data-tab="search">Search AniList</button><button class="chip" data-tab="manual">Add manually</button></div>
+    <div id="tab-search">
+      <div class="search" style="max-width:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="aq" type="search" placeholder="Type a title in English or Japanese…" autocomplete="off"></div>
+      <div class="results" id="results"><div class="hint">Results come from the public AniList API, with cover art, both titles and details filled in automatically.</div></div>
+    </div>
+    <div id="tab-manual" hidden>
+      <div class="mine" style="grid-template-columns:1fr 1fr">
+        <div class="field"><label>English title</label><input id="mEn"></div>
+        <div class="field"><label>Japanese / romaji title</label><input id="mJp"></div>
+        <div class="field full"><label>Cover image URL (optional)</label><input id="mImg" placeholder="https://…"></div>
+        <div class="field"><label>Episodes</label><input id="mEps" type="number" min="0"></div>
+        <div class="field"><label>Year</label><input id="mYear" type="number" min="1950" max="2100"></div>
+        <div class="field full"><label>Notes</label><input id="mNote" placeholder="e.g. Season 1 & 2"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" id="mSave">Add to list</button><span class="hint" style="align-self:center">Without a cover image, a colored placeholder is shown.</span></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- Import / export modal -->
+<div class="overlay" id="ioOv"><div class="modal narrow">
+  <div class="mhead"><h2>Import / Export</h2><button class="x" data-close>×</button></div>
+  <div class="mbody">
+    <div class="io">
+      <div class="iocard"><h3>Export</h3><p>JSON keeps everything (notes, status, ratings). TXT is a plain list of titles.</p>
+        <div class="row"><button class="btn" id="expJson">Export JSON</button><button class="btn" id="expTxt">Export TXT</button></div></div>
+      <div class="iocard"><h3>Import</h3><p>A .json export, or a .txt list with one title per line. TXT titles are looked up on AniList automatically.</p>
+        <div class="radio"><label><input type="radio" name="imode" value="merge" checked> Merge</label><label><input type="radio" name="imode" value="replace"> Replace my list</label></div>
+        <div class="drop" id="drop">Drop a file here or click to choose<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden></div></div>
+    </div>
+    <div class="iocard" style="margin-top:14px"><h3>Paste titles</h3><p>Paste one title per line, in English or Japanese.</p>
+      <div class="field"><textarea id="paste" placeholder="Frieren&#10;Kusuriya no Hitorigoto&#10;…"></textarea></div>
+      <div class="row" style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="pasteGo">Look up &amp; add</button></div></div>
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="hint">Your list is saved in this browser. Export it now and then as a backup.</span>
+      <button class="btn danger small" id="resetBtn" hidden>Reset to original list</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const SEED = [];
+/* Season chain: walks AniList PREQUEL/SEQUEL relations to list every season (and side movies/OVAs) of a show.
+   Shared by the build script (Node) and the page. `query(q, vars)` must return the GraphQL `data`. */
+const MAIN_FORMATS = ['TV', 'TV_SHORT', 'ONA'];
+const EXTRA_FORMATS = ['MOVIE', 'SPECIAL', 'OVA'];
+const CHAIN_NODE = `id type format status title{romaji english} seasonYear season episodes startDate{year month day} coverImage{large}`;
+const CHAIN_QUERY = `query($id:Int){Media(id:$id,type:ANIME){${CHAIN_NODE} relations{edges{relationType node{${CHAIN_NODE}}}}}}`;
+
+function dateKey(n){ const d = n.startDate || {}; return (d.year || 9999) * 10000 + (d.month || 12) * 100 + (d.day || 28); }
+function toSeason(n, extra){
+  return { al: n.id, romaji: n.title?.romaji || '', english: n.title?.english || '', format: n.format || '', air: n.status || '',
+    year: n.seasonYear || n.startDate?.year || null, season: n.season || '', eps: n.episodes ?? null,
+    cover: n.coverImage?.large || '', start: dateKey(n), extra: !!extra };
+}
+async function fetchChain(startId, query, prefetched){
+  const cache = new Map();
+  if (prefetched && prefetched.relations) cache.set(startId, prefetched);
+  const get = async id => { if (!cache.has(id)) cache.set(id, (await query(CHAIN_QUERY, { id })).Media); return cache.get(id); };
+  const rel = (m, type) => (m.relations?.edges || []).filter(e => e.relationType === type && e.node.type === 'ANIME').map(e => e.node);
+  const isMain = n => MAIN_FORMATS.includes(n.format);
+
+  const start = await get(startId);
+  // Walk back to the first season. A movie/OVA may sit between two seasons, so allow one hop through it.
+  let root = start; const seen = new Set([root.id]);
+  for (let i = 0; i < 40; i++){
+    const prev = rel(root, 'PREQUEL').filter(n => !seen.has(n.id) && dateKey(n) <= dateKey(root)).sort((a, b) => dateKey(b) - dateKey(a));
+    let next = prev.find(isMain);
+    if (!next){
+      for (const x of prev.filter(n => EXTRA_FORMATS.includes(n.format))){
+        seen.add(x.id);
+        const hop = rel(await get(x.id), 'PREQUEL').filter(n => isMain(n) && !seen.has(n.id)).sort((a, b) => dateKey(b) - dateKey(a))[0];
+        if (hop){ next = hop; break; }
+      }
+    }
+    if (!next) break;
+    seen.add(next.id); root = await get(next.id);
+  }
+  // Walk forward through sequels, collecting side movies/OVAs/specials as extras.
+  const list = [], inList = new Set();
+  async function walkForward(from){
+    list.push(toSeason(from, !isMain(from))); inList.add(from.id);
+    let cur = from;
+    for (let i = 0; i < 60; i++){
+      const seqs = rel(cur, 'SEQUEL').filter(n => !inList.has(n.id));
+      const extras = seqs.filter(n => EXTRA_FORMATS.includes(n.format));
+      extras.forEach(n => { list.push(toSeason(n, true)); inList.add(n.id); });
+      let next = seqs.filter(isMain).sort((a, b) => dateKey(a) - dateKey(b))[0];
+      if (!next){
+        for (const x of extras){
+          const hop = rel(await get(x.id), 'SEQUEL').filter(n => isMain(n) && !inList.has(n.id)).sort((a, b) => dateKey(a) - dateKey(b))[0];
+          if (hop){ next = hop; break; }
+        }
+      }
+      if (!next) break;
+      inList.add(next.id); cur = await get(next.id); list.push(toSeason(cur, false));
+    }
+  }
+  await walkForward(root);
+  // A show can link back to an older one without that one linking forward to it (e.g. Dragon Ball Z Kai):
+  // then also follow the show's own sequels.
+  if (!inList.has(start.id)) await walkForward(start);
+  return list.sort((a, b) => a.start - b.start);
+}
+
+
+const KEY = 'animeTracker.v1';
+const STATUSES = ['Completed','Watching','Plan to watch','Not watched','On hold','Dropped'];
+const NEW = 'New seasons';
+const STATUS_COLOR = {'Completed':'#4ad49a','Watching':'#7c9cff','Plan to watch':'#c99bff','Not watched':'#8a91a0','On hold':'#ffb454','Dropped':'#ff6b7a'};
+const FORMAT_NAME = {TV:'TV',TV_SHORT:'TV Short',MOVIE:'Movie',SPECIAL:'Special',OVA:'OVA',ONA:'ONA',MUSIC:'Music'};
+const AIR = {FINISHED:'Finished',RELEASING:'Airing',NOT_YET_RELEASED:'Not yet aired',CANCELLED:'Cancelled',HIATUS:'Hiatus'};
+const COUNTRY = {JP:'Japan',CN:'China',KR:'South Korea',TW:'Taiwan'};
+const MEDIA_FIELDS = `id idMal title{romaji english native} synonyms coverImage{extraLarge large color} bannerImage
+  description(asHtml:false) genres averageScore episodes duration format status seasonYear season
+  startDate{year} studios(isMain:true){nodes{name}} siteUrl countryOfOrigin`;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+function cleanDesc(d){
+  if(!d) return '';
+  const t = document.createElement('textarea');
+  t.innerHTML = d.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+  return t.value.replace(/\n{3,}/g, '\n\n').trim();
+}
+function mediaToItem(m){
+  return {
+    al: m.id, mal: m.idMal || null,
+    romaji: m.title?.romaji || '', english: m.title?.english || '', native: m.title?.native || '',
+    synonyms: (m.synonyms || []).filter(Boolean),
+    cover: m.coverImage?.extraLarge || m.coverImage?.large || '', color: m.coverImage?.color || '',
+    banner: m.bannerImage || '', synopsis: cleanDesc(m.description),
+    genres: m.genres || [], score: m.averageScore ?? null, episodes: m.episodes ?? null, duration: m.duration ?? null,
+    format: m.format || '', air: m.status || '', year: m.seasonYear || m.startDate?.year || null, season: m.season || '',
+    studios: (m.studios?.nodes || []).map(n => n.name), url: m.siteUrl || '', country: m.countryOfOrigin || ''
+  };
+}
+const SEED_VERSION = 3;
+function seedEntryToItem(s, added){
+  const it = { id: uid(), ...mediaToItem(s.media), aliases: s.orig || [], note: s.note || '', status: s.status || 'Completed', rating: null, added,
+    seasons: s.seasons || null, watched: [...(s.watched || [s.media.id])] };
+  if (s.startAl) it.startAl = s.startAl;
+  if (s.endAl) it.endAl = s.endAl;
+  if (s.folder) it.folder = s.folder;
+  return it;
+}
+function seedItems(){ return SEED.map((s, i) => seedEntryToItem(s, i)); }
+
+/* ---------- seasons ---------- */
+const RELEASED = ['FINISHED', 'RELEASING', 'HIATUS'];
+/* A card's own seasons. AniList chains whole franchises (Dragon Ball -> Z -> GT -> Daima), so a card can start at its
+   own show (startAl) and stops where another card on the list starts, or where it was told to stop (endAl). */
+function ownSeasons(it){
+  const ch = it.seasons || []; if (!ch.length) return ch;
+  let from = it.startAl ? ch.findIndex(s => s.al === it.startAl) : 0; if (from < 0) from = 0;
+  let to = ch.length;
+  for (const o of state.items){
+    if (o === it || !o.startAl) continue;
+    const i = ch.findIndex(s => s.al === o.startAl && !s.extra); if (i > from && i < to) to = i;
+  }
+  if (it.endAl){ const i = ch.findIndex(s => s.al === it.endAl); if (i > from && i < to) to = i; }
+  return ch.slice(from, to);
+}
+const resetHay = () => state.items.forEach(i => delete i._hay);
+const mainSeasons = it => ownSeasons(it).filter(s => !s.extra);
+const isWatched = (it, al) => (it.watched || []).includes(al);
+function seasonInfo(it){
+  const main = mainSeasons(it);
+  if (!main.length) return null;
+  let last = -1; main.forEach((s, i) => { if (isWatched(it, s.al)) last = i; });
+  const released = main.filter(s => RELEASED.includes(s.air));
+  const watched = main.filter(s => isWatched(it, s.al)).length;
+  const newer = last < 0 || ['Plan to watch', 'Not watched', 'Dropped'].includes(it.status) ? [] : main.slice(last + 1).filter(s => RELEASED.includes(s.air));
+  const upcoming = main.slice(last + 1).filter(s => s.air === 'NOT_YET_RELEASED');
+  return { main, watched, released: released.length, total: main.length, newCount: newer.length, upcoming: upcoming.length, lastIdx: last };
+}
+function setWatched(it, al, on){
+  const w = new Set(it.watched || []); on ? w.add(al) : w.delete(al); it.watched = [...w];
+}
+function markUpTo(it, al, exact){
+  const main = mainSeasons(it), idx = main.findIndex(s => s.al === al);
+  if (idx < 0){ setWatched(it, al, true); return; }
+  main.forEach((s, i) => { if (i <= idx) setWatched(it, s.al, true); else if (exact) setWatched(it, s.al, false); });
+}
+const chainHas = (it, al) => it.al === al || ownSeasons(it).some(s => s.al === al);
+function seasonLabel(it, s){
+  const main = mainSeasons(it), i = main.indexOf(s);
+  return s.extra ? ({ MOVIE: 'Movie', OVA: 'OVA', SPECIAL: 'Special' }[s.format] || 'Extra') : '#' + (i + 1);
+}
+
+/* Background loader for season lists (AniList allows ~30 requests/minute). */
+const chainQueue = []; let chainBusy = false, lastChainReq = 0;
+async function alPaced(q, v){
+  const wait = lastChainReq + 2100 - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastChainReq = Date.now(); return alQuery(q, v);
+}
+function queueChain(it){ if (it.al && !chainQueue.includes(it.id)){ chainQueue.push(it.id); runChainQueue(); } }
+async function runChainQueue(){
+  if (chainBusy) return; chainBusy = true;
+  while (chainQueue.length){
+    const id = chainQueue[0], it = state.items.find(i => i.id === id);
+    if (it){
+      try {
+        it.seasons = await fetchChain(it.al, alPaced); delete it.seasonsError;
+        if (it._markUpTo){ markUpTo(it, it._markUpTo); delete it._markUpTo; }
+        if (!(it.watched || []).length) it.watched = [it.al];
+      } catch (e){ it.seasonsError = e.message; }
+      delete it._hay; mergeDuplicates(); save(); render();
+      if (currentId === id && $('#detailOv').classList.contains('open')) openDetail(id);
+    }
+    chainQueue.shift();
+  }
+  chainBusy = false;
+}
+/* Gives every item a season list: from the built-in data when possible, otherwise from AniList in the background. */
+function normalizeAll(){
+  const ver = state.seedVersion || 1;
+  const seedStarts = new Set(SEED.map(x => x.startAl).filter(Boolean));
+  for (const it of state.items){
+    if (!Array.isArray(it.watched)) it.watched = it.al ? [it.al] : [];
+    if (!it.al) continue;
+    const exact = SEED.find(x => x.media.id === it.al && x.seasons);
+    if (exact && ver < SEED_VERSION){
+      // The built-in data improved since this list was saved: take its season list and series boundaries (ticks are kept).
+      it.seasons = exact.seasons; if (exact.startAl) it.startAl = exact.startAl; if (exact.endAl) it.endAl = exact.endAl;
+      delete it._hay; continue;
+    }
+    if (it.seasons) continue;
+    const s = exact || (seedStarts.has(it.al) ? null : SEED.find(x => !x.startAl && (x.seasons || []).some(y => y.al === it.al)));
+    if (s){
+      if (s.media.id !== it.al){
+        // The card pointed at a later season of a show the built-in list tracks from its start (e.g. Slime S3):
+        // switch it to that show's card, keeping the user's own fields and ticking the season it pointed at.
+        const keep = { id: it.id, aliases: it.aliases, note: it.note, notes: it.notes, status: it.status, rating: it.rating, added: it.added };
+        const was = it.al;
+        Object.assign(it, mediaToItem(s.media), keep);
+        it.seasons = s.seasons; it.watched = [...new Set([...(s.watched || []), ...it.watched])];
+        markUpTo(it, was);
+      } else {
+        it.seasons = s.seasons; it.watched = [...new Set([...it.watched, ...(s.watched || [])])];
+      }
+      delete it._hay;
+    } else queueChain(it);
+  }
+  if (ver < SEED_VERSION){
+    // Shows added to the built-in list since this browser last saved.
+    for (const s of SEED.filter(x => (x.since || 1) > ver))
+      if (!state.items.some(i => i.al === s.media.id)) state.items.push(seedEntryToItem(s, nextAdded()));
+    state.seedVersion = SEED_VERSION; resetHay();
+  }
+  mergeDuplicates();
+}
+/* Two cards for the same show (e.g. "Bleach" and "Bleach S3") become one card with both seasons ticked. */
+function mergeDuplicates(){
+  const items = [...state.items].sort((a, b) => (a.added ?? 0) - (b.added ?? 0));
+  for (const a of items){
+    if (!state.items.includes(a)) continue;
+    for (const b of items){
+      if (a === b || !state.items.includes(b) || !b.al || a.startAl || b.startAl) continue; // cards with their own start are separate shows
+      const overlap = a.seasons && b.seasons ? ownSeasons(b).some(s => !s.extra && chainHas(a, s.al)) : chainHas(a, b.al) || chainHas(b, a.al);
+      if (!overlap) continue;
+      a.watched = [...new Set([...(a.watched || []), ...(b.watched || [])])];
+      a.aliases = [...new Set([...(a.aliases || []), ...(b.aliases || []), enTitle(b)])].filter(x => x !== enTitle(a));
+      if (!a.notes && b.notes) a.notes = b.notes;
+      if (!a.rating && b.rating) a.rating = b.rating;
+      if (!a.seasons && b.seasons) a.seasons = b.seasons;
+      state.items.splice(state.items.indexOf(b), 1); delete a._hay;
+      toast(`Merged “${enTitle(b)}” into “${enTitle(a)}” as a season`);
+    }
+  }
+}
+
+/* ---------- state ---------- */
+let state;
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.items)) return s; } catch {}
+  return { items: seedItems(), prefs: {}, seedVersion: SEED_VERSION };
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast('Could not save in this browser: ' + e.message); } }
+state = load();
+state.prefs = Object.assign({ lang: 'en', sort: 'list', status: 'All', genre: '', format: '', folder: '', view: 'grid' }, state.prefs);
+const nextAdded = () => state.items.reduce((m, i) => Math.max(m, i.added ?? 0), -1) + 1;
+
+/* ---------- titles ---------- */
+const jpTitle = it => it.romaji || it.english || it.native || 'Untitled';
+const enTitle = it => it.english || it.romaji || it.native || 'Untitled';
+function titles(it){
+  const main = state.prefs.lang === 'en' ? enTitle(it) : jpTitle(it);
+  const altRaw = state.prefs.lang === 'en' ? jpTitle(it) : enTitle(it);
+  const alt = altRaw.toLowerCase() === main.toLowerCase() ? '' : altRaw;
+  return { main, alt, native: it.native && it.native !== main ? it.native : '' };
+}
+
+/* ---------- search ---------- */
+// Normalizes romanization differences so "Sosou", "Sousou" and "Sōsō" all match, as do "Kaiju" and "Kaijuu".
+function norm(s){
+  return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[×x]/g, 'x').replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e')
+    .trim();
+}
+function hay(it){
+  if (!it._hay) it._hay = norm([it.english, it.romaji, it.native, ...(it.synonyms||[]), ...(it.aliases||[]),
+    ...(it.genres||[]), ...(it.studios||[]), it.note, it.notes, it.folder, it.year, FORMAT_NAME[it.format],
+    ...ownSeasons(it).flatMap(s => [s.english, s.romaji])].join(' | '));
+  const compact = it._hay.replace(/ /g, '');
+  return [it._hay, compact];
+}
+function matches(it, q){
+  if (!q) return true;
+  const [h, c] = hay(it);
+  return norm(q).split(' ').every(tok => h.includes(tok) || c.includes(tok)) || c.includes(norm(q).replace(/ /g, ''));
+}
+function hl(text, q){
+  if (!q || !text) return esc(text);
+  const toks = q.trim().split(/\s+/).filter(t => t.length > 1).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!toks.length) return esc(text);
+  const re = new RegExp('(' + toks.join('|') + ')', 'gi');
+  return text.split(re).map((p, i) => i % 2 ? '<mark>' + esc(p) + '</mark>' : esc(p)).join('');
+}
+
+/* ---------- render ---------- */
+function placeholder(it, big){
+  const t = enTitle(it);
+  const ini = t.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const c = it.color || '#6a7cff';
+  return `<div class="ph" style="background:linear-gradient(150deg,${esc(c)},#1b1d26 85%)"><span class="big">${esc(ini)}</span>${big ? '' : esc(t)}</div>`;
+}
+function coverHtml(it, big){
+  if (!it.cover) return placeholder(it, big);
+  return `<img src="${esc(it.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.parentNode.dataset.ph">`;
+}
+function filtered(){
+  const p = state.prefs, q = $('#q').value.trim();
+  let list = state.items.filter(it =>
+    (p.status === 'All' || (p.view === 'board' && p.status !== NEW) || it.status === p.status || (p.status === NEW && seasonInfo(it)?.newCount > 0)) &&
+    (!p.genre || (it.genres||[]).includes(p.genre)) &&
+    (!p.format || it.format === p.format) && (!p.folder || (p.folder === '-' ? !it.folder : it.folder === p.folder)) && matches(it, q));
+  const by = {
+    list: (a, b) => (a.added ?? 0) - (b.added ?? 0),
+    title: (a, b) => titles(a).main.localeCompare(titles(b).main),
+    score: (a, b) => (b.score ?? -1) - (a.score ?? -1),
+    rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (b.score ?? -1) - (a.score ?? -1),
+    year: (a, b) => (b.year ?? 0) - (a.year ?? 0),
+    yearAsc: (a, b) => (a.year ?? 9999) - (b.year ?? 9999),
+    eps: (a, b) => (b.episodes ?? -1) - (a.episodes ?? -1),
+    newS: (a, b) => (seasonInfo(b)?.newCount ?? 0) - (seasonInfo(a)?.newCount ?? 0) || (a.added ?? 0) - (b.added ?? 0),
+  }[p.sort] || (() => 0);
+  return list.sort(by);
+}
+function renderControls(){
+  const p = state.prefs, items = state.items;
+  $('#statusChips').innerHTML = ['All', ...STATUSES, NEW].map(s => {
+    const n = s === 'All' ? items.length : s === NEW ? items.filter(i => seasonInfo(i)?.newCount > 0).length : items.filter(i => i.status === s).length;
+    if (s !== 'All' && !n && p.status !== s) return '';
+    return `<button class="chip ${p.status === s ? 'on' : ''}" data-status="${esc(s)}" ${s === NEW ? 'title="Shows with released seasons after the last one you watched"' : ''}>${s === NEW ? '✦ ' : ''}${esc(s)}<span class="n">${n}</span></button>`;
+  }).join('');
+  const genres = [...new Set(items.flatMap(i => i.genres || []))].sort();
+  $('#genreSel').innerHTML = `<option value="">All genres</option>` + genres.map(g => `<option ${g === p.genre ? 'selected' : ''}>${esc(g)}</option>`).join('');
+  const formats = [...new Set(items.map(i => i.format).filter(Boolean))];
+  $('#formatSel').innerHTML = `<option value="">All formats</option>` + formats.map(f => `<option value="${f}" ${f === p.format ? 'selected' : ''}>${FORMAT_NAME[f] || f}</option>`).join('');
+  const folders = [...new Set(items.map(i => i.folder).filter(Boolean))].sort();
+  $('#folderSel').hidden = !folders.length;
+  $('#folderSel').innerHTML = `<option value="">All folders</option><option value="-" ${p.folder === '-' ? 'selected' : ''}>Original list</option>` +
+    folders.map(f => `<option ${f === p.folder ? 'selected' : ''}>${esc(f)}</option>`).join('');
+  $('#sortSel').value = p.sort;
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === p.lang));
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === p.view));
+  // Episodes from every season you ticked; shows without season data count their own episode total.
+  const eps = items.reduce((sum, i) => sum + (i.seasons ? ownSeasons(i).filter(s => isWatched(i, s.al)).reduce((a, s) => a + (s.eps || 0), 0)
+    : (i.status === 'Completed' ? (i.episodes || 0) : 0)), 0);
+  const scored = items.filter(i => i.score);
+  const avg = scored.length ? Math.round(scored.reduce((s, i) => s + i.score, 0) / scored.length) : 0;
+  $('#stats').innerHTML = `<b>${items.length}</b> titles · <b>${eps.toLocaleString()}</b> episodes watched · avg score <b>${avg}%</b>`;
+}
+const caret = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m6 9 6 6 6-6"/></svg>';
+function statusBtn(it, cls = ''){
+  return `<button class="sbtn ${cls}" data-sbtn="${it.id}" style="--c:${STATUS_COLOR[it.status] || '#8a91a0'}" title="Status: ${esc(it.status)}. Click to change (or press 1–${STATUSES.length})"><i></i><span>${esc(it.status)}</span>${caret}</button>`;
+}
+const trash = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+function seasonMini(it){
+  const si = seasonInfo(it);
+  if (!si || si.total < 2) return it.episodes ? `<span class="lmeta">${it.episodes} eps</span>` : '<span class="lmeta">—</span>';
+  return `<div class="lsea"><div class="mbar ${si.newCount ? 'behind' : ''}"><i style="width:${Math.round(100 * si.watched / si.total)}%"></i></div>${si.watched}/${si.total}${si.newCount ? `<span class="npill">+${si.newCount} new</span>` : ''}</div>`;
+}
+function renderList(list, q){
+  const p = state.prefs;
+  const h = (label, key) => key ? `<button data-sort="${key}" class="${p.sort === key ? 'on' : ''}">${label}</button>` : `<span>${label}</span>`;
+  return `<div class="lhead"><span></span>${h('Title', 'title')}${h('Status')}${h('Seasons', 'newS')}${h('Year', 'year')}${h('Eps', 'eps')}${h('Score', 'score')}${h('Mine', 'rating')}<span></span></div>` +
+    list.map(it => { const t = titles(it);
+      return `<div class="lrow card" tabindex="0" data-id="${it.id}">
+        <div class="lthumb" data-ph="${esc(placeholder(it, true))}">${coverHtml(it, true)}</div>
+        <div><div class="t1" title="${esc(t.main)}">${hl(t.main, q)}</div><div class="t2">${[t.alt ? hl(t.alt, q) : '', t.native ? `<span class="nat" lang="ja">${hl(t.native, q)}</span>` : '', it.folder ? `<span class="nat">📁 ${esc(it.folder)}</span>` : ''].filter(Boolean).join(' · ')}</div></div>
+        <div>${statusBtn(it, 'flat')}</div>
+        <div>${seasonMini(it)}</div>
+        <div class="lmeta">${[it.year, FORMAT_NAME[it.format]].filter(Boolean).join(' · ')}</div>
+        <div class="lnum">${it.episodes ?? '—'}</div>
+        <div class="lnum ${it.score ? 'sc' : ''}">${it.score ? it.score + '%' : '—'}</div>
+        <div class="lnum" style="color:var(--warn)">${it.rating ? '★ ' + it.rating : ''}</div>
+        <button class="del" title="Remove" data-del="${it.id}">${trash}</button>
+      </div>`; }).join('');
+}
+function renderBoard(list){
+  return STATUSES.map(s => {
+    const col = list.filter(i => i.status === s);
+    return `<div class="col" data-col="${esc(s)}" style="--c:${STATUS_COLOR[s]}"><div class="colh"><i></i>${esc(s)}<span class="n">${col.length}</span></div>
+      <div class="colb">${col.length ? col.map(it => { const t = titles(it), si = seasonInfo(it);
+        return `<div class="bcard card" draggable="true" tabindex="0" data-id="${it.id}">
+          <div class="lthumb" data-ph="${esc(placeholder(it, true))}">${coverHtml(it, true)}</div>
+          <div style="min-width:0"><div class="t1">${esc(t.main)}</div>${t.alt ? `<div class="t2">${esc(t.alt)}</div>` : ''}
+            <div class="t3">${si && si.total > 1 ? `${si.watched}/${si.total} seasons` : [it.year, FORMAT_NAME[it.format]].filter(Boolean).join(' · ')}${si?.newCount ? ` · <span class="nw">+${si.newCount} new</span>` : ''}</div></div>
+          ${statusBtn(it, 'mini flat')}
+        </div>`; }).join('') : '<div class="drophint">Drag shows here</div>'}</div></div>`;
+  }).join('');
+}
+function render(){
+  renderControls();
+  const q = $('#q').value.trim(), list = filtered(), grid = $('#grid'), view = state.prefs.view;
+  grid.className = { grid: 'grid', compact: 'grid compact', list: 'list', board: 'board' }[view] || 'grid';
+  if (view === 'board'){ grid.innerHTML = renderBoard(list); return; }
+  if (!list.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>${state.items.length ? 'Nothing matches' : 'Your list is empty'}</h3>
+      ${q ? `<p>No title matches “${esc(q)}”.</p><button class="btn primary" id="emptyAdd">Search AniList for “${esc(q)}”</button>` : '<p>Use “Add anime” to start.</p>'}</div>`;
+    $('#emptyAdd')?.addEventListener('click', () => openAdd(null, q));
+    return;
+  }
+  if (view === 'list'){ grid.innerHTML = renderList(list, q); return; }
+  grid.innerHTML = list.map(it => {
+    const t = titles(it), si = seasonInfo(it), multi = si && si.total > 1;
+    const pills = [
+      statusBtn(it),
+      it.rating ? `<span class="status-dot" style="color:var(--warn)">★ ${it.rating}</span>` : '',
+      si?.newCount ? `<span class="status-dot new" title="${si.newCount} released season${si.newCount > 1 ? 's' : ''} after the last one you watched">+${si.newCount} new</span>` : ''
+    ].join('');
+    const meta = multi
+      ? [`<span class="sp">${si.watched}/${si.total} seasons</span>`, it.year, FORMAT_NAME[it.format]]
+      : [it.year, FORMAT_NAME[it.format], it.episodes ? it.episodes + ' eps' : ''];
+    return `<div class="card" tabindex="0" data-id="${it.id}">
+      <div class="cover" data-ph="${esc(placeholder(it))}">${coverHtml(it)}
+        ${it.score ? `<span class="badge score" style="color:${it.score >= 80 ? 'var(--good)' : it.score >= 70 ? 'var(--text)' : 'var(--warn)'}">${it.score}%</span>` : ''}
+        ${it.note ? `<span class="badge note" title="${esc(it.note)}">${esc(it.note)}</span>` : ''}
+        ${pills ? `<div class="pills">${pills}</div>` : ''}
+        ${multi ? `<div class="prog ${si.newCount ? 'behind' : ''}" title="${si.watched} of ${si.total} seasons watched"><i style="width:${Math.round(100 * si.watched / si.total)}%"></i></div>` : ''}
+        <button class="del" title="Remove" data-del="${it.id}">${trash}</button>
+      </div>
+      <div class="t1" title="${esc(t.main)}">${hl(t.main, q)}</div>
+      ${t.alt ? `<div class="t2" title="${esc(t.alt)}">${hl(t.alt, q)}</div>` : ''}
+      <div class="t3">${meta.filter(Boolean).join(' · ')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- detail ---------- */
+let currentId = null;
+function openDetail(id){
+  const it = state.items.find(i => i.id === id); if (!it) return;
+  currentId = id;
+  const t = titles(it);
+  const aka = [...new Set([...(it.synonyms||[])].filter(s => ![it.english, it.romaji, it.native].includes(s) && /^[\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{N}\p{P}\p{S}\s]+$/u.test(s)))];
+  const yourNames = (it.aliases||[]).filter(a => ![it.english, it.romaji].includes(a));
+  const season = it.season ? it.season[0] + it.season.slice(1).toLowerCase() + ' ' : '';
+  $('#detail').innerHTML = `
+    <div class="banner" style="${it.banner ? `background-image:url('${esc(it.banner)}')` : `background:linear-gradient(120deg,${esc(it.color || '#3b4bb0')},#171920)`}"><button class="x" data-close>×</button></div>
+    <div class="dtop">
+      <div class="dcover" data-ph="${esc(placeholder(it, true))}">${coverHtml(it, true)}</div>
+      <div class="dtitles">
+        <h2>${esc(t.main)}</h2>
+        ${t.alt ? `<div class="alt">${esc(t.alt)}</div>` : ''}
+        ${t.native ? `<div class="nat" lang="ja">${esc(t.native)}</div>` : ''}
+        <div class="meta">
+          ${it.score ? `<span class="sc">★ ${it.score}%</span>` : ''}
+          ${it.format ? `<span>${FORMAT_NAME[it.format] || esc(it.format)}</span>` : ''}
+          ${it.year ? `<span>${season}${it.year}</span>` : ''}
+          ${it.episodes ? `<span>${it.episodes} episodes${it.duration ? ' · ' + it.duration + ' min' : ''}</span>` : ''}
+          ${it.air ? `<span>${AIR[it.air] || esc(it.air)}</span>` : ''}
+          ${(it.studios||[]).length ? `<span>${esc(it.studios.join(', '))}</span>` : ''}
+          ${it.country && it.country !== 'JP' ? `<span>${COUNTRY[it.country] || esc(it.country)}</span>` : ''}
+          ${it.folder ? `<span title="Folder it was found in">📁 ${esc(it.folder)}</span>` : ''}
+        </div>
+        <div class="genres">${(it.genres||[]).map(g => `<button data-genre="${esc(g)}" title="Filter by ${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      </div>
+    </div>
+    ${it.synopsis ? `<div class="dsec"><h4>Synopsis</h4><div class="syn">${esc(it.synopsis)}</div></div>` : ''}
+    ${seasonsHtml(it)}
+    ${aka.length || yourNames.length ? `<div class="dsec"><h4>Also known as</h4><div class="aka">${esc([...aka, ...yourNames].join(' · '))}</div></div>` : ''}
+    <div class="dsec"><h4>My tracking</h4>
+      <div class="mine">
+        <div class="field full"><label>Status</label><div class="sseg" id="dStatus">${STATUSES.map(s => `<button data-st="${esc(s)}" class="${s === it.status ? 'on' : ''}" style="--c:${STATUS_COLOR[s]}"><i></i>${esc(s)}</button>`).join('')}</div></div>
+        <div class="field"><label>My rating</label><select id="dRating"><option value="">—</option>${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}" ${n === it.rating ? 'selected' : ''}>${'★'.repeat(Math.ceil(n/2))} ${n}/10</option>`).join('')}</select></div>
+        <div class="field"><label>Label (shown on card)</label><input id="dNote" value="${esc(it.note)}" placeholder="e.g. Season 1 & 2"></div>
+        <div class="field full"><label>Notes</label><textarea id="dNotes" placeholder="Anything you want to remember…">${esc(it.notes || '')}</textarea></div>
+      </div>
+    </div>
+    <div class="dfoot">
+      ${it.url ? `<a class="btn small" href="${esc(it.url)}" target="_blank" rel="noopener">AniList ↗</a>` : ''}
+      ${it.mal ? `<a class="btn small" href="https://myanimelist.net/anime/${it.mal}" target="_blank" rel="noopener">MyAnimeList ↗</a>` : ''}
+      ${it.al ? `<button class="btn small" id="dRefresh">Refresh details</button>` : ''}
+      <button class="btn small" id="dRematch">${it.al ? 'Wrong anime? Change match' : 'Find on AniList'}</button>
+      <div class="spacer"></div>
+      <button class="btn small danger" id="dRemove">Remove</button>
+    </div>`;
+  open('#detailOv');
+  const upd = (k, v) => { it[k] = v; delete it._hay; save(); render(); };
+  $('#dStatus').onclick = e => { const b = e.target.closest('[data-st]'); if (b) setStatus(it, b.dataset.st); };
+  $('#dRating').onchange = e => upd('rating', e.target.value ? +e.target.value : null);
+  $('#dNote').oninput = e => upd('note', e.target.value);
+  $('#dNotes').oninput = e => upd('notes', e.target.value);
+  $('#dRematch').onclick = () => openAdd(it.id, it.aliases?.[0] || enTitle(it));
+  if ($('#dRefresh')) $('#dRefresh').onclick = async () => {
+    try { const m = await alQuery(`query($id:Int){Media(id:$id,type:ANIME){${MEDIA_FIELDS}}}`, { id: it.al });
+      applyMedia(it, m.Media); toast('Details refreshed'); openDetail(it.id);
+    } catch (e) { toast('Refresh failed: ' + e.message); }
+  };
+  $('#dRemove').onclick = () => { close('#detailOv'); removeItem(it.id); };
+  $('#detail').querySelectorAll('[data-genre]').forEach(b => b.onclick = () => { state.prefs.genre = b.dataset.genre; save(); close('#detailOv'); render(); });
+  $('#detail').querySelector('.seasons-sec')?.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const act = e.target.closest('[data-sact]'), row = e.target.closest('.srow');
+    const main = mainSeasons(it);
+    if (act){
+      const a = act.dataset.sact;
+      if (a === 'upto') markUpTo(it, +act.dataset.al, true);
+      else if (a === 'all') main.filter(s => RELEASED.includes(s.air)).forEach(s => setWatched(it, s.al, true));
+      else if (a === 'none') it.watched = [];
+      else if (a === 'reload'){ it.seasons = null; delete it.seasonsError; queueChain(it); }
+      else if (a === 'sep') return splitOff(it, +act.dataset.al);
+      else if (a === 'hide'){ it.endAl = +act.dataset.al; resetHay(); }
+      else if (a === 'unhide'){ delete it.endAl; resetHay(); }
+    } else if (row && !row.classList.contains('future')){
+      const al = +row.dataset.al; setWatched(it, al, !isWatched(it, al));
+      if (isWatched(it, al) && ['Plan to watch', 'Not watched'].includes(it.status)){ it.status = 'Watching'; toast(`Status set to Watching`); }
+    } else return;
+    const y = $('#detailOv').scrollTop; save(); render(); openDetail(it.id); $('#detailOv').scrollTop = y;
+  });
+}
+function seasonsHtml(it){
+  if (!it.al) return '';
+  if (!it.seasons) return `<div class="dsec seasons-sec"><h4>Seasons</h4><div class="hint" style="display:flex;gap:8px;align-items:center">${it.seasonsError
+    ? `Couldn’t load the season list (${esc(it.seasonsError)}). <button class="lnk" data-sact="reload">Try again</button>`
+    : '<span class="spin"></span>Loading the season list from AniList…'}</div></div>`;
+  const si = seasonInfo(it);
+  const refresh = `<button class="lnk" data-sact="reload" title="Check AniList for new seasons">↻ Refresh seasons</button>`;
+  const own = ownSeasons(it);
+  const unhide = it.endAl ? `<button class="lnk" data-sact="unhide" title="Show the entries you hid as a different series">Show hidden entries</button>` : '';
+  if (own.length < 2) return `<div class="dsec seasons-sec"><div class="shead"><h4>Seasons</h4><span class="hint">Only one season so far</span>${unhide}${refresh}</div></div>`;
+  const rows = own.map((s, idx) => {
+    const on = isWatched(it, s.al), future = s.air === 'NOT_YET_RELEASED', mi = si.main.indexOf(s);
+    const isNew = !s.extra && !on && si.newCount && mi > si.lastIdx && RELEASED.includes(s.air);
+    const name = state.prefs.lang === 'en' ? (s.english || s.romaji) : (s.romaji || s.english);
+    const when = [s.season ? s.season[0] + s.season.slice(1).toLowerCase() : '', s.year].filter(Boolean).join(' ');
+    return `<div class="srow ${on ? 'on' : ''} ${s.extra ? 'extra' : ''} ${future ? 'future' : ''} ${s.al === it.al ? 'cur' : ''}" data-al="${s.al}" title="${future ? 'Not aired yet' : on ? 'Click to mark unwatched' : 'Click to mark watched'}">
+      <div class="chk">✓</div>
+      ${s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='noimg';this.removeAttribute('src')">` : '<div class="noimg"></div>'}
+      <div><div class="sn">${seasonLabel(it, s)}${isNew ? '<span class="tag new">New</span>' : ''}${s.air === 'RELEASING' ? '<span class="tag air">Airing</span>' : ''}${future ? '<span class="tag up">Upcoming</span>' : ''}</div>
+        <div class="st">${esc(name)}</div>
+        <div class="sm">${[when, s.eps ? s.eps + ' eps' : '', FORMAT_NAME[s.format] || s.format].filter(Boolean).join(' · ')}</div></div>
+      <div class="acts">${!s.extra && !future ? `<button class="lnk hov" data-sact="upto" data-al="${s.al}" title="Tick this and every earlier season, untick later ones">Watched up to here</button>` : ''}
+        ${idx > 0 ? `<button class="lnk hov" data-sact="sep" data-al="${s.al}" title="This is a different series: give it its own card (it and everything after it move there)">Separate</button>
+        <button class="lnk hov" data-sact="hide" data-al="${s.al}" title="Not part of this show: hide this entry and everything after it">Hide from here</button>` : ''}
+        <a class="lnk hov" href="https://anilist.co/anime/${s.al}" target="_blank" rel="noopener" title="Open on AniList">↗</a></div>
+    </div>`;
+  }).join('');
+  return `<div class="dsec seasons-sec">
+    <div class="shead"><h4>Seasons · ${si.watched} of ${si.total} watched${si.newCount ? ` · <span style="color:var(--accent)">${si.newCount} new</span>` : ''}${si.upcoming ? ` · ${si.upcoming} upcoming` : ''}</h4>
+      <button class="lnk" data-sact="all">Tick all aired</button><button class="lnk" data-sact="none">Clear</button>${refresh}</div>
+    <div class="seasons">${rows}</div>
+    <div class="hint" style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">Click a season to tick or untick it. Movies, OVAs and specials are listed but don’t count toward progress. If an entry is really a different series, use “Separate” or “Hide from here”.${unhide}</div>
+  </div>`;
+}
+/* Gives a later entry of a card's chain its own card (e.g. Shippuden out of Naruto). */
+async function splitOff(it, al){
+  const s = it.seasons.find(x => x.al === al); if (!s) return;
+  const n = { id: uid(), al, mal: null, romaji: s.romaji, english: s.english, native: '', synonyms: [], cover: s.cover, color: '', banner: '',
+    synopsis: '', genres: [], score: null, episodes: s.eps, format: s.format, air: s.air, year: s.year, season: s.season, studios: [],
+    url: 'https://anilist.co/anime/' + al, country: it.country, aliases: [], note: '', status: it.status, rating: null,
+    added: (it.added ?? 0) + 0.5, seasons: it.seasons, watched: [...(it.watched || [])], startAl: al };
+  if (it.endAl === al) delete it.endAl;
+  state.items.push(n); resetHay(); save(); render(); openDetail(n.id);
+  toast(`“${enTitle(n)}” now has its own card`);
+  try { const d = await alQuery(`query($id:Int){Media(id:$id,type:ANIME){${MEDIA_FIELDS}}}`, { id: al }); applyMedia(n, d.Media); if (currentId === n.id) openDetail(n.id); } catch {}
+}
+function applyMedia(it, m){ Object.assign(it, mediaToItem(m)); delete it._hay; save(); render(); }
+function removeItem(id){
+  const idx = state.items.findIndex(i => i.id === id); if (idx < 0) return;
+  const [it] = state.items.splice(idx, 1); save(); render();
+  toast(`Removed “${enTitle(it)}”`, 'Undo', () => { state.items.splice(idx, 0, it); save(); render(); });
+}
+
+/* ---------- AniList ---------- */
+async function alQuery(query, variables, tries = 4){
+  const r = await fetch('https://graphql.anilist.co', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ query, variables }) });
+  if (r.status === 429 && tries > 0){
+    const wait = (+r.headers.get('Retry-After') || 20) * 1000;
+    toast(`AniList rate limit, waiting ${Math.round(wait/1000)}s…`);
+    await new Promise(res => setTimeout(res, wait)); return alQuery(query, variables, tries - 1);
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok && !(r.status === 404 && j.data)) throw new Error(j.errors?.[0]?.message || 'HTTP ' + r.status);
+  return j.data;
+}
+const searchAL = (s, n = 10) => alQuery(`query($s:String,$n:Int){Page(perPage:$n){media(search:$s,type:ANIME,sort:SEARCH_MATCH){${MEDIA_FIELDS}}}}`, { s, n }).then(d => d.Page.media);
+
+/* ---------- add / rematch ---------- */
+let rematchId = null, searchTimer, lastResults = [], searchSeq = 0;
+function openAdd(forId = null, prefill = ''){
+  rematchId = forId;
+  $('#addTitle').textContent = forId ? 'Choose the correct anime' : 'Add anime';
+  document.querySelector('[data-tab="manual"]').hidden = !!forId;
+  setTab('search');
+  close('#detailOv'); open('#addOv');
+  $('#aq').value = prefill; $('#aq').focus(); $('#aq').select();
+  if (prefill) doSearch(); else $('#results').innerHTML = '<div class="hint">Results come from the public AniList API, with cover art, both titles and details filled in automatically.</div>';
+}
+function setTab(t){
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#tab-search').hidden = t !== 'search'; $('#tab-manual').hidden = t !== 'manual';
+}
+async function doSearch(){
+  const s = $('#aq').value.trim(), seq = ++searchSeq;
+  if (s.length < 2){ $('#results').innerHTML = ''; return; }
+  $('#results').innerHTML = '<div class="hint" style="display:flex;gap:8px;align-items:center"><span class="spin"></span>Searching AniList…</div>';
+  try {
+    const res = await searchAL(s); if (seq !== searchSeq) return;
+    lastResults = res;
+    $('#results').innerHTML = res.length ? res.map((m, i) => {
+      const it = mediaToItem(m), owner = state.items.find(x => chainHas(x, m.id)), have = owner && isWatched(owner, m.id);
+      return `<div class="res" data-i="${i}"><img src="${esc(m.coverImage?.large || '')}" alt="" referrerpolicy="no-referrer">
+        <div><div class="rt">${esc(enTitle(it))}</div><div class="rs">${esc(it.romaji !== enTitle(it) ? it.romaji : '')}${it.native ? ' · <span lang="ja">' + esc(it.native) + '</span>' : ''}</div>
+        <div class="rs">${[it.year, FORMAT_NAME[it.format], it.episodes ? it.episodes + ' eps' : '', it.score ? '★ ' + it.score + '%' : ''].filter(Boolean).join(' · ')}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${rematchId ? '<span class="btn small">Use this</span>'
+          : !owner ? '<span class="btn small" data-act="add">Add</span>'
+          : (owner.al === m.id || owner.startAl === m.id) ? '<span class="in">✓ In list</span>'
+          : `${have ? '<span class="in">✓ Ticked</span>' : `<span class="btn small" data-act="tick" title="Part of “${esc(enTitle(owner))}”: ticks it there">Tick on “${esc(enTitle(owner).slice(0, 18))}${enTitle(owner).length > 18 ? '…' : ''}”</span>`}
+             <span class="btn small" data-act="sep" title="Track it as its own anime with its own seasons">Add separately</span>`}</div></div>`;
+    }).join('') : '<div class="hint">No results. Try the Japanese title, or use “Add manually”.</div>';
+  } catch (e){
+    if (seq === searchSeq) $('#results').innerHTML = `<div class="hint">Couldn’t reach AniList (${esc(e.message)}). You can still use “Add manually”.</div>`;
+  }
+}
+function pickResult(i, act){
+  const m = lastResults[i]; if (!m) return;
+  if (rematchId){
+    const it = state.items.find(x => x.id === rematchId);
+    if (it){ applyMedia(it, m); it.seasons = null; it.watched = [m.id]; queueChain(it); save(); close('#addOv'); toast('Match updated'); openDetail(it.id); }
+    return;
+  }
+  const ex = act === 'sep' ? null : state.items.find(x => chainHas(x, m.id));
+  if (ex){
+    if (isWatched(ex, m.id)) return toast('Already in your list');
+    markUpTo(ex, m.id); save(); render(); doSearch();
+    const s = (ex.seasons || []).find(s => s.al === m.id);
+    return toast(`Ticked ${s ? seasonLabel(ex, s) + (s.extra ? '' : ' (and earlier)') : 'it'} on “${enTitle(ex)}”`, 'Open', () => openDetail(ex.id));
+  }
+  const it = { id: uid(), ...mediaToItem(m), aliases: [], note: '', status: 'Completed', rating: null, added: nextAdded(), seasons: null, watched: [m.id], _markUpTo: m.id };
+  if (act === 'sep') it.startAl = m.id;
+  state.items.push(it); resetHay(); save(); render(); queueChain(it);
+  toast(`Added “${enTitle(it)}”`, 'Open', () => openDetail(it.id));
+  doSearch();
+}
+
+/* ---------- import / export ---------- */
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+function exportJson(){
+  const items = state.items.map(({ _hay, _markUpTo, ...rest }) => rest);
+  download(`anime-tracker-${stamp()}.json`, JSON.stringify({ app: 'anime-tracker', version: 1, exported: new Date().toISOString(), items }, null, 2), 'application/json');
+}
+function exportTxt(){
+  const lines = [...state.items].sort((a, b) => (a.added ?? 0) - (b.added ?? 0))
+    .map(i => { const e = enTitle(i), j = jpTitle(i), si = seasonInfo(i);
+      return (e === j ? e : `${j} (${e})`) + (i.note ? ` [${i.note}]` : '') + (si && si.total > 1 ? ` [${si.watched}/${si.total} seasons]` : ''); });
+  download(`anime-list-${stamp()}.txt`, lines.join('\r\n'), 'text/plain');
+}
+const importMode = () => document.querySelector('input[name=imode]:checked').value;
+async function importFile(f){
+  const text = await f.text();
+  if (/\.json$/i.test(f.name) || /^\s*[\[{]/.test(text)){
+    let data; try { data = JSON.parse(text); } catch { return toast('That JSON file could not be read'); }
+    const items = Array.isArray(data) ? data : data.items;
+    if (!Array.isArray(items)) return toast('No anime list found in that file');
+    const clean = items.filter(i => i && typeof i === 'object').map((i, n) => ({ status: 'Completed', aliases: [], note: '', rating: null, ...i, id: i.id || uid(), added: i.added ?? n }));
+    if (importMode() === 'replace'){ state.items = clean; }
+    else {
+      let base = nextAdded(), added = 0;
+      for (const i of clean){
+        const ex = state.items.find(x => (i.al && x.al === i.al) || x.id === i.id);
+        if (ex) Object.assign(ex, { ...i, id: ex.id, added: ex.added }); else { state.items.push({ ...i, added: base++ }); added++; }
+      }
+      toast(`Merged: ${added} new, ${clean.length - added} updated`);
+    }
+    state.items.forEach(i => delete i._hay); normalizeAll(); save(); render(); close('#ioOv');
+    if (importMode() === 'replace') toast(`Imported ${clean.length} titles`);
+  } else {
+    if (importMode() === 'replace'){ state.items = []; save(); render(); }
+    await importTitles(text);
+  }
+}
+async function importTitles(text){
+  const lines = [...new Set(text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/:$/.test(l)))];
+  if (!lines.length) return toast('No titles found');
+  close('#ioOv');
+  const prog = toast('', null, null, true);
+  let added = 0, skipped = 0, manual = 0;
+  for (let i = 0; i < lines.length; i++){
+    const line = lines[i];
+    prog.set(`<span class="spin"></span> Looking up ${i + 1}/${lines.length}: ${esc(line)}`);
+    const q = line.replace(/\[[^\]]*\]/g, '').replace(/\b(season|s)\s*0*(\d+)\b/i, 'Season $2').trim();
+    const note = ((line.match(/\[([^\]]+)\]/) || [])[1] || '').replace(/^\d+\/\d+ seasons?$/, '');
+    let m = null;
+    try { m = (await searchAL(q, 1))[0] || null; } catch {}
+    const ex = m && state.items.find(x => chainHas(x, m.id));
+    if (ex){
+      ex.aliases = ex.aliases || []; if (!ex.aliases.includes(line)) ex.aliases.push(line);
+      markUpTo(ex, m.id); delete ex._hay; skipped++;
+    } else if (m){
+      const it = { id: uid(), ...mediaToItem(m), aliases: [line], note, status: 'Completed', rating: null, added: nextAdded(), seasons: null, watched: [m.id], _markUpTo: m.id };
+      state.items.push(it); queueChain(it); added++;
+    } else {
+      state.items.push({ id: uid(), al: null, romaji: line, english: line, native: '', synonyms: [], aliases: [line], cover: '', genres: [], note, status: 'Completed', rating: null, added: nextAdded() }); manual++;
+    }
+    save(); render();
+    await new Promise(r => setTimeout(r, 750)); // stay under AniList's rate limit
+  }
+  prog.close();
+  toast(`Import done: ${added} added, ${skipped} already in list (seasons ticked)${manual ? `, ${manual} not found (added without details, open them to “Find on AniList”)` : ''}`);
+}
+
+/* ---------- status switching ---------- */
+function setStatus(it, s, quiet){
+  if (!it || it.status === s) return;
+  const prev = it.status; it.status = s; save(); render();
+  if ($('#detailOv').classList.contains('open') && currentId === it.id){ const y = $('#detailOv').scrollTop; openDetail(it.id); $('#detailOv').scrollTop = y; }
+  if (!quiet) toast(`“${enTitle(it)}” → ${s}`, 'Undo', () => setStatus(it, prev, true));
+}
+let menuItem = null;
+function openStatusMenu(anchor, it){
+  const m = $('#smenu'); menuItem = it;
+  m.innerHTML = STATUSES.map((s, i) => `<button data-set="${esc(s)}" class="${it.status === s ? 'on' : ''}"><i style="background:${STATUS_COLOR[s]}"></i>${esc(s)}<kbd>${i + 1}</kbd></button>`).join('');
+  m.hidden = false;
+  const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - mw - 8)) + 'px';
+  m.style.top = (r.bottom + mh + 8 > innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+  (m.querySelector('.on') || m.querySelector('button')).focus();
+}
+function closeStatusMenu(){ $('#smenu').hidden = true; menuItem = null; }
+$('#smenu').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && menuItem){ const it = menuItem; closeStatusMenu(); setStatus(it, b.dataset.set); } });
+$('#smenu').addEventListener('keydown', e => {
+  const bs = [...$('#smenu').querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+  const n = +e.key; if (n >= 1 && n <= STATUSES.length && menuItem){ e.preventDefault(); const it = menuItem; closeStatusMenu(); setStatus(it, STATUSES[n - 1]); }
+});
+document.addEventListener('mousedown', e => { if (!$('#smenu').hidden && !e.target.closest('#smenu') && !e.target.closest('[data-sbtn]')) closeStatusMenu(); });
+addEventListener('scroll', closeStatusMenu, true);
+
+/* ---------- ui helpers ---------- */
+function open(sel){ $(sel).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function close(sel){ $(sel).classList.remove('open'); if (!document.querySelector('.overlay.open')) document.body.style.overflow = ''; }
+function toast(msg, action, fn, sticky){
+  const el = document.createElement('div'); el.className = 'toast';
+  const set = h => el.innerHTML = `<span style="display:flex;gap:8px;align-items:center">${h}</span>` + (action ? `<button>${esc(action)}</button>` : '');
+  set(esc(msg)); $('#toasts').appendChild(el);
+  const kill = () => el.remove();
+  if (action) el.querySelector('button').onclick = () => { fn(); kill(); };
+  if (!sticky) setTimeout(kill, action ? 6000 : 3500);
+  return { set: h => { el.innerHTML = h; }, close: kill };
+}
+
+/* ---------- events ---------- */
+$('#q').addEventListener('input', render);
+$('#statusChips').addEventListener('click', e => { const b = e.target.closest('[data-status]'); if (b){ state.prefs.status = b.dataset.status; save(); render(); } });
+$('#genreSel').onchange = e => { state.prefs.genre = e.target.value; save(); render(); };
+$('#formatSel').onchange = e => { state.prefs.format = e.target.value; save(); render(); };
+$('#folderSel').onchange = e => { state.prefs.folder = e.target.value; save(); render(); };
+$('#sortSel').onchange = e => { state.prefs.sort = e.target.value; save(); render(); };
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => { state.prefs.lang = b.dataset.lang; save(); render(); });
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => { state.prefs.view = b.dataset.view; save(); render(); });
+$('#grid').addEventListener('click', e => {
+  const sb = e.target.closest('[data-sbtn]');
+  if (sb){ e.stopPropagation(); const it = state.items.find(i => i.id === sb.dataset.sbtn);
+    if (menuItem === it && !$('#smenu').hidden) closeStatusMenu(); else openStatusMenu(sb, it); return; }
+  const so = e.target.closest('[data-sort]'); if (so){ state.prefs.sort = so.dataset.sort; save(); return render(); }
+  const d = e.target.closest('[data-del]'); if (d){ e.stopPropagation(); return removeItem(d.dataset.del); }
+  const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id);
+});
+$('#grid').addEventListener('keydown', e => {
+  const c = e.target.closest('.card'); if (!c || e.target.closest('button')) return;
+  if (e.key === 'Enter') openDetail(c.dataset.id);
+  if (e.key === 'Delete') removeItem(c.dataset.id);
+  const n = +e.key; if (n >= 1 && n <= STATUSES.length){ const id = c.dataset.id; setStatus(state.items.find(i => i.id === id), STATUSES[n - 1]); document.querySelector(`.card[data-id="${id}"]`)?.focus(); }
+});
+// Board: drag a show to another column to change its status.
+let dragId = null;
+$('#grid').addEventListener('dragstart', e => { const c = e.target.closest('.bcard'); if (!c) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); });
+$('#grid').addEventListener('dragend', e => { e.target.closest('.bcard')?.classList.remove('dragging'); document.querySelectorAll('.col.over').forEach(c => c.classList.remove('over')); });
+$('#grid').addEventListener('dragover', e => { const col = e.target.closest('.col'); if (!col || !dragId) return; e.preventDefault(); document.querySelectorAll('.col.over').forEach(c => c !== col && c.classList.remove('over')); col.classList.add('over'); });
+$('#grid').addEventListener('drop', e => { const col = e.target.closest('.col'); if (!col || !dragId) return; e.preventDefault(); setStatus(state.items.find(i => i.id === dragId), col.dataset.col); dragId = null; });
+$('#addBtn').onclick = () => openAdd(null, '');
+$('#ioBtn').onclick = () => open('#ioOv');
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#aq').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 350); });
+$('#aq').addEventListener('keydown', e => { if (e.key === 'Enter'){ clearTimeout(searchTimer); doSearch(); } });
+$('#results').addEventListener('click', e => { const r = e.target.closest('.res'); if (!r) return; const a = e.target.closest('[data-act]');
+  const acts = r.querySelectorAll('[data-act]');
+  if (a) pickResult(+r.dataset.i, a.dataset.act); else if (rematchId) pickResult(+r.dataset.i); else if (acts.length === 1) pickResult(+r.dataset.i, acts[0].dataset.act); });
+$('#mSave').onclick = () => {
+  const en = $('#mEn').value.trim(), jp = $('#mJp').value.trim();
+  if (!en && !jp) return toast('Enter at least one title');
+  const it = { id: uid(), al: null, english: en, romaji: jp, native: '', synonyms: [], aliases: [], cover: $('#mImg').value.trim(),
+    episodes: +$('#mEps').value || null, year: +$('#mYear').value || null, genres: [], note: $('#mNote').value.trim(),
+    status: 'Completed', rating: null, added: nextAdded() };
+  state.items.push(it); save(); render(); close('#addOv');
+  ['#mEn','#mJp','#mImg','#mEps','#mYear','#mNote'].forEach(s => $(s).value = '');
+  toast(`Added “${enTitle(it)}”`);
+};
+$('#expJson').onclick = exportJson;
+$('#expTxt').onclick = exportTxt;
+const drop = $('#drop'), file = $('#file');
+drop.onclick = () => file.click();
+file.onchange = () => { if (file.files[0]) importFile(file.files[0]); file.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]); };
+$('#pasteGo').onclick = () => { const t = $('#paste').value; $('#paste').value = ''; importTitles(t); };
+$('#resetBtn').onclick = function(){
+  if (!this.classList.contains('confirm')){ this.classList.add('confirm'); this.textContent = 'Click again to reset everything'; setTimeout(() => { this.classList.remove('confirm'); this.textContent = 'Reset to original list'; }, 4000); return; }
+  state.items = seedItems(); state.seedVersion = SEED_VERSION; save(); render(); close('#ioOv'); toast('List reset to the original');
+};
+document.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.classList.contains('overlay')) close('#' + e.target.closest('.overlay').id); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#smenu').hidden){ closeStatusMenu(); return; }
+  if (e.key === 'Escape'){ const o = [...document.querySelectorAll('.overlay.open')].pop(); if (o) close('#' + o.id); else if ($('#q').value){ $('#q').value = ''; render(); } }
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#q').focus(); }
+});
+normalizeAll(); save();
+render();
+</script>
+</body>
+</html>

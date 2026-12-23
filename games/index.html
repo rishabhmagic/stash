@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="games"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games — Rishabh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
+<style>
+:root{--paper:#e7e8eb;--ink:#16181d;--muted:#5f6573;--line:#cbced5;--tile:#d5d8de;--cobalt:#2846c4;--bar:#a9aebb;--sheet:#f4f5f7;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--paper:#15171b;--ink:#eceef2;--muted:#9aa0ad;--line:#2c3038;--tile:#23262d;--cobalt:#8aa2ff;--bar:#454a55;--sheet:#1c1f24;--danger:#ff8a80}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px;border-radius:2px}
+.wrap{width:min(1240px,100% - 40px);margin:0 auto}
+header{padding:48px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:12px 48px;align-items:end}
+h1{margin:0;font-size:clamp(56px,9vw,112px);line-height:.86;font-weight:800;letter-spacing:-.045em}
+.facts{margin:0 0 6px;color:var(--muted);font-size:17px}
+.facts b{color:var(--ink);font-weight:600}
+.years{grid-column:1/-1;margin-top:28px}
+.years p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:64px;border-bottom:1px solid var(--line)}
+.hist button{flex:1;min-width:0;padding:0;border:0;background:var(--bar);border-radius:2px 2px 0 0;cursor:pointer;position:relative}
+.hist button:hover,.hist button[aria-pressed=true]{background:var(--cobalt)}
+.hist button span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;display:none}
+.hist button:hover span,.hist button[aria-pressed=true] span{display:block}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:6px}
+.bar{position:sticky;top:0;z-index:4;background:var(--paper);border-bottom:1px solid var(--line);margin-top:28px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 0}
+.field{background:transparent;border:1px solid var(--line);border-radius:6px;padding:8px 11px}
+input[type=search].field{flex:1 1 200px;max-width:320px}
+.field::placeholder{color:var(--muted)}
+select.field{padding-right:8px;cursor:pointer}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font-size:15px;color:var(--muted);background:transparent;border:0;padding:8px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.btn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:8px 13px;cursor:pointer}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.danger{color:var(--danger);border-color:currentColor}
+.spacer{flex:1}
+.chip{display:none;align-items:center;gap:8px;font-size:15px}
+.link{color:var(--cobalt);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+section{padding:36px 0 8px}
+h2{margin:0 0 18px;font-size:24px;font-weight:600;letter-spacing:-.01em;display:flex;gap:12px;align-items:baseline}
+h2 small{font-size:15px;font-weight:400;color:var(--muted)}
+h3.yr{margin:28px 0 14px;font-size:18px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:26px 18px;list-style:none;margin:0;padding:0}
+.big .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:28px 22px}
+.game{min-width:0}
+.game>button{all:unset;display:block;width:100%;cursor:pointer}
+.game>button:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;border-radius:3px}
+.cover{display:block;aspect-ratio:2/3;background:var(--tile);border-radius:3px;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.noart{height:100%;padding:12px;display:flex;align-items:flex-end;overflow:hidden;font-weight:800;font-size:clamp(14px,1.4vw,19px);line-height:1.05;letter-spacing:-.02em}
+.big .cover{outline:2px solid var(--cobalt);outline-offset:3px}
+.rate{position:absolute;left:6px;bottom:6px;background:rgba(10,12,16,.72);color:#fff;font-size:12px;padding:1px 6px;border-radius:3px}
+.t{margin:9px 0 0;font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.big .t{font-size:17px}
+.m{margin:2px 0 0;color:var(--muted);font-size:14px}
+.ck{display:inline-block;margin-top:4px;font-size:14px;color:var(--cobalt);text-underline-offset:3px}
+/* list view */
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(0,1fr) 70px 90px 110px;gap:14px;align-items:center;width:100%;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.rows li>button:hover{background:var(--sheet)}
+.rows li>button:focus-visible{outline:2px solid var(--cobalt);outline-offset:-2px}
+.rows .th{width:40px;aspect-ratio:2/3;border-radius:2px;overflow:hidden;background:var(--tile)}
+.rows .th img{width:100%;height:100%;object-fit:cover;display:block}
+.rows .th .noart{font-size:8px;padding:3px}
+.rows .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .sm{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);padding:8px 0 24px}
+footer{color:var(--muted);font-size:13px;padding:40px 0 56px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+[hidden]{display:none!important}
+/* dialogs */
+dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);border-radius:10px;width:min(860px,100% - 24px);max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+.dlg{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;padding:28px}
+.dlg .cover{width:100%}
+.dlg h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.dlg .close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted)}
+.dlg .close:hover{background:var(--tile)}
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pics .btn{font-size:14px;padding:6px 10px}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+label.lab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.lab .field{color:var(--ink);font-size:15px}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:0;padding:2px;font-size:24px;line-height:1;cursor:pointer;color:var(--bar)}
+.stars button.on{color:#e0a400}
+textarea.field{width:100%;min-height:90px;resize:vertical;margin-top:4px}
+dl.info{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;margin:18px 0 0;font-size:15px}
+dl.info dt{color:var(--muted)}
+dl.info dd{margin:0}
+.sum{margin:14px 0 0;color:var(--ink);max-width:62ch}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:15px}
+.links a{color:var(--cobalt);text-underline-offset:3px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.add{padding:28px;display:flex;flex-direction:column;gap:14px}
+.sugg{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;max-height:260px;overflow:auto}
+.sugg li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;cursor:pointer}
+.sugg li button:hover,.sugg li button:focus-visible{background:var(--tile)}
+.sugg small{color:var(--muted);display:block}
+.io{padding:28px;display:flex;flex-direction:column;gap:20px}
+.io section{display:flex;flex-direction:column;gap:10px}
+.io h3{margin:0;font-size:17px;font-weight:600}
+.io p{margin:0;color:var(--muted);font-size:14px}
+.io p:empty{display:none}
+.io .opts{display:flex;flex-wrap:wrap;gap:8px}
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--cobalt);color:var(--ink)}
+.drop:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.plan{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.plan p{color:var(--ink);font-size:15px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;display:flex;gap:14px;align-items:center;z-index:50;font-size:15px}
+.toast .link{color:var(--paper)}
+@media (max-width:720px){header{grid-template-columns:1fr;gap:10px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 12px}.big .grid{grid-template-columns:repeat(2,1fr)}.dlg{grid-template-columns:1fr;padding:20px}.dlg .cover{max-width:200px}.rows li>button{grid-template-columns:36px minmax(0,1fr) 56px}.rows .hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Games</h1>
+    <p class="facts"><b id="nDone"></b> finished since January 2018<span id="factMore"></span></p>
+    <div class="years">
+      <p>Finished games by release year. Pick a year to see only those.</p>
+      <div class="hist" id="hist" role="group" aria-label="Filter by release year"></div>
+      <div class="axis"><span id="y0"></span><span id="y1"></span></div>
+    </div>
+  </header>
+</div>
+<div class="bar"><div class="wrap">
+  <input type="search" class="field" id="q" placeholder="Search games, studios, genres" aria-label="Search games">
+  <select class="field" id="sort" aria-label="Sort">
+    <option value="list">Your order</option>
+    <option value="az">Name, A to Z</option>
+    <option value="za">Name, Z to A</option>
+    <option value="new">Release, newest first</option>
+    <option value="old">Release, oldest first</option>
+    <option value="rating">Your rating</option>
+    <option value="added">Recently added</option>
+  </select>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" data-view="covers" aria-pressed="true">Covers</button>
+    <button type="button" data-view="list" aria-pressed="false">List</button>
+    <button type="button" data-view="years" aria-pressed="false">By year</button>
+  </div>
+  <span class="chip" id="chip">Released in <b id="chipYear"></b><button type="button" class="link" id="clearYear">Show all years</button></span>
+  <span class="spacer"></span>
+  <button type="button" class="btn" id="ioBtn">Import / export</button>
+  <button type="button" class="btn primary" id="addBtn">Add game</button>
+</div></div>
+<main class="wrap" id="main"></main>
+<footer class="wrap">
+  <span>Your changes save in this browser. Covers from Steam and Wikipedia; details from Wikipedia.</span>
+  <button type="button" class="link" id="ioLink">Import / export</button>
+  <button type="button" class="link" id="pageBtn">Save page with my changes</button>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle"></dialog>
+<dialog id="ioDlg" aria-labelledby="ioTitle">
+  <div class="io">
+    <h2 id="ioTitle" style="margin:0;font-size:26px">Import and export</h2>
+    <section>
+      <h3>Export</h3>
+      <p>A backup file has your games, notes, ratings and pictures, plus your progress and photos from every boss and fish checklist. Keep it somewhere safe, or use it to move everything to another computer.</p>
+      <div class="opts">
+        <button type="button" class="btn primary" id="exAll">Download backup</button>
+        <button type="button" class="btn" id="exCsv">Download games as a spreadsheet</button>
+        <button type="button" class="btn" id="exCopy">Copy games as text</button>
+      </div>
+      <p id="exNote"></p>
+    </section>
+    <section>
+      <h3>Import</h3>
+      <p>A backup file replaces what's here. A spreadsheet (.csv with a Name column, plus any of Status, Release year, Genre, Rating, Notes) updates games with the same name and adds the rest.</p>
+      <div class="drop" id="drop" tabindex="0" role="button">Drop a backup or spreadsheet here, or click to choose a file</div>
+      <input type="file" id="ioFile" accept=".json,.csv,application/json,text/csv" hidden>
+      <div class="plan" id="plan" hidden></div>
+    </section>
+    <div class="foot" style="margin-top:0"><span></span><button type="button" class="btn" id="ioClose">Done</button></div>
+  </div>
+</dialog>
+<dialog id="addDlg" aria-labelledby="aTitle">
+  <form class="add" method="dialog" id="addForm">
+    <h2 id="aTitle" style="margin:0;font-size:26px">Add a game</h2>
+    <label class="lab">Name<input class="field" id="aName" autocomplete="off" required placeholder="Start typing, then pick a match"></label>
+    <ul class="sugg" id="aSugg" hidden></ul>
+    <div class="row" style="margin:0">
+      <label class="lab">Status<select class="field" id="aStatus"><option value="done">Finished</option><option value="playing">Playing</option><option value="next">Up next</option></select></label>
+      <label class="lab">Release year<input class="field" id="aYear" inputmode="numeric" maxlength="4" style="width:90px"></label>
+    </div>
+    <p class="hint" id="aPicked"></p>
+    <div class="foot" style="margin-top:4px"><button type="button" class="btn" id="aCancel">Cancel</button><button type="submit" class="btn primary">Add game</button></div>
+  </form>
+</dialog>
+<input type="file" id="picFile" accept="image/*" hidden>
+<div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" class="link" id="toastUndo">Undo</button></div>
+
+<script id="seed">window.SEED=null;</script>
+<script>
+const BASE=[];
+const KEY='games-library-v2', COVERS='games-covers-v1', DETAILS='games-details-v1', PREFS='games-prefs-v1';
+const W='https://upload.wikimedia.org/wikipedia/', STEAM='https://shared.steamstatic.com/store_item_assets/steam/apps/';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let games=load(KEY,null), covers=load(COVERS,{}), details=load(DETAILS,{}), prefs=load(PREFS,{sort:'list',view:'covers'});
+if(window.SEED){ if(!games) games=window.SEED.games; covers=Object.assign({},window.SEED.covers||{},covers); }
+if(!games){ games=BASE.map((g,i)=>({...g,o:i,notes:g.note||'',r:0,added:0})); }
+// Pick up boss checklist links added later, without touching your saved edits
+{ const CK=Object.fromEntries(BASE.filter(g=>g.c).map(g=>[g.id,g.c])); games.forEach(g=>{ if(!g.c&&CK[g.id]) g.c=CK[g.id]; }); }
+const save=()=>{store(KEY,games)};
+const STATUS={playing:'Playing',next:'Up next',done:'Finished'};
+let year='', current=null, undoFn=null;
+
+function coverSrc(g){ return covers[g.id] || (g.st ? STEAM+g.st+'/library_600x900.jpg' : '') || (g.i ? W+g.i : ''); }
+function art(g){ const s=coverSrc(g); return s ? `<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-id="${g.id}">` : `<span class="noart">${esc(g.n)}</span>`; }
+function meta(g){ return [g.y, g.k && g.k.toLowerCase()].filter(Boolean).join(', '); }
+function hookImgs(root){ root.querySelectorAll('img[data-id]').forEach(img=>img.onerror=()=>{ const g=games.find(x=>x.id===img.dataset.id); if(!g) return;
+  const tried=(img.dataset.tried||'').split('|'); const opts=[covers[g.id], g.st&&STEAM+g.st+'/library_600x900.jpg', g.i&&W+g.i].filter(Boolean);
+  const next=opts.find(u=>u!==img.src && !tried.includes(u)); tried.push(img.src); img.dataset.tried=tried.join('|');
+  if(next){ img.src=next; return; } img.replaceWith(Object.assign(document.createElement('span'),{className:'noart',textContent:g.n})); }); }
+
+function card(g){ return `<li class="game"><button type="button" data-open="${g.id}" aria-label="${esc(g.n)}, open details"><span class="cover">${art(g)}${g.r?`<span class="rate">${'★'.repeat(g.r)}</span>`:''}</span><p class="t">${esc(g.n)}</p>${meta(g)?`<p class="m">${esc(meta(g))}</p>`:''}</button>${g.c?`<a class="ck" href="${esc(g.c)}">Boss checklist</a>`:''}</li>`; }
+function row(g){ return `<li><button type="button" data-open="${g.id}"><span class="th">${art(g)}</span><span><span class="nm">${esc(g.n)}</span><span class="sm hide-sm" style="display:block">${esc(g.k||'')}</span></span><span class="sm">${esc(g.y||'')}</span><span class="sm hide-sm">${g.r?'★'.repeat(g.r):''}</span><span class="sm hide-sm">${STATUS[g.s]}</span></button></li>`; }
+
+function sorted(list){ const s=prefs.sort, l=[...list];
+  if(s==='az') l.sort((a,b)=>a.n.localeCompare(b.n)); else if(s==='za') l.sort((a,b)=>b.n.localeCompare(a.n));
+  else if(s==='new') l.sort((a,b)=>(b.y||0)-(a.y||0)||a.o-b.o); else if(s==='old') l.sort((a,b)=>(a.y||9999)-(b.y||9999)||a.o-b.o);
+  else if(s==='rating') l.sort((a,b)=>(b.r||0)-(a.r||0)||a.o-b.o); else if(s==='added') l.sort((a,b)=>(b.added||0)-(a.added||0)||b.o-a.o);
+  else l.sort((a,b)=>a.o-b.o); return l; }
+function matches(g,q){ if(!q) return true; const d=details[g.w||g.n]||{}; return [g.n,g.k,g.notes,(d.dev||[]).join(' '),(d.genre||[]).join(' '),(d.series||[]).join(' ')].join(' ').toLowerCase().includes(q); }
+
+function paint(){
+  const q=$('#q').value.trim().toLowerCase(); const view=prefs.view; let html='';
+  const groups=[['playing','Playing'],['next','Up next'],['done','Finished']];
+  for(const [s,label] of groups){
+    let list=games.filter(g=>g.s===s && matches(g,q) && (s!=='done'||!year||g.y===year));
+    const total=games.filter(g=>g.s===s).length; if(!total) continue;
+    list=sorted(list); const big=s!=='done' && view==='covers';
+    html+=`<section class="${big?'big':''}"><h2>${label} <small>${list.length===total?total:list.length+' of '+total}</small></h2>`;
+    if(!list.length) html+=`<p class="empty">No ${label.toLowerCase()} games match. Clear the search or year to see them all.</p>`;
+    else if(view==='list') html+=`<ul class="rows">${list.map(row).join('')}</ul>`;
+    else if(view==='years' && s==='done'){ const by={}; list.forEach(g=>(by[g.y||'Unknown year']=by[g.y||'Unknown year']||[]).push(g));
+      Object.keys(by).sort((a,b)=>(b==='Unknown year'?-1:a==='Unknown year'?1:b-a)).forEach(y=>html+=`<h3 class="yr">${esc(y)} <small style="font-weight:400">${by[y].length}</small></h3><ul class="grid">${by[y].map(card).join('')}</ul>`); }
+    else html+=`<ul class="grid">${list.map(card).join('')}</ul>`;
+    html+='</section>';
+  }
+  $('#main').innerHTML=html; hookImgs($('#main'));
+  const done=games.filter(g=>g.s==='done'); $('#nDone').textContent=done.length;
+  const nx=games.filter(g=>g.s==='next').length, pl=games.filter(g=>g.s==='playing').length;
+  $('#factMore').innerHTML=(pl?`, <b>${pl}</b> playing`:'')+(nx?`, <b>${nx}</b> up next`:'');
+  $('#chip').style.display=year?'inline-flex':'none'; $('#chipYear').textContent=year;
+  drawHist(done);
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view)); $('#sort').value=prefs.sort;
+}
+function drawHist(done){ const ys=done.map(g=>+g.y).filter(Boolean); if(!ys.length){$('#hist').innerHTML='';return}
+  const lo=Math.min(...ys),hi=Math.max(...ys),c={}; ys.forEach(y=>c[y]=(c[y]||0)+1); const peak=Math.max(...Object.values(c)); let b='';
+  for(let y=lo;y<=hi;y++){const n=c[y]||0; b+=`<button type="button" data-y="${y}" style="height:${n?Math.max(6,n/peak*100):2}%" aria-pressed="${String(y)===year}" aria-label="${y}: ${n} game${n===1?'':'s'}"${n?'':' disabled'}><span>${y}, ${n}</span></button>`;}
+  $('#hist').innerHTML=b; $('#y0').textContent=lo; $('#y1').textContent=hi; }
+
+/* ---------- details from Wikipedia (fetched once, then kept) ---------- */
+async function fetchDetails(g){ const key=g.w||g.n; if(details[key]) return details[key];
+  const want={'Developer(s)':'dev',Developer:'dev','Publisher(s)':'pub',Publisher:'pub','Director(s)':'dir',Director:'dir','Composer(s)':'mus',Composer:'mus',Series:'series',Engine:'engine','Platform(s)':'plat',Platforms:'plat',Platform:'plat',Release:'rel','Genre(s)':'genre',Genre:'genre','Mode(s)':'mode'};
+  let title=g.w; if(!title){ const s=await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=1&srsearch='+encodeURIComponent(g.n+' video game'))).json(); const hit=s.query?.search?.[0]?.title||''; const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''); if(!hit||!norm(hit).startsWith(norm(g.n))){ details[key]={none:true}; store(DETAILS,details); return details[key]; } title=hit; }
+  const r=await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=parse&prop=text&section=0&redirects=1&page='+encodeURIComponent(title))).json(); if(!r.parse) return null;
+  const doc=new DOMParser().parseFromString(r.parse.text['*'],'text/html'); const o={title:r.parse.title};
+  const reg=s=>s.replace(/^[A-Z]{2,4}(,\s*[A-Z]{2,4})*:\s*/,'').trim();
+  doc.querySelectorAll('table.infobox tr').forEach(tr=>{const th=tr.querySelector('th.infobox-label'),td=tr.querySelector('td.infobox-data'); if(!th||!td) return; const k=want[th.textContent.trim()]; if(!k||o[k]) return;
+    const c=td.cloneNode(true); c.querySelectorAll('sup,style').forEach(x=>x.remove()); c.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); c.querySelectorAll('li,div,p').forEach(x=>x.append('\n')); const items=c.textContent.split('\n');
+    o[k]=[...new Set(items.map(x=>reg(x.trim())).filter(Boolean))]; });
+  if(o.rel){ const m=o.rel.join(' ').match(/([A-Z][a-z]+ \d{1,2}, \d{4})|(\d{1,2} [A-Z][a-z]+ \d{4})|([A-Z][a-z]+ \d{4})|\b(\d{4})\b/); o.date=m?m[0]:''; delete o.rel; }
+  const p=[...doc.querySelectorAll('.mw-parser-output > p')].map(x=>x.textContent.replace(/\[[a-z0-9]+\]/gi,'').trim()).find(x=>x.length>60)||'';
+  o.sum=(p.match(/^.*?[a-z0-9)]{3}\.(?=\s+[A-Z]|$)/)||[p])[0].replace(/\s*\([^)]*(Japanese|Chinese|Korean|lit\.)[^)]*\)/g,'').slice(0,320);
+  details[key]=o; store(DETAILS,details); return o; }
+
+/* ---------- detail dialog ---------- */
+function open(id){ const g=games.find(x=>x.id===id); if(!g) return; current=g; renderDlg(g); const d=$('#dlg'); if(!d.open) d.showModal();
+  fetchDetails(g).then(o=>{ if(current===g) fillInfo(g,o); }).catch(()=>{ if(current===g) $('#dInfo').innerHTML='<p class="hint">Couldn\u2019t load details. Check your internet connection and open the game again.</p>'; }); }
+function renderDlg(g){
+  const opts=Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${g.s===k?' selected':''}>${v}</option>`).join('');
+  $('#dlg').innerHTML=`<div class="dlg" style="position:relative"><button type="button" class="close" id="dClose" aria-label="Close">×</button>
+   <div><span class="cover" id="dCover">${art(g)}</span>
+     <div class="pics"><button type="button" class="btn" id="pUpload">Upload picture</button><button type="button" class="btn" id="pUrl">Use a link</button>${covers[g.id]?'<button type="button" class="btn" id="pReset">Reset</button>':''}</div>
+     <p class="hint">Or copy an image anywhere and press Ctrl+V while this is open.</p>
+     <div id="pUrlBox" hidden class="row" style="margin-top:8px"><input class="field" id="pUrlIn" placeholder="https://…" style="flex:1;min-width:0"><button type="button" class="btn" id="pUrlOk">Use</button></div>
+   </div>
+   <div>
+     <h2 id="dTitle">${esc(g.n)}</h2>
+     <p class="m" style="margin-top:6px">${esc(meta(g))}</p>
+     <div class="row">
+       <label class="lab">Status<select class="field" id="dStatus">${opts}</select></label>
+       <div class="lab">Your rating<div class="stars" id="dStars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" class="${n<=(g.r||0)?'on':''}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n===(g.r||0)}">★</button>`).join('')}</div></div>
+     </div>
+     <label class="lab" style="margin-top:14px">Your notes<textarea class="field" id="dNotes" placeholder="What stood out, platform you played on, when you finished…">${esc(g.notes||'')}</textarea></label>
+     <div id="dInfo"><p class="hint">Loading details from Wikipedia…</p></div>
+     <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">Edit name and year</summary>
+       <div class="row"><label class="lab" style="flex:1">Name<input class="field" id="dName" value="${esc(g.n)}"></label><label class="lab">Release year<input class="field" id="dYear" value="${esc(g.y||'')}" inputmode="numeric" maxlength="4" style="width:90px"></label></div></details>
+     <div class="foot"><button type="button" class="btn danger" id="dDel">Delete game</button><button type="button" class="btn primary" id="dDone">Done</button></div>
+   </div></div>`;
+  hookImgs($('#dlg'));
+  $('#dClose').onclick=$('#dDone').onclick=()=>$('#dlg').close();
+  $('#dStatus').onchange=e=>{ g.s=e.target.value; save(); paint(); };
+  $('#dStars').onclick=e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const n=+b.dataset.r; g.r=(g.r===n?0:n); save(); renderStars(g); paint(); };
+  $('#dNotes').oninput=e=>{ g.notes=e.target.value; save(); };
+  $('#dName').onchange=e=>{ const v=e.target.value.trim(); if(v){ g.n=v; $('#dTitle').textContent=v; save(); paint(); } };
+  $('#dYear').onchange=e=>{ const v=e.target.value.trim(); if(!v||/^\d{4}$/.test(v)){ g.y=v; save(); paint(); } };
+  $('#pUpload').onclick=()=>$('#picFile').click();
+  $('#pUrl').onclick=()=>{ $('#pUrlBox').hidden=false; $('#pUrlIn').focus(); };
+  $('#pUrlOk').onclick=()=>{ const v=$('#pUrlIn').value.trim(); if(/^https?:\/\//.test(v)) setCover(g,v); };
+  if($('#pReset')) $('#pReset').onclick=()=>{ delete covers[g.id]; store(COVERS,covers); renderDlg(g); fetchDetails(g).then(o=>fillInfo(g,o)).catch(()=>{}); paint(); };
+  $('#dDel').onclick=e=>{ const b=e.currentTarget; if(b.dataset.armed){ remove(g); return; } b.dataset.armed='1'; b.textContent='Click again to delete'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='Delete game'; } },4000); };
+  if(details[g.w||g.n]) fillInfo(g,details[g.w||g.n]);
+}
+function renderStars(g){ document.querySelectorAll('#dStars [data-r]').forEach(b=>{ const n=+b.dataset.r; b.classList.toggle('on',n<=(g.r||0)); b.setAttribute('aria-pressed',n===(g.r||0)); }); }
+function fillInfo(g,o){ const box=$('#dInfo'); if(!box) return; if(!o||o.none){ box.innerHTML='<p class="hint">No Wikipedia page for this game yet.</p>'+(g.st?`<div class="links"><a href="https://store.steampowered.com/app/${g.st}" target="_blank" rel="noopener">Steam</a></div>`:''); return; }
+  const rows=[['Developer',o.dev],['Publisher',o.pub],['Director',o.dir],['Genre',o.genre],['Released',o.date?[o.date]:null],['Platforms',o.plat],['Series',o.series],['Modes',o.mode],['Engine',o.engine],['Music',o.mus]].filter(r=>r[1]&&r[1].length);
+  const wiki='https://en.wikipedia.org/wiki/'+encodeURIComponent((o.title||g.w).replace(/ /g,'_'));
+  box.innerHTML=(o.sum?`<p class="sum">${esc(o.sum)}</p>`:'')+`<dl class="info">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v.slice(0,8).join(', '))}</dd>`).join('')}</dl>
+   <div class="links"><a href="${wiki}" target="_blank" rel="noopener">Wikipedia</a>${g.st?`<a href="https://store.steampowered.com/app/${g.st}" target="_blank" rel="noopener">Steam</a>`:''}${g.c?`<a href="${esc(g.c)}">Boss checklist</a>`:''}</div>`; }
+
+/* ---------- pictures ---------- */
+function shrink(file,max=600){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const s=Math.min(1,max/Math.max(im.width,im.height)); const cv=document.createElement('canvas'); cv.width=Math.round(im.width*s); cv.height=Math.round(im.height*s); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL('image/jpeg',.85)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+function setCover(g,src){ covers[g.id]=src; if(!store(COVERS,covers)){ delete covers[g.id]; toast('Browser storage is full. Try a smaller picture.'); return; } renderDlg(g); fetchDetails(g).then(o=>fillInfo(g,o)).catch(()=>{}); paint(); toast('Picture changed'); }
+$('#picFile').onchange=async e=>{ const f=e.target.files[0]; if(f&&current) setCover(current,await shrink(f)); e.target.value=''; };
+document.addEventListener('paste',async e=>{ if(!$('#dlg').open||!current||/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image/')); if(it){ e.preventDefault(); setCover(current,await shrink(it.getAsFile())); return; }
+  const t=e.clipboardData.getData('text').trim(); if(/^https?:\/\/\S+$/.test(t)) setCover(current,t); });
+$('#dlg').addEventListener('close',()=>{ current=null; });
+$('#dlg').addEventListener('click',e=>{ if(e.target===$('#dlg')) $('#dlg').close(); });
+
+/* ---------- delete with undo ---------- */
+function remove(g){ const i=games.indexOf(g); games.splice(i,1); save(); $('#dlg').close(); paint(); toast(`Deleted ${g.n}`,()=>{ games.splice(i,0,g); save(); paint(); }); }
+function toast(text,undo){ $('#toastText').textContent=text; undoFn=undo||null; $('#toastUndo').hidden=!undo; $('#toast').hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>$('#toast').hidden=true,undo?8000:2500); }
+$('#toastUndo').onclick=()=>{ if(undoFn) undoFn(); $('#toast').hidden=true; };
+
+/* ---------- add game ---------- */
+let picked=null, sTimer;
+$('#addBtn').onclick=()=>{ picked=null; $('#addForm').reset(); $('#aSugg').hidden=true; $('#aPicked').textContent=''; $('#addDlg').showModal(); $('#aName').focus(); };
+$('#aCancel').onclick=()=>$('#addDlg').close();
+$('#aName').oninput=e=>{ picked=null; $('#aPicked').textContent=''; clearTimeout(sTimer); const v=e.target.value.trim(); if(v.length<2){ $('#aSugg').hidden=true; return; }
+  sTimer=setTimeout(async()=>{ try{ const r=await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=6&prop=description|pageimages&piprop=original&gsrsearch='+encodeURIComponent(v+' video game'))).json();
+    const ps=Object.values(r.query?.pages||{}).sort((a,b)=>a.index-b.index);
+    $('#aSugg').innerHTML=ps.map(p=>`<li><button type="button" data-t="${esc(p.title)}" data-d="${esc(p.description||'')}" data-i="${esc(p.original?.source||'')}">${esc(p.title)}<small>${esc(p.description||'')}</small></button></li>`).join(''); $('#aSugg').hidden=!ps.length; }catch(err){ $('#aSugg').hidden=true; } },300); };
+$('#aSugg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const y=(b.dataset.d.match(/\b(19|20)\d{2}\b/)||[''])[0];
+  picked={w:b.dataset.t,i:b.dataset.i.replace(W,''),k:b.dataset.d.replace(/^\d{4}\s*/,'').replace(/video game/i,'').trim()};
+  $('#aName').value=b.dataset.t.replace(/\s*\((\d{4} )?video game\)$/,''); if(y) $('#aYear').value=y; $('#aSugg').hidden=true; $('#aPicked').textContent='Cover and details will come from Wikipedia: '+b.dataset.t; };
+$('#addForm').onsubmit=e=>{ e.preventDefault(); const n=$('#aName').value.trim(); if(!n) return; const y=$('#aYear').value.trim();
+  const g={id:'u'+Date.now(),n,s:$('#aStatus').value,y:/^\d{4}$/.test(y)?y:'',k:picked?.k?picked.k[0].toUpperCase()+picked.k.slice(1):'',i:picked?.i||'',st:0,w:picked?.w||'',c:'',notes:'',r:0,o:Math.max(0,...games.map(x=>x.o))+1,added:Date.now()};
+  if(g.s!=='done'){ g.o=Math.min(...games.map(x=>x.o))-1; }
+  games.push(g); save(); $('#addDlg').close(); paint(); toast(`Added ${n}`); };
+
+/* ---------- toolbar ---------- */
+$('#q').addEventListener('input',paint);
+$('#sort').onchange=e=>{ prefs.sort=e.target.value; store(PREFS,prefs); paint(); };
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ prefs.view=b.dataset.view; store(PREFS,prefs); paint(); });
+$('#hist').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; year=year===b.dataset.y?'':b.dataset.y; paint(); });
+$('#clearYear').onclick=()=>{ year=''; paint(); };
+$('#main').addEventListener('click',e=>{ const b=e.target.closest('[data-open]'); if(b) open(b.dataset.open); });
+
+/* ---------- back up / restore / save page ---------- */
+function download(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); }
+
+/* ---------- import / export ---------- */
+const SIDE=/(-boss-checklist-v1|-boss-images-v1|-boss-checklist-v1-started)$|^ssfish-|^boss-checklists-color-mode$/;
+const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function sideData(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(SIDE.test(k)) o[k]=localStorage.getItem(k); } }catch(e){} return o; }
+const COLS=[['Name','n'],['Status','s'],['Release year','y'],['Genre','k'],['Rating','r'],['Notes','notes'],['Steam ID','st'],['Wikipedia page','w']];
+const csvCell=v=>{ v=String(v??''); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+function ordered(){ return [...games].sort((a,b)=>(a.s===b.s?a.o-b.o:['playing','next','done'].indexOf(a.s)-['playing','next','done'].indexOf(b.s))); }
+function toCsv(){ return '\ufeff'+[COLS.map(c=>c[0]).join(','),...ordered().map(g=>COLS.map(([,k])=>csvCell(k==='s'?STATUS[g.s]:k==='r'?(g.r||''):k==='st'?(g.st||''):g[k])).join(','))].join('\r\n'); }
+function parseCsv(text){ const rows=[]; let row=[],cell='',q=false; text=text.replace(/^\ufeff/,'');
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=ch; }
+    else if(ch==='"') q=true; else if(ch===','){ row.push(cell); cell=''; } else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; } else cell+=ch; }
+  if(cell||row.length){ row.push(cell); rows.push(row); } return rows.filter(r=>r.some(c=>c.trim())); }
+const normStatus=v=>{ v=String(v||'').trim().toLowerCase(); if(!v) return ''; if(/play/.test(v)) return 'playing'; if(/next|want|to play|backlog|later/.test(v)) return 'next'; if(/finish|done|beat|complete/.test(v)) return 'done'; return ''; };
+const keyOf=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+$('#ioBtn').onclick=$('#ioLink').onclick=()=>{ $('#plan').hidden=true; $('#exNote').textContent=''; $('#ioDlg').showModal(); };
+$('#ioClose').onclick=()=>$('#ioDlg').close();
+$('#ioDlg').addEventListener('click',e=>{ if(e.target===$('#ioDlg')) $('#ioDlg').close(); });
+$('#exAll').onclick=()=>{ const side=sideData(); download('games-backup-'+today()+'.json',JSON.stringify({kind:'games-backup',version:2,saved:new Date().toString(),games,covers,prefs,checklists:side}),'application/json');
+  const n=new Set(Object.keys(side).filter(k=>/-boss-checklist-v1$/.test(k)).map(k=>k)).size+(Object.keys(side).some(k=>k.startsWith('ssfish-'))?1:0);
+  $('#exNote').textContent=`Saved ${games.length} games and ${n} checklist${n===1?'':'s'} to your Downloads folder.`; };
+$('#exCsv').onclick=()=>{ download('games-'+today()+'.csv',toCsv(),'text/csv'); $('#exNote').textContent='Saved to your Downloads folder. It opens in Excel or Google Sheets.'; };
+$('#exCopy').onclick=async()=>{ const txt=['playing','next','done'].map(s=>{ const l=ordered().filter(g=>g.s===s); return l.length?STATUS[s]+'\n'+l.map(g=>'- '+g.n+(g.y?' ('+g.y+')':'')+(g.r?' '+'\u2605'.repeat(g.r):'')).join('\n'):''; }).filter(Boolean).join('\n\n');
+  try{ await navigator.clipboard.writeText(txt); $('#exNote').textContent='Copied. Paste it anywhere.'; }catch(e){ $('#exNote').textContent='Your browser blocked copying. Use the spreadsheet download instead.'; } };
+function showPlan(html,label,apply){ const p=$('#plan'); p.innerHTML=html+(apply?`<div class="opts"><button type="button" class="btn primary" id="planGo">${esc(label)}</button><button type="button" class="btn" id="planNo">Cancel</button></div>`:''); p.hidden=false;
+  if(apply){ $('#planGo').onclick=()=>{ apply(); p.hidden=true; }; $('#planNo').onclick=()=>{ p.hidden=true; }; } }
+function snapshot(){ return {games:JSON.parse(JSON.stringify(games)),covers:{...covers},side:sideData()}; }
+function restoreSnap(s){ games=s.games; covers=s.covers; save(); store(COVERS,covers); try{ Object.keys(sideData()).forEach(k=>localStorage.removeItem(k)); Object.entries(s.side).forEach(([k,v])=>localStorage.setItem(k,v)); }catch(e){} paint(); }
+function readFile(f){ if(!f) return; const r=new FileReader(); r.onload=()=>{ const txt=String(r.result); let d=null; try{ d=JSON.parse(txt); }catch(e){}
+  if(d&&Array.isArray(d.games)){ const side=d.checklists||{}; const nCk=Object.keys(side).filter(k=>/-boss-checklist-v1$/.test(k)).length+(Object.keys(side).some(k=>k.startsWith('ssfish-'))?1:0);
+    showPlan(`<p><b>${esc(f.name)}</b> is a backup${d.saved?' from '+esc(new Date(d.saved).toLocaleDateString()):''} with ${d.games.length} games${nCk?` and ${nCk} checklist${nCk===1?'':'s'}`:''}.</p><p class="hint" style="margin:0">Replacing swaps out everything here for what's in the file. You can undo it right after.</p>`,'Replace with this backup',()=>{
+      const before=snapshot(); games=d.games; covers=d.covers||{}; save(); store(COVERS,covers);
+      if(d.prefs){ prefs=Object.assign(prefs,d.prefs); store(PREFS,prefs); }
+      try{ Object.entries(side).forEach(([k,v])=>{ if(SIDE.test(k)) localStorage.setItem(k,v); }); }catch(e){}
+      paint(); $('#ioDlg').close(); toast('Restored from backup',()=>restoreSnap(before)); }); return; }
+  if(d){ showPlan(`<p>${esc(f.name)} isn't a games backup. Pick a file saved with “Download backup”, or a .csv spreadsheet.</p>`); return; }
+  const rows=parseCsv(txt); if(rows.length<2){ showPlan(`<p>${esc(f.name)} has no rows to import.</p>`); return; }
+  const head=rows[0].map(h=>h.trim().toLowerCase()); const col=re=>head.findIndex(h=>re.test(h));
+  const ix={n:col(/^(name|game|title)/),s:col(/status|state/),y:col(/year|release/),k:col(/genre|type|kind/),r:col(/rating|stars|score/),notes:col(/note|comment/)};
+  if(ix.n<0){ showPlan(`<p>${esc(f.name)} needs a column called Name (or Game or Title).</p>`); return; }
+  const byKey=new Map(games.map(g=>[keyOf(g.n),g])); let upd=0,add=0; const plan=[];
+  rows.slice(1).forEach(r=>{ const get=k=>ix[k]>=0?String(r[ix[k]]??'').trim():''; const n=get('n'); if(!n) return;
+    const row={n,s:normStatus(get('s')),y:(get('y').match(/\b(19|20)\d{2}\b/)||[''])[0],k:get('k'),r:Math.max(0,Math.min(5,parseInt(get('r'))||0)),notes:get('notes')};
+    if(byKey.has(keyOf(n))) upd++; else add++; plan.push(row); });
+  showPlan(`<p><b>${esc(f.name)}</b>: ${upd} game${upd===1?'':'s'} to update and ${add} new game${add===1?'':'s'} to add.</p><p class="hint" style="margin:0">Empty cells leave your existing details alone. You can undo it right after.</p>`,'Import spreadsheet',()=>{
+    const before=snapshot(); let o=Math.max(0,...games.map(x=>x.o));
+    plan.forEach(row=>{ const g=byKey.get(keyOf(row.n));
+      if(g){ if(row.s) g.s=row.s; if(row.y) g.y=row.y; if(row.k) g.k=row.k; if(row.r) g.r=row.r; if(row.notes) g.notes=row.notes; }
+      else { const ng={id:'u'+Date.now()+Math.random().toString(36).slice(2,6),n:row.n,s:row.s||'done',y:row.y,k:row.k,i:'',st:0,w:'',c:'',notes:row.notes,r:row.r,o:++o,added:Date.now()}; games.push(ng); byKey.set(keyOf(row.n),ng); } });
+    save(); paint(); $('#ioDlg').close(); toast(`Imported ${upd+add} games`,()=>restoreSnap(before)); }); };
+  r.readAsText(f); }
+$('#drop').onclick=()=>$('#ioFile').click();
+$('#drop').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#ioFile').click(); } };
+$('#ioFile').onchange=e=>{ readFile(e.target.files[0]); e.target.value=''; };
+['dragenter','dragover'].forEach(ev=>$('#drop').addEventListener(ev,e=>{ e.preventDefault(); $('#drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{ e.preventDefault(); $('#drop').classList.remove('over'); }));
+$('#drop').addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
+$('#pageBtn').onclick=()=>{ const doc=document.documentElement.cloneNode(true); doc.querySelector('#main').innerHTML=''; doc.querySelector('#dlg').innerHTML=''; doc.querySelector('#plan').innerHTML=''; doc.querySelector('#plan').hidden=true;
+  doc.querySelector('#seed').textContent='window.SEED='+JSON.stringify({games,covers}).replace(/</g,'\\u003c')+';'; download('Games played.html','<!DOCTYPE html>\n'+doc.outerHTML,'text/html'); };
+
+paint();
+</script>
+</body>
+</html>
