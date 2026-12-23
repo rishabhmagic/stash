@@ -278,6 +278,7 @@
     del('stash:skip', ss);
     closeLock();
     if (RE) pull('unlock'); else setStatus('ok');
+    dispatchEvent(new Event('stash:unlocked'));
   }
   function lock() {
     token = null; del('stash:token', ss); del('stash:device');
@@ -446,5 +447,5 @@
   else window.addEventListener('load', () => setTimeout(() => { ready = true; }, 300));
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
-  window.Stash = { OWNER, REPO, APPS, collect, fileBody, getFile, putFile, checkToken, dataPath, lock, forget };
+  window.Stash = { unlocked: () => !!token, OWNER, REPO, APPS, collect, fileBody, getFile, putFile, checkToken, dataPath, lock, forget };
 })();

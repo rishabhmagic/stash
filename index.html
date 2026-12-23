@@ -5,66 +5,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="A private hub for my game, anime and interview trackers.">
 <title>Stash</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 13a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v2H4zM4 17h10v2a2 2 0 0 0 4 0v-2h10v10H4z' fill='%237c6cf0'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23240f2e'/><path d='M3 5h10v2H3zM3 8h4v1h2V8h4v4H3z' fill='%23ff6a2b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0e0e11;--card:#17171c;--card2:#1d1d24;--line:rgba(255,255,255,.08);--text:#ececf1;--dim:#9a9aa6;--accent:#7c6cf0}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background-image:radial-gradient(900px 500px at 85% -10%,rgba(124,108,240,.14),transparent 60%)}
-  main{max-width:980px;margin:0 auto;padding:48px 20px 90px}
-  header{display:flex;align-items:center;gap:14px;margin-bottom:40px}
-  header svg{width:38px;height:38px}
-  h1{margin:0;font-size:30px;letter-spacing:-.02em}
-  header p{margin:0;color:var(--dim);font-size:14px}
-  h2{margin:36px 0 14px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-  a.card{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--line);
-    color:inherit;text-decoration:none;transition:transform .15s ease,border-color .15s ease,background .15s ease}
-  a.card:hover{transform:translateY(-2px);border-color:rgba(124,108,240,.45);background:var(--card2)}
-  a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;font-size:21px;background:rgba(255,255,255,.05)}
-  .card b{display:block;font-size:16px;font-weight:600;margin-bottom:2px}
-  .card span{color:var(--dim);font-size:13.5px}
-  .big{grid-column:span 1}
-  .bosses{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-  .bosses a{padding:12px 14px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px;
-    transition:border-color .15s ease,background .15s ease}
-  .bosses a:hover{border-color:rgba(124,108,240,.45);background:var(--card2)}
-  .bosses a small{display:block;color:var(--dim);font-size:12px}
-  .soon{opacity:.45;pointer-events:none}
-  footer{margin-top:56px;color:var(--dim);font-size:12.5px}
-  @media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+/* Hallmark · shape: Index-First · genre: playful · theme: Arcade (deal 2/3, seed private-personal-hub-game-3957·f5530009·2026-12-23·r0) · job: visit · draw: manual
+ * hero: Stage · nav: edge-aligned wordmark and two anchors · footer: one line under a rule · imagery: none, the user's own numbers · signature: a score screen of the owner's real counts, read from their synced data · arcade: ember/grille
+ * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, a private hub has no pictures, so the score screen and the menu rows carry the page */
+/* Hallmark · answered 23: the Arcade theme sets figures in its two inks by design */
+@import url("./tokens.css");
+@import url("./base.css");
+
+.shell { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+
+/* nav */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.wordmark { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-ink); text-decoration: none; text-transform: uppercase; }
+.nav ul { display: flex; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
+.nav a:not(.wordmark), .foot a { color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-accent-2); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.nav a:hover, .foot a:hover { color: var(--color-accent-2); }
+
+/* hero */
+.hero { padding-block: var(--space-3xl) var(--section-gap-s); align-items: center; row-gap: var(--space-2xl); }
+.hero-copy { grid-column: 1 / span 6; display: grid; gap: var(--space-lg); justify-items: start; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; line-height: 1.02; text-transform: uppercase; max-width: 12ch;
+  text-shadow: -1.5px 0 0 var(--color-crt-r), 1.5px 0 0 var(--color-crt-c); }
+.hero .lead { color: var(--color-ink-2); max-width: 36ch; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-md); padding-top: var(--space-xs); }
+
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: var(--space-sm) var(--space-lg); background: var(--color-accent); color: var(--color-accent-ink);
+  border: var(--rule-bar) solid var(--color-ink); border-radius: var(--radius-card); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-card);
+  transition: translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.btn:hover { translate: -2px -2px; box-shadow: 8px 8px 0 var(--color-accent-2); }
+.btn:active { translate: 3px 3px; box-shadow: 2px 2px 0 var(--color-accent-2); }
+.btn--secondary { background: transparent; color: var(--color-ink); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; transition: none; }
+
+/* the score screen */
+.score { grid-column: 8 / span 5; position: relative; isolation: isolate; background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-xl) var(--space-xl) var(--space-lg); }
+.score::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; border-radius: inherit;
+  background-image:
+    repeating-linear-gradient(to right, color-mix(in oklab, var(--color-crt-r) 5%, transparent) 0 1px, color-mix(in oklab, var(--color-crt-g) 5%, transparent) 1px 2px, color-mix(in oklab, var(--color-crt-b) 5%, transparent) 2px 3px),
+    repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in oklab, var(--color-shade) 16%, transparent) 2px 3px); }
+.score dl { margin: 0; display: grid; }
+.score div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.score div:last-child { border-bottom: 0; }
+.score dt { order: 2; font-weight: 700; color: var(--color-ink-2); }
+.score dd { order: 1; margin: 0; font-family: var(--font-outlier); font-weight: 700; font-size: var(--text-display-s); line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.score div:nth-child(2) dd { color: var(--color-accent-2); }
+.score-note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* sections */
+.section { padding-block: var(--section-gap-s) 0; }
+.section-head { grid-column: 1 / span 4; align-self: start; }
+.section h2 { font-family: var(--font-body); font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+.section .sub { color: var(--color-muted); margin-top: var(--space-sm); }
+.menu { grid-column: 5 / span 8; margin: 0; padding: 0; list-style: none; border-top: var(--rule-bar) solid var(--color-rule); }
+.menu li { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-lg); row-gap: var(--space-2xs); padding: var(--space-lg) var(--space-md); color: var(--color-ink); text-decoration: none; }
+.row strong { font-weight: 900; font-size: var(--text-title); letter-spacing: -0.01em; line-height: 1.15; }
+.row span { grid-column: 1; color: var(--color-muted); font-size: var(--text-sm); }
+.row b { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-accent-2); }
+a.row:hover, a.row:focus-visible { background: var(--color-accent); color: var(--color-accent-ink); transition: background-color var(--dur-micro) steps(1, jump-start); }
+a.row:hover span, a.row:hover b, a.row:focus-visible span, a.row:focus-visible b { color: var(--color-accent-ink); }
+a.row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.row[aria-disabled="true"] strong { color: var(--color-muted); }
+
+.bar { grid-column: 1 / -1; height: 4px; background: var(--color-paper-3); margin-top: var(--space-xs); }
+.bar i { display: block; height: 100%; background: var(--color-accent-2); transform-origin: left; transform: scaleX(var(--p, 0)); }
+a.row:hover .bar, a.row:focus-visible .bar { background: color-mix(in oklab, var(--color-accent-ink) 25%, transparent); }
+a.row:hover .bar i, a.row:focus-visible .bar i { background: var(--color-accent-ink); }
+
+/* footer */
+.foot { margin-top: var(--section-gap-s); padding-block: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+
+@media (max-width: 60rem) {
+  .hero-copy, .score, .section-head, .menu { grid-column: 1 / -1; }
+  .menu { margin-top: var(--space-lg); }
+  .hero { padding-block: var(--space-2xl) var(--space-2xl); }
+}
+@media (max-width: 40rem) { .nav ul { gap: var(--space-md); } .score { padding: var(--space-lg); } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v2H4zM4 17h10v2a2 2 0 0 0 4 0v-2h10v10H4z" fill="#7c6cf0"/></svg>
-    <div><h1>Stash</h1><p>My trackers, synced everywhere.</p></div>
-  </header>
+<div class="container">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="./">Stash</a>
+    <ul>
+      <li><a href="#trackers">Trackers</a></li>
+      <li><a href="#bosses">Boss checklists</a></li>
+    </ul>
+  </nav>
 
-  <h2>Trackers</h2>
-  <div class="grid">
-    <a class="card" href="games/"><div class="ic">🎮</div><div><b>Games</b><span>Library of everything played, playing and up next</span></div></a>
-    <a class="card" href="anime/"><div class="ic">🌸</div><div><b>Anime</b><span>Shows, seasons watched, ratings and notes</span></div></a>
-    <a class="card" href="interviews/"><div class="ic">💼</div><div><b>Interviews</b><span>Applications and interview rounds</span></div></a>
-    <a class="card soon" href="#" aria-disabled="true"><div class="ic">🐉</div><div><b>Magic</b><span>Coming soon</span></div></a>
-  </div>
+  <main>
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Pick up where you left off</h1>
+        <p class="lead">Games, anime and interviews, synced from one private repo.</p>
+        <div class="actions">
+          <a class="btn" href="games/">Continue games</a>
+          <a class="btn btn--secondary" href="#bosses">Boss checklists</a>
+        </div>
+      </div>
 
-  <h2>Boss checklists</h2>
-  <div class="bosses">
-    <a href="games/elden-ring-boss-checklist.html">Elden Ring<small>Boss checklist</small></a>
-    <a href="games/sekiro-boss-checklist.html">Sekiro<small>Boss checklist</small></a>
-    <a href="games/bloodborne-boss-checklist.html">Bloodborne<small>Boss checklist</small></a>
-    <a href="games/black-myth-wukong-boss-checklist.html">Black Myth: Wukong<small>Boss checklist</small></a>
-    <a href="games/hollow-knight-boss-checklist.html">Hollow Knight<small>Boss checklist</small></a>
-    <a href="games/silksong-boss-checklist.html">Silksong<small>Boss checklist</small></a>
-    <a href="games/silksong-fish-checklist.html">Silksong fish<small>Sea of Sorrow catches</small></a>
-    <a href="games/nine-sols-boss-checklist.html">Nine Sols<small>Boss checklist</small></a>
-  </div>
+      <aside class="score" aria-label="What's in the stash">
+        <dl>
+          <div><dt>games</dt><dd data-count="games">--</dd></div>
+          <div><dt>shows</dt><dd data-count="anime">--</dd></div>
+          <div><dt>companies</dt><dd data-count="interviews">--</dd></div>
+        </dl>
+        <p class="score-note" data-note>Enter your PIN to load your numbers.</p>
+      </aside>
+    </section>
 
-  <footer>Data lives in a private repo and syncs once unlocked. Use the Stash badge in the corner of any page to lock or sync.</footer>
-</main>
+    <section class="section shell" id="trackers" aria-labelledby="trackers-title">
+      <div class="section-head"><h2 id="trackers-title">Trackers</h2>
+      <p class="sub">Each one keeps its own list.</p></div>
+      <ul class="menu">
+        <li><a class="row" href="games/"><strong>Games</strong><span>Playing, up next and finished</span><b data-count="games"></b></a></li>
+        <li><a class="row" href="anime/"><strong>Anime</strong><span>Seasons watched, ratings and notes</span><b data-count="anime"></b></a></li>
+        <li><a class="row" href="interviews/"><strong>Interviews</strong><span>Applications and interview rounds</span><b data-count="interviews"></b></a></li>
+        <li><div class="row" aria-disabled="true"><strong>Magic</strong><span>Coming soon</span></div></li>
+      </ul>
+    </section>
+
+    <section class="section shell" id="bosses" aria-labelledby="bosses-title">
+      <div class="section-head"><h2 id="bosses-title">Boss checklists</h2>
+      <p class="sub">Defeated out of total.</p></div>
+      <ul class="menu">
+        <li><a class="row" href="games/elden-ring-boss-checklist.html" data-key="elden-ring-boss-checklist-v1" data-total="213"><strong>Elden Ring</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/black-myth-wukong-boss-checklist.html" data-key="wukong-boss-checklist-v1" data-total="102"><strong>Black Myth: Wukong</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/silksong-boss-checklist.html" data-key="silksong-boss-checklist-v1" data-total="57"><strong>Silksong</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/silksong-fish-checklist.html" data-key="ssfish-caught" data-total="60"><strong>Silksong fish</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/hollow-knight-boss-checklist.html" data-key="hollow-knight-boss-checklist-v1" data-total="46"><strong>Hollow Knight</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/sekiro-boss-checklist.html" data-key="sekiro-boss-checklist-v1" data-total="46"><strong>Sekiro</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/bloodborne-boss-checklist.html" data-key="bloodborne-boss-checklist-v1" data-total="41"><strong>Bloodborne</strong><b></b><span class="bar"><i></i></span></a></li>
+        <li><a class="row" href="games/nine-sols-boss-checklist.html" data-key="nine-sols-boss-checklist-v1" data-total="23"><strong>Nine Sols</strong><b></b><span class="bar"><i></i></span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Data lives in a private GitHub repo.</span>
+    <span>Lock or sync from the Stash badge, bottom left.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const parse = v => { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { return null; } };
+  const ticked = o => o && typeof o === 'object' ? Object.values(o).filter(Boolean).length : 0;
+  const KEYS = { games: 'games-library-v2', anime: 'animeTracker.v1', interviews: 'interview-tracker.v1' };
+  const sizeOf = (app, v) => { v = parse(v); if (!v) return null; return Array.isArray(v) ? v.length : Array.isArray(v.items) ? v.items.length : null; };
+
+  function paint(get) {
+    let any = false;
+    for (const [app, key] of Object.entries(KEYS)) {
+      const n = sizeOf(app, get(key));
+      if (n !== null) any = true;
+      document.querySelectorAll(`[data-count="${app}"]`).forEach(el => { el.textContent = n === null ? (el.tagName === 'DD' ? '--' : '') : n; });
+    }
+    document.querySelectorAll('[data-key]').forEach(a => {
+      const total = +a.dataset.total, done = Math.min(total, ticked(parse(get(a.dataset.key))));
+      a.querySelector('b').textContent = `${done} / ${total}`;
+      a.querySelector('.bar i').style.setProperty('--p', (done / total).toFixed(3));
+    });
+    return any;
+  }
+
+  // First paint from what this browser already holds.
+  const local = k => localStorage.getItem(k);
+  const note = document.querySelector('[data-note]');
+  const unlocked = () => window.Stash && window.Stash.unlocked();
+  if (paint(local)) note.textContent = unlocked() ? 'From this browser. Refreshing from your stash…' : 'From this browser. Enter your PIN for the latest.';
+
+  // Then, once unlocked, read the latest copies from the private repo.
+  async function refresh() {
+    const S = window.Stash;
+    if (!S || !S.unlocked()) return;
+    try {
+      const files = await Promise.all(['games', 'anime', 'interviews'].map(a => S.getFile(S.dataPath(a)).catch(() => null)));
+      const merged = {};
+      files.forEach(f => f && Object.assign(merged, f.file.data || {}, f.file.text || {}));
+      paint(k => (k in merged ? merged[k] : local(k)));
+      note.textContent = 'Live from your stash.';
+    } catch (e) { note.textContent = 'Could not reach your stash. Showing this browser’s copy.'; }
+  }
+  refresh();
+  addEventListener('stash:unlocked', refresh);
+})();
+</script>
 </body>
 </html>
