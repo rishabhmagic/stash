@@ -268,11 +268,12 @@ function drawHist(done){ const ys=done.map(g=>+g.y).filter(Boolean); if(!ys.leng
   $('#hist').innerHTML=b; $('#y0').textContent=lo; $('#y1').textContent=hi; }
 
 /* ---------- details from Wikipedia (fetched once, then kept) ---------- */
-async function fetchDetails(g){ const key=g.w||g.n; if(details[key]) return details[key];
+async function fetchDetails(g){ const key=g.w||g.n; if(details[key] && ('img' in details[key] || details[key].none)) return details[key];
   const want={'Developer(s)':'dev',Developer:'dev','Publisher(s)':'pub',Publisher:'pub','Director(s)':'dir',Director:'dir','Composer(s)':'mus',Composer:'mus',Series:'series',Engine:'engine','Platform(s)':'plat',Platforms:'plat',Platform:'plat',Release:'rel','Genre(s)':'genre',Genre:'genre','Mode(s)':'mode'};
   let title=g.w; if(!title){ const s=await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=1&srsearch='+encodeURIComponent(g.n+' video game'))).json(); const hit=s.query?.search?.[0]?.title||''; const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''); if(!hit||!norm(hit).startsWith(norm(g.n))){ details[key]={none:true}; store(DETAILS,details); return details[key]; } title=hit; }
   const r=await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=parse&prop=text&section=0&redirects=1&page='+encodeURIComponent(title))).json(); if(!r.parse) return null;
   const doc=new DOMParser().parseFromString(r.parse.text['*'],'text/html'); const o={title:r.parse.title};
+  { const im=doc.querySelector('table.infobox .infobox-image img, table.infobox img'); const src=im?.getAttribute('src')||''; const m=src.match(/wikimedia\.org\/wikipedia\/([^?#]+)/); o.img=m?m[1]:''; }
   const reg=s=>s.replace(/^[A-Z]{2,4}(,\s*[A-Z]{2,4})*:\s*/,'').trim();
   doc.querySelectorAll('table.infobox tr').forEach(tr=>{const th=tr.querySelector('th.infobox-label'),td=tr.querySelector('td.infobox-data'); if(!th||!td) return; const k=want[th.textContent.trim()]; if(!k||o[k]) return;
     const c=td.cloneNode(true); c.querySelectorAll('sup,style').forEach(x=>x.remove()); c.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); c.querySelectorAll('li,div,p').forEach(x=>x.append('\n')); const items=c.textContent.split('\n');
@@ -356,7 +357,10 @@ $('#aSugg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; cons
 $('#addForm').onsubmit=e=>{ e.preventDefault(); const n=$('#aName').value.trim(); if(!n) return; const y=$('#aYear').value.trim();
   const g={id:'u'+Date.now(),n,s:$('#aStatus').value,y:/^\d{4}$/.test(y)?y:'',k:picked?.k?picked.k[0].toUpperCase()+picked.k.slice(1):'',i:picked?.i||'',st:0,w:picked?.w||'',c:'',notes:'',r:0,o:Math.max(0,...games.map(x=>x.o))+1,added:Date.now()};
   if(g.s!=='done'){ g.o=Math.min(...games.map(x=>x.o))-1; }
-  games.push(g); save(); $('#addDlg').close(); paint(); toast(`Added ${n}`); };
+  games.push(g); save(); $('#addDlg').close(); paint(); toast(`Added ${n}`); fillCover(g); };
+/* Fill a missing cover from the game's Wikipedia infobox. */
+async function fillCover(g){ if(coverSrc(g)) return; try{ const o=await fetchDetails(g); if(o&&o.img&&!coverSrc(g)){ g.i=o.img; save(); paint(); } }catch(e){} }
+setTimeout(async()=>{ for(const g of games.filter(x=>!coverSrc(x)).slice(0,12)){ await fillCover(g); await new Promise(r=>setTimeout(r,1200)); } },1500);
 
 /* ---------- toolbar ---------- */
 $('#q').addEventListener('input',paint);

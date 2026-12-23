@@ -394,8 +394,39 @@ $('#addForm').addEventListener('submit', e => {
   if (filter !== 'all' && filter !== 'active') filter = 'all';
   commit(c.id);
   $('#aName').value = ''; $('#aRole').value = ''; $('#aName').focus();
-  toast(`Added ${c.name}. Click its initials to add a logo.`);
+  toast(`Added ${c.name}. Looking for its logo…`);
+  autoLogo(c);
 });
+
+/* ---------- automatic logos from Wikipedia ---------- */
+async function findLogo(name) {
+  const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const sr = await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=5&srsearch=' + encodeURIComponent(name + ' company'))).json();
+  const title = (sr.query?.search || []).map(x => x.title).find(t => norm(t).startsWith(norm(name)));
+  if (!title) return '';
+  const pr = await (await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=parse&prop=text&section=0&redirects=1&page=' + encodeURIComponent(title))).json();
+  if (!pr.parse) return '';
+  const doc = new DOMParser().parseFromString(pr.parse.text['*'], 'text/html');
+  const imgs = [...doc.querySelectorAll('table.infobox img')].map(i => i.getAttribute('src') || '');
+  const src = imgs.find(s => /logo|wordmark/i.test(s)) || '';
+  const m = src.match(/wikimedia\.org\/wikipedia\/([^?#]+)/);
+  if (!m) return '';
+  const hit = { thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/' + m[1].replace(/\/\d+px-/, '/240px-') } };
+  const img = await new Promise((ok, bad) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = bad; i.src = hit.thumbnail.source; });
+  const S = 128, k = Math.min(S / img.naturalWidth, S / img.naturalHeight), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  const x = cv.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, S, S); x.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+  return cv.toDataURL('image/png');
+}
+async function autoLogo(c) {
+  if (c.logo) return;
+  try { const d = await findLogo(c.name); const cur = list.find(x => x.id === c.id); if (d && cur && !cur.logo && LOGO_RE.test(d)) { cur.logo = d; commit(cur.id); } } catch (e) {}
+}
+setTimeout(async () => {
+  const tried = JSON.parse(localStorage.getItem('interviews:logoTried') || '[]');
+  for (const c of list.filter(x => !x.logo && !tried.includes(x.id)).slice(0, 15)) { await autoLogo(c); tried.push(c.id); await new Promise(r => setTimeout(r, 1200)); }
+  localStorage.setItem('interviews:logoTried', JSON.stringify(tried));
+}, 2000);
 
 $('#grid').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
