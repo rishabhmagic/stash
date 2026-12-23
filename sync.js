@@ -17,7 +17,8 @@
   const APPS = {
     games: /^(games-|ssfish-|boss-checklists-)|-boss-(checklist|images)-v1(-started)?$/,
     anime: /^animeTracker\./,
-    interviews: /^interview-tracker\./
+    interviews: /^interview-tracker\./,
+    magic: /^magic-moves\./
   };
   const ITER = 600000, REMEMBER_DAYS = 30, DEBOUNCE = 1500, REPULL_AFTER = 30000;
 

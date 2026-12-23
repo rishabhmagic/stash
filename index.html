@@ -130,7 +130,7 @@ a.row:hover .bar i, a.row:focus-visible .bar i { background: var(--color-accent-
         <li><a class="row" href="anime/"><strong>Anime</strong><span>Seasons watched, ratings and notes</span><b data-count="anime"></b></a></li>
         <li><a class="row" href="interviews/"><strong>Interviews</strong><span>Applications and interview rounds</span><b data-count="interviews"></b></a></li>
         <li><a class="row" href="https://tandem.rishabhagrawal.com"><strong>Tandem</strong><span>Shared lists for two</span></a></li>
-        <li><div class="row" aria-disabled="true"><strong>Magic</strong><span>Coming soon</span></div></li>
+        <li><a class="row" href="magic/"><strong>Magic</strong><span>Moves learned, by category and level</span><b data-count="magic"></b></a></li>
       </ul>
     </section>
 
@@ -160,8 +160,8 @@ a.row:hover .bar i, a.row:focus-visible .bar i { background: var(--color-accent-
 (() => {
   const parse = v => { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { return null; } };
   const ticked = o => o && typeof o === 'object' ? Object.values(o).filter(Boolean).length : 0;
-  const KEYS = { games: 'games-library-v2', anime: 'animeTracker.v1', interviews: 'interview-tracker.v1' };
-  const sizeOf = (app, v) => { v = parse(v); if (!v) return null; return Array.isArray(v) ? v.length : Array.isArray(v.items) ? v.items.length : null; };
+  const KEYS = { games: 'games-library-v2', anime: 'animeTracker.v1', interviews: 'interview-tracker.v1', magic: 'magic-moves.v1' };
+  const sizeOf = (app, v) => { v = parse(v); if (!v) return null; return Array.isArray(v) ? v.length : Array.isArray(v.items) ? v.items.length : Array.isArray(v.moves) ? v.moves.length : null; };
 
   function paint(get) {
     let any = false;
@@ -189,7 +189,7 @@ a.row:hover .bar i, a.row:focus-visible .bar i { background: var(--color-accent-
     const S = window.Stash;
     if (!S || !S.unlocked()) return;
     try {
-      const files = await Promise.all(['games', 'anime', 'interviews'].map(a => S.getFile(S.dataPath(a)).catch(() => null)));
+      const files = await Promise.all(['games', 'anime', 'interviews', 'magic'].map(a => S.getFile(S.dataPath(a)).catch(() => null)));
       const merged = {};
       files.forEach(f => f && Object.assign(merged, f.file.data || {}, f.file.text || {}));
       paint(k => (k in merged ? merged[k] : local(k)));

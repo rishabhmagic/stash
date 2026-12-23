@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="magic"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic · Stash</title>
+<meta name="description" content="Card moves I have learned, by category, with how well I know each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* Stash · Magic · app screen in the Stash system (Arcade tokens, lime and blue) · signature: the move card with its category diagram and four-step level
+ * states: locked (no data yet), empty filter, full */
+@import url("../tokens.css");
+@import url("../base.css");
+.wrap { max-width: 1100px; margin: 0 auto; padding: var(--space-lg) var(--gutter) var(--space-3xl); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.top a { color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-accent-2); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: var(--text-display-s); margin: var(--space-xl) 0 var(--space-xs); max-width: none; }
+.lede { color: var(--color-ink-2); margin-bottom: var(--space-lg); }
+.tally { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin: 0 0 var(--space-lg); padding: 0; list-style: none; }
+.tally li { font-size: var(--text-sm); color: var(--color-muted); }
+.tally b { display: block; font: 900 var(--text-2xl)/1 var(--font-body); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-lg); }
+.chip { min-height: 40px; padding: 0 var(--space-md); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); background: transparent; color: var(--color-ink); font: 700 var(--text-sm) var(--font-body); cursor: pointer; }
+.chip:hover { border-color: var(--color-ink-2); }
+.chip[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.chip:focus-visible, .lvl button:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.move { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-md); align-content: start; padding: var(--space-lg); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); }
+.pic { width: 64px; height: 64px; display: grid; place-items: center; border-radius: var(--radius-card); background: var(--color-paper-3); color: var(--color-accent); }
+.pic svg { width: 44px; height: 44px; }
+.move h2 { font: 900 var(--text-lg)/1.15 var(--font-body); letter-spacing: -0.01em; margin: 0; max-width: none; font-family: var(--font-body); }
+.cat { display: block; margin-top: var(--space-2xs); font-size: var(--text-xs); font-weight: 700; color: var(--color-accent-2); }
+.about { grid-column: 1 / -1; color: var(--color-ink-2); font-size: var(--text-sm); }
+.lvl { grid-column: 1 / -1; display: grid; gap: var(--space-xs); }
+.lvl-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); }
+.lvl button { height: 12px; padding: 0; border: 0; border-radius: 2px; background: var(--color-paper-3); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.lvl button[data-on="true"] { background: var(--color-accent); }
+.lvl button:hover { background: color-mix(in oklab, var(--color-accent) 55%, var(--color-paper-3)); }
+.lvl-name { font-size: var(--text-xs); font-weight: 700; color: var(--color-ink); }
+details { grid-column: 1 / -1; }
+summary { cursor: pointer; font-size: var(--text-sm); font-weight: 700; color: var(--color-muted); min-height: 32px; display: flex; align-items: center; }
+textarea { width: 100%; min-height: 80px; margin-top: var(--space-xs); padding: var(--space-sm); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-sm)/1.5 var(--font-body); resize: vertical; }
+textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.add { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+.add input, .add select { min-height: 44px; padding: 0 var(--space-md); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); font: 400 var(--text-md) var(--font-body); }
+.add input { flex: 1 1 220px; }
+.add input:focus-visible, .add select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.btn { min-height: 44px; padding: 0 var(--space-lg); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--radius-card); background: var(--color-accent); color: var(--color-accent-ink); font: 700 var(--text-md) var(--font-body); cursor: pointer; transition: transform var(--dur-micro) var(--ease-out); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: var(--color-paper-3); color: var(--color-muted); cursor: not-allowed; }
+.empty { padding: var(--space-xl) 0; color: var(--color-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">Stash home</a><span class="tally-note" id="note"></span></div>
+  <h1>Magic</h1>
+  <p class="lede">Moves I have learned, and how well I know each one. Tap the bars to change a level.</p>
+  <ul class="tally" id="tally"></ul>
+  <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+  <ul class="grid" id="grid"></ul>
+  <form class="add" id="add">
+    <label class="visually-hidden" for="newName">New move</label>
+    <input id="newName" placeholder="Add a move I learned" maxlength="80" autocomplete="off">
+    <label class="visually-hidden" for="newCat">Category</label>
+    <select id="newCat"></select>
+    <button class="btn" type="submit">Add move</button>
+  </form>
+</div>
+<script>
+(() => {
+  const KEY = 'magic-moves.v1';
+  const LEVELS = ['Learning', 'Solid', 'Performance ready', 'Mastered'];
+  const S = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+  const CATS = {
+    double: ['Double lifts', `<svg viewBox="0 0 48 48"><rect x="10" y="16" width="20" height="28" rx="3" ${S}/><rect x="16" y="8" width="20" height="28" rx="3" ${S} transform="rotate(-12 26 22)"/><path d="M38 10c3 2 4 5 3 8" ${S}/></svg>`],
+    control: ['Passes and controls', `<svg viewBox="0 0 48 48"><rect x="8" y="10" width="26" height="8" rx="2" ${S}/><rect x="14" y="20" width="26" height="8" rx="2" ${S}/><rect x="8" y="30" width="26" height="8" rx="2" ${S}/><path d="M42 24v-12M38 15l4-4 4 4" ${S}/></svg>`],
+    change: ['Colour changes', `<svg viewBox="0 0 48 48"><rect x="12" y="6" width="24" height="36" rx="3" ${S}/><path d="M12 24h24" ${S}/><path d="M20 14l4 4 4-4M28 34l-4-4-4 4" ${S}/></svg>`],
+    deal: ['Deals and palms', `<svg viewBox="0 0 48 48"><rect x="6" y="14" width="22" height="26" rx="3" ${S}/><rect x="22" y="8" width="18" height="24" rx="3" ${S} transform="rotate(14 31 20)"/><path d="M10 44h14" ${S}/></svg>`],
+    flourish: ['Cardistry and flourishes', `<svg viewBox="0 0 48 48"><g ${S}><rect x="20" y="10" width="12" height="28" rx="2" transform="rotate(-40 26 38)"/><rect x="20" y="10" width="12" height="28" rx="2" transform="rotate(-20 26 38)"/><rect x="20" y="10" width="12" height="28" rx="2"/><rect x="20" y="10" width="12" height="28" rx="2" transform="rotate(20 26 38)"/><rect x="20" y="10" width="12" height="28" rx="2" transform="rotate(40 26 38)"/></g></svg>`],
+    shuffle: ['Shuffles', `<svg viewBox="0 0 48 48"><g ${S}><path d="M6 14h14l8 10-8 10H6"/><path d="M42 14H28l-8 10 8 10h14"/></g></svg>`],
+    count: ['Counting and estimation', `<svg viewBox="0 0 48 48"><g ${S}><rect x="8" y="12" width="32" height="24" rx="3"/><path d="M16 18v12M22 18v12M28 18v12M34 18l-14 12"/></g></svg>`],
+    stack: ['Stacks and memory', `<svg viewBox="0 0 48 48"><g ${S}><rect x="10" y="22" width="28" height="18" rx="3"/><path d="M13 18h22M16 14h16"/><path d="M18 28h12M18 33h8"/></g></svg>`]
+  };
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })();
+  let filter = sessionStorage.getItem('magic:filter') || 'all';
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+  $('newCat').innerHTML = Object.entries(CATS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+
+  function render() {
+    const moves = (state && state.moves) || [];
+    if (!state) {
+      $('note').textContent = 'Locked';
+      $('tally').innerHTML = ''; $('filters').innerHTML = '';
+      $('grid').innerHTML = `<li class="empty">Unlock Stash with your PIN to load your moves.</li>`;
+      $('add').hidden = true; return;
+    }
+    $('add').hidden = false; $('note').textContent = '';
+    const byLevel = LEVELS.map((_, i) => moves.filter(m => m.level === i + 1).length);
+    $('tally').innerHTML = `<li><b>${moves.length}</b>moves</li>` + LEVELS.map((l, i) => `<li><b>${byLevel[i]}</b>${l.toLowerCase()}</li>`).join('');
+    const used = Object.keys(CATS).filter(k => moves.some(m => m.cat === k));
+    if (filter !== 'all' && !used.includes(filter)) filter = 'all';
+    $('filters').innerHTML = `<button class="chip" data-f="all" aria-pressed="${filter === 'all'}">All</button>` + used.map(k => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${CATS[k][0]}</button>`).join('');
+    const shown = moves.filter(m => filter === 'all' || m.cat === filter);
+    $('grid').innerHTML = shown.length ? shown.map(m => { const c = CATS[m.cat] || CATS.control;
+      return `<li class="move" data-id="${m.id}">
+        <span class="pic" aria-hidden="true">${c[1]}</span>
+        <div><h2>${esc(m.name)}</h2><span class="cat">${c[0]}</span></div>
+        ${m.about ? `<p class="about">${esc(m.about)}</p>` : ''}
+        <div class="lvl"><div class="lvl-row" role="group" aria-label="Level for ${esc(m.name)}">${LEVELS.map((l, i) => `<button type="button" data-lvl="${i + 1}" data-on="${i < m.level}" aria-label="${l}" aria-pressed="${m.level === i + 1}"></button>`).join('')}</div><span class="lvl-name">${LEVELS[m.level - 1]}</span></div>
+        <details${m.notes ? ' open' : ''}><summary>${m.notes ? 'Notes' : 'Add notes'}</summary><textarea data-notes aria-label="Notes for ${esc(m.name)}" placeholder="Variations, sources, what to practise">${esc(m.notes)}</textarea></details>
+      </li>`; }).join('') : `<li class="empty">Nothing in this category yet.</li>`;
+  }
+
+  $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; sessionStorage.setItem('magic:filter', filter); render(); });
+  $('grid').addEventListener('click', e => {
+    const b = e.target.closest('[data-lvl]'); if (!b) return;
+    const m = state.moves.find(x => x.id === b.closest('.move').dataset.id);
+    m.level = +b.dataset.lvl; save(); render();
+  });
+  let noteTimer;
+  $('grid').addEventListener('input', e => {
+    if (!e.target.matches('[data-notes]')) return;
+    const m = state.moves.find(x => x.id === e.target.closest('.move').dataset.id);
+    m.notes = e.target.value.slice(0, 4000);
+    clearTimeout(noteTimer); noteTimer = setTimeout(save, 600);
+  });
+  $('add').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('newName').value.trim(); if (!name || !state) return;
+    state.moves.push({ id: 'm' + Date.now().toString(36), cat: $('newCat').value, name, about: '', level: 1, notes: '', added: Date.now() });
+    $('newName').value = ''; save(); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
