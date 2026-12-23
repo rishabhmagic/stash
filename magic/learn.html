@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../sync.js" data-app="learn"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To learn · Stash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="magic.css">
+</head>
+<body>
+<nav class="mnav" aria-label="Magic"><div class="in">
+  <a class="home" href="../">Stash</a>
+  <a href="./">Magic moves</a>
+  <a href="routines.html">Routines</a>
+  <a href="learn.html" aria-current="page">To learn</a>
+</div></nav>
+<main class="wrap">
+  <div class="head"><div><h1>To learn</h1><p>Books, videos and lectures, with notes and the tricks to take from each.</p></div></div>
+  <div id="app"></div>
+</main>
+<script src="collection.js"></script>
+<script>
+const G = s => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
+const GLYPH = {
+  Book: G('<path d="M10 10h12a4 4 0 0 1 4 4v24a3 3 0 0 0-3-3H10z"/><path d="M38 10H26a4 4 0 0 0-4 4v24a3 3 0 0 1 3-3h13z"/>'),
+  Video: G('<rect x="6" y="12" width="36" height="24" rx="5"/><path d="M21 19l9 5-9 5z" fill="currentColor"/>'),
+  Lecture: G('<circle cx="24" cy="16" r="5"/><path d="M14 38c0-6 4-10 10-10s10 4 10 10"/><path d="M8 38h32"/>'),
+  Course: G('<path d="M6 18l18-8 18 8-18 8z"/><path d="M14 22v9c3 3 7 4 10 4s7-1 10-4v-9"/>'),
+  Magazine: G('<rect x="12" y="8" width="24" height="32" rx="2"/><path d="M17 15h14M17 21h14M17 27h9"/>'),
+  Other: G('<circle cx="24" cy="24" r="14"/><path d="M24 17v8l5 3"/>')
+};
+const STATUS = ['To learn', 'Learning', 'Done'];
+MagicCollection({
+  key: 'magic-learn.v1', root: 'items', noun: 'item', plural: 'books, videos and lectures',
+  empty: 'Add the books, videos and lectures you want to learn from, with notes as you go.',
+  fields: [
+    { k: 'title', label: 'Title', required: true, wide: true, placeholder: 'The Expert at the Card Table' },
+    { k: 'kind', label: 'Type', type: 'select', options: Object.keys(GLYPH) },
+    { k: 'by', label: 'By', suggest: true, placeholder: 'Author, magician or lecturer' },
+    { k: 'status', label: 'Status', type: 'select', options: STATUS },
+    { k: 'when', label: 'Date (for a lecture)', type: 'date' },
+    { k: 'link', label: 'Link', type: 'url', wide: true, placeholder: 'Shop page, video or lecture notes' },
+    { k: 'notes', label: 'Notes', type: 'textarea', placeholder: 'What stood out, page numbers, ideas to try' }
+  ],
+  sub: { label: 'Tricks and moves to learn from it', placeholder: 'Trick or move', empty: 'List what you want to take from it, and tick each one off.', check: true },
+  defaults: () => ({ kind: 'Book', status: 'To learn', by: '', when: '', link: '', notes: '' }),
+  filters: STATUS, filterOf: r => r.status,
+  quick: { label: 'Mark done', is: r => r.status === 'Done', toggle: r => { r.status = r.status === 'Done' ? 'To learn' : 'Done'; } },
+  sorts: [['updated', 'Recently edited', (a, b) => (b.updated || 0) - (a.updated || 0)], ['title', 'Title', (a, b) => a.title.localeCompare(b.title)], ['kind', 'Type', (a, b) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title)]],
+  glyph: r => GLYPH[r.kind] || GLYPH.Other,
+  badge: r => `<span class="badge ${r.status === 'Done' ? 'good' : r.status === 'Learning' ? 'accent' : ''}">${r.status}</span>`,
+  meta: r => { const t = r.items || [], d = t.filter(x => x.done).length; return [r.kind, r.by, t.length ? `${d} of ${t.length} learned` : ''].filter(Boolean).map(x => String(x).replace(/[&<>]/g, '')).join(', '); }
+});
+</script>
+</body>
+</html>

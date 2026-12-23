@@ -18,7 +18,9 @@
     games: /^(games-|ssfish-|boss-checklists-)|-boss-(checklist|images)-v1(-started)?$/,
     anime: /^animeTracker\./,
     interviews: /^interview-tracker\./,
-    magic: /^magic-moves\./
+    magic: /^magic-moves\./,
+    routines: /^magic-routines\./,
+    learn: /^magic-learn\./
   };
   const ITER = 600000, REMEMBER_DAYS = 30, DEBOUNCE = 1500, REPULL_AFTER = 30000;
 
@@ -448,5 +450,36 @@
   else window.addEventListener('load', () => setTimeout(() => { ready = true; }, 300));
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
-  window.Stash = { unlocked: () => !!token, OWNER, REPO, APPS, collect, fileBody, getFile, putFile, checkToken, dataPath, lock, forget };
+  /* ---------- photos: stored as files in the private repo, shown through blob URLs ---------- */
+  const blobs = new Map();
+  async function shrink(file, max = 1400, q = 0.82) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q).split(',')[1];
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function putImage(file) {
+    if (!token) throw new Error('Unlock Stash first');
+    const b64 = await shrink(file), path = `images/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const r = await gh(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'photo', content: b64, branch: BRANCH }) });
+    if (!r.ok) throw new Error('Upload failed: GitHub said ' + r.status);
+    return path;
+  }
+  async function imageUrl(path) {
+    if (blobs.has(path)) return blobs.get(path);
+    if (!token) return '';
+    const p = (async () => {
+      const r = await gh(`/contents/${path}?ref=${BRANCH}`, { headers: { Accept: 'application/vnd.github.raw+json' } });
+      if (!r.ok) return '';
+      return URL.createObjectURL(await r.blob());
+    })();
+    blobs.set(path, p);
+    return p;
+  }
+
+  window.Stash = { putImage, imageUrl, unlocked: () => !!token, OWNER, REPO, APPS, collect, fileBody, getFile, putFile, checkToken, dataPath, lock, forget };
 })();
