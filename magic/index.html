@@ -36,6 +36,16 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
 .listmode .about, .listmode details { display: none; }
 .listmode .lvl { grid-column: auto; }
 .listmode.grid.moves { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.move { position: relative; }
+.edit-btn { position: absolute; top: 10px; right: 10px; }
+.move h2 { padding-right: 28px; }
+.move.editing { display: block; }
+.edit { display: grid; gap: 12px; }
+.edit .f { display: grid; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.edit input, .edit select, .edit textarea { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--paper); font-size: 0.9375rem; font-weight: 400; }
+.edit textarea { min-height: 80px; resize: vertical; }
+.edit-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.listmode .move.editing { display: block; }
 .add { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
 .tally button { all: unset; cursor: pointer; display: block; padding: 6px 12px; margin: -6px -12px; border-radius: 12px; font-size: 0.8125rem; color: var(--muted); }
 .tally button:hover { background: var(--paper-2); }
@@ -89,6 +99,7 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })();
+  let editing = null, undoMove = null;
   let filter = sessionStorage.getItem('magic:filter') || 'all', lvl = sessionStorage.getItem('magic:lvl') || 'all', sort = localStorage.getItem('magic:moves:sort') || 'new';
   document.getElementById('sort').value = sort;
   const fmt = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -113,7 +124,14 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
     const order = { new: (a, b) => (b.added || 0) - (a.added || 0) || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name), level: (a, b) => b.level - a.level || a.name.localeCompare(b.name), cat: (a, b) => Object.keys(CATS).indexOf(a.cat) - Object.keys(CATS).indexOf(b.cat) || a.name.localeCompare(b.name) }[sort];
     const shown = moves.filter(m => (filter === 'all' || m.cat === filter) && (lvl === 'all' || m.level === +lvl)).sort(order);
     $('grid').innerHTML = shown.length ? shown.map(m => { const c = CATS[m.cat] || CATS.control;
+      if (editing === m.id) return `<li class="move editing" data-id="${m.id}"><form class="edit" data-edit>
+          <label class="f">Name<input name="name" value="${esc(m.name)}" maxlength="80" required></label>
+          <label class="f">Category<select name="cat">${Object.entries(CATS).map(([k, [n]]) => `<option value="${k}"${k === m.cat ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          <label class="f">Description<textarea name="about" maxlength="400">${esc(m.about)}</textarea></label>
+          <div class="edit-row"><button class="btn danger sm" type="button" data-del>Delete</button><span><button class="btn sm" type="button" data-cancel>Cancel</button> <button class="btn primary sm" type="submit">Save</button></span></div>
+        </form></li>`;
       return `<li class="move" data-id="${m.id}">
+        <button class="icon-btn edit-btn" type="button" data-editmove aria-label="Edit ${esc(m.name)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.5V13h1.5l7-7L10 4.5l-7 7zM11 3.5l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
         <span class="pic" aria-hidden="true">${c[1]}</span>
         <div><h2>${esc(m.name)}</h2><span class="cat">${c[0]}</span><span class="added">Added ${fmt(m.added)}</span></div>
         ${m.about ? `<p class="about">${esc(m.about)}</p>` : ''}
@@ -122,6 +140,29 @@ details textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: 10px
       </li>`; }).join('') : `<li class="empty">Nothing matches these filters.</li>`;
   }
 
+  $('grid').addEventListener('click', e => {
+    const li = e.target.closest('.move'); if (!li) return;
+    const m = state.moves.find(x => x.id === li.dataset.id);
+    if (e.target.closest('[data-editmove]')) { editing = m.id; render(); const inp = document.querySelector('.move.editing input'); if (inp) { inp.focus(); inp.select(); } }
+    else if (e.target.closest('[data-cancel]')) { editing = null; render(); }
+    else if (e.target.closest('[data-del]')) {
+      const i = state.moves.indexOf(m); state.moves.splice(i, 1); editing = null; save(); render();
+      toastUndo(`Deleted ${m.name}`, () => { state.moves.splice(i, 0, m); save(); render(); });
+    }
+  }, true);
+  $('grid').addEventListener('submit', e => {
+    if (!e.target.matches('[data-edit]')) return; e.preventDefault();
+    const m = state.moves.find(x => x.id === e.target.closest('.move').dataset.id), f = e.target.elements;
+    m.name = f.name.value.trim() || m.name; m.cat = f.cat.value; m.about = f.about.value.trim();
+    editing = null; save(); render();
+  });
+  let tt; function toastUndo(msg, undo) {
+    let el = document.querySelector('.toast'); if (el) el.remove();
+    el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status');
+    el.innerHTML = `${msg.replace(/[<>&]/g, '')} <button type="button" style="margin-left:10px;background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer">Undo</button>`;
+    el.querySelector('button').onclick = () => { undo(); el.remove(); };
+    document.body.appendChild(el); clearTimeout(tt); tt = setTimeout(() => el.remove(), 6000);
+  }
   $('tally').addEventListener('click', e => { const b = e.target.closest('[data-lvl-f]'); if (!b) return; lvl = b.dataset.lvlF; sessionStorage.setItem('magic:lvl', lvl); render(); });
   $('sort').addEventListener('change', e => { sort = e.target.value; localStorage.setItem('magic:moves:sort', sort); render(); });
   $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; sessionStorage.setItem('magic:filter', filter); render(); });
