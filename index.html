@@ -230,7 +230,7 @@ h1, h2, h3, p { margin: 0; }
     { id: 'interviews', g: 'track', name: 'Interviews', sub: 'Applications and rounds', href: 'interviews/', path: '/interviews/', key: 'interview-tracker.v1', unit: 'companies', icon: 'interviews', count: v => v && Array.isArray(v.items) ? v.items.length : null },
     { id: 'magic', g: 'magic', name: 'Magic moves', sub: 'Learned, by level', href: 'magic/', path: '/magic/', key: 'magic-moves.v1', unit: 'moves', icon: 'moves', count: v => v && Array.isArray(v.moves) ? v.moves.length : null },
     { id: 'routines', g: 'magic', name: 'Routines', sub: 'Acts and sets', href: 'magic/routines.html', path: '/magic/routines.html', key: 'magic-routines.v1', unit: 'routines', icon: 'routines', count: v => v && Array.isArray(v.routines) ? v.routines.length : null },
-    { id: 'learn', g: 'magic', name: 'To learn', sub: 'Books and lectures', href: 'magic/learn.html', path: '/magic/learn.html', key: 'magic-learn.v1', unit: 'to learn', icon: 'learn', count: v => v && Array.isArray(v.items) ? v.items.filter(x => x.status !== 'Done').length : null },
+    { id: 'learn', g: 'magic', name: 'Study', sub: 'Tricks, books and notes', href: 'magic/learn.html', path: '/magic/learn.html', key: 'magic-learn.v1', unit: 'to learn', icon: 'learn', count: v => v && Array.isArray(v.items) ? v.items.filter(x => x.status !== 'Done' && x.status !== 'Learned').length : null },
     { id: 'tandem', g: 'track', name: 'Tandem', sub: 'Shared lists for two', href: 'https://tandem.rishabhagrawal.com', ext: true, icon: 'tandem' }
   ];
   const CHECKS = [
