@@ -5,199 +5,330 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="A private hub for my game, anime and interview trackers.">
 <title>Stash</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23240f2e'/><path d='M3 5h10v2H3zM3 8h4v1h2V8h4v4H3z' fill='%23c6f24e'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+<meta name="description" content="A private home for my trackers.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231c2330'/><rect x='8' y='9' width='16' height='4' rx='1.5' fill='%23dfe6f1'/><rect x='8' y='15' width='16' height='4' rx='1.5' fill='%2392a8c9'/><rect x='8' y='21' width='10' height='4' rx='1.5' fill='%23dfe6f1'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f6f6f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stash">
+<link rel="stylesheet" href="fonts/public-sans.css">
 <style>
-/* Hallmark · shape: Index-First · genre: playful · theme: Arcade (deal 2/3, seed private-personal-hub-game-3957·f5530009·2026-12-23·r0) · job: visit · draw: manual
- * hero: Stage · nav: edge-aligned wordmark and two anchors · footer: one line under a rule · imagery: none, the user's own numbers · signature: a score screen of the owner's real counts, read from their synced data · arcade: lime-blue (custom colourway, by request: no orange)/grille
- * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, a private hub has no pictures, so the score screen and the menu rows carry the page */
-/* Hallmark · answered 23: the Arcade theme sets figures in its two inks by design */
-@import url("./tokens.css");
-@import url("./base.css");
-
-.shell { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
-
-/* nav */
-.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.wordmark { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-ink); text-decoration: none; text-transform: uppercase; }
-.nav ul { display: flex; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
-.nav a:not(.wordmark), .foot a { color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-accent-2); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-.nav a:hover, .foot a:hover { color: var(--color-accent-2); }
-
-/* hero */
-.hero { padding-block: var(--space-3xl) var(--section-gap-s); align-items: center; row-gap: var(--space-2xl); }
-.hero-copy { grid-column: 1 / span 6; display: grid; gap: var(--space-lg); justify-items: start; }
-.hero h1 { font-family: var(--font-display); font-weight: 400; line-height: 1.02; text-transform: uppercase; max-width: 12ch;
-  text-shadow: -1.5px 0 0 var(--color-crt-r), 1.5px 0 0 var(--color-crt-c); }
-.hero .lead { color: var(--color-ink-2); max-width: 36ch; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--space-md); padding-top: var(--space-xs); }
-
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: var(--space-sm) var(--space-lg); background: var(--color-accent); color: var(--color-accent-ink);
-  border: var(--rule-bar) solid var(--color-ink); border-radius: var(--radius-card); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-card);
-  transition: translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
-.btn:hover { translate: -2px -2px; box-shadow: 8px 8px 0 var(--color-accent-2); }
-.btn:active { translate: 3px 3px; box-shadow: 2px 2px 0 var(--color-accent-2); }
-.btn--secondary { background: transparent; color: var(--color-ink); }
-.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; transition: none; }
-
-/* the score screen */
-.score { grid-column: 8 / span 5; position: relative; isolation: isolate; background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-xl) var(--space-xl) var(--space-lg); }
-.score::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; border-radius: inherit;
-  background-image:
-    repeating-linear-gradient(to right, color-mix(in oklab, var(--color-crt-r) 5%, transparent) 0 1px, color-mix(in oklab, var(--color-crt-g) 5%, transparent) 1px 2px, color-mix(in oklab, var(--color-crt-b) 5%, transparent) 2px 3px),
-    repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in oklab, var(--color-shade) 16%, transparent) 2px 3px); }
-.score dl { margin: 0; display: grid; }
-.score div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.score div:last-child { border-bottom: 0; }
-.score dt { order: 2; font-weight: 700; color: var(--color-ink-2); }
-.score dd { order: 1; margin: 0; font-family: var(--font-outlier); font-weight: 700; font-size: var(--text-display-s); line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-accent); }
-.score div:nth-child(2) dd { color: var(--color-accent-2); }
-.score-note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
-
-/* sections */
-.section { padding-block: var(--section-gap-s) 0; }
-.section-head { grid-column: 1 / span 4; align-self: start; }
-.section h2 { font-family: var(--font-body); font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
-.section .sub { color: var(--color-muted); margin-top: var(--space-sm); }
-.menu { grid-column: 5 / span 8; margin: 0; padding: 0; list-style: none; border-top: var(--rule-bar) solid var(--color-rule); }
-.menu li { border-bottom: var(--rule-hair) solid var(--color-rule); }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-lg); row-gap: var(--space-2xs); padding: var(--space-lg) var(--space-md); color: var(--color-ink); text-decoration: none; }
-.row strong { font-weight: 900; font-size: var(--text-title); letter-spacing: -0.01em; line-height: 1.15; }
-.row span { grid-column: 1; color: var(--color-muted); font-size: var(--text-sm); }
-.row b { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-accent-2); }
-a.row:hover, a.row:focus-visible { background: var(--color-accent); color: var(--color-accent-ink); transition: background-color var(--dur-micro) steps(1, jump-start); }
-a.row:hover span, a.row:hover b, a.row:focus-visible span, a.row:focus-visible b { color: var(--color-accent-ink); }
-a.row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.row[aria-disabled="true"] strong { color: var(--color-muted); }
-
-.bar { grid-column: 1 / -1; height: 4px; background: var(--color-paper-3); margin-top: var(--space-xs); }
-.bar i { display: block; height: 100%; background: var(--color-accent-2); transform-origin: left; transform: scaleX(var(--p, 0)); }
-a.row:hover .bar, a.row:focus-visible .bar { background: color-mix(in oklab, var(--color-accent-ink) 25%, transparent); }
-a.row:hover .bar i, a.row:focus-visible .bar i { background: var(--color-accent-ink); }
-
-/* footer */
-.foot { margin-top: var(--section-gap-s); padding-block: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
-
-@media (max-width: 60rem) {
-  .hero-copy, .score, .section-head, .menu { grid-column: 1 / -1; }
-  .menu { margin-top: var(--space-lg); }
-  .hero { padding-block: var(--space-2xl) var(--space-2xl); }
+/* Stash home · worktop: open on the last tracker, everything else one tap away. Light, calm, one accent. */
+:root {
+  color-scheme: light;
+  --paper: oklch(98.3% 0.004 250); --panel: oklch(100% 0 0); --panel-2: oklch(96.4% 0.006 250); --panel-3: oklch(93% 0.009 250);
+  --ink: oklch(22% 0.022 255); --ink-2: oklch(38% 0.02 255); --muted: oklch(50% 0.018 255);
+  --rule: oklch(90% 0.008 250); --rule-2: oklch(84% 0.01 250);
+  --mark: oklch(50% 0.13 252); --mark-ink: oklch(99% 0.003 250); --mark-wash: oklch(95% 0.025 252);
+  --done: oklch(55% 0.11 155); --done-wash: oklch(95% 0.035 155);
+  --font: "Public Sans", system-ui, sans-serif;
+  --r: 16px; --r-sm: 10px;
+  --shadow: 0 1px 2px oklch(22% 0.02 255 / 0.05), 0 10px 30px -18px oklch(22% 0.02 255 / 0.25);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
-@media (max-width: 40rem) { .nav ul { gap: var(--space-md); } .score { padding: var(--space-lg); } }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.page > * { min-width: 0; }
+.page { max-width: 1180px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 40px) 64px; display: grid; gap: 28px; }
+
+/* title and scope */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand svg { width: 36px; height: 36px; }
+.brand h1 { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem); font-weight: 650; letter-spacing: -0.02em; }
+.scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; color: var(--muted); font-size: 0.9375rem; }
+.scope b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.state { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--panel-2); color: var(--ink-2); font-size: 0.875rem; font-weight: 550; }
+.state svg { width: 14px; height: 14px; }
+
+/* continue */
+.resume { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+.resume-main { display: grid; align-content: space-between; gap: 28px; padding: clamp(22px, 3vw, 36px); }
+.resume-main p.k { color: var(--muted); font-size: 0.9375rem; }
+.resume-main h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); font-weight: 650; letter-spacing: -0.025em; line-height: 1.05; margin-top: 6px; }
+.resume-main .sub { color: var(--ink-2); margin-top: 10px; }
+.resume-side { display: grid; align-content: center; gap: 6px; padding: clamp(22px, 3vw, 36px); background: var(--panel-2); border-left: 1px solid var(--rule); }
+.resume-side .fig { font-size: clamp(3rem, 2rem + 3vw, 4.75rem); font-weight: 650; letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.resume-side .unit { color: var(--muted); font-size: 0.9375rem; }
+.ts-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; cursor: pointer; transition: transform 160ms var(--ease), background-color 160ms var(--ease); justify-self: start; }
+.ts-button:hover { background: color-mix(in oklab, var(--ink) 82%, var(--mark)); }
+.ts-button:active { transform: translateY(1px); }
+.ts-button svg { width: 16px; height: 16px; }
+
+/* tools */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel-3); }
+.seg button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 0.9375rem; font-weight: 550; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px oklch(22% 0.02 255 / 0.12); }
+.seg button small { margin-left: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.find { position: relative; flex: 1 1 220px; max-width: 360px; margin-left: auto; }
+.find input { width: 100%; min-height: 44px; padding: 0 44px 0 16px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--panel); }
+.find input::placeholder { color: var(--muted); }
+.find kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding: 1px 7px; border: 1px solid var(--rule-2); border-radius: 6px; color: var(--muted); font: 500 0.75rem var(--font); }
+
+/* work: the directory */
+.groups { display: grid; gap: 34px; }
+.group h2 { display: flex; align-items: baseline; gap: 10px; font-size: 1.0625rem; font-weight: 650; margin-bottom: 12px; }
+.group h2 span { color: var(--muted); font-weight: 500; font-size: 0.875rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 84px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); text-decoration: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease); }
+.card:hover { border-color: var(--rule-2); box-shadow: var(--shadow); transform: translateY(-1px); }
+.card:active { transform: none; }
+.card .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--panel-2); color: var(--ink-2); }
+.card .ic svg { width: 22px; height: 22px; }
+.card h3 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+.card p { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+.card .n { text-align: right; font-weight: 650; font-size: 1.375rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.card .n small { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.card .ext { color: var(--muted); }
+.card .ext svg { width: 16px; height: 16px; }
+
+/* checklists */
+.lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 28px; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.lists li { border-bottom: 1px solid var(--rule); }
+.check { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 14px 6px; text-decoration: none; border-radius: var(--r-sm); }
+.check:hover { background: var(--panel-2); }
+.check h3 { font-size: 1rem; font-weight: 600; }
+.check .v { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.9375rem; }
+.check .v small { color: var(--muted); font-weight: 500; }
+.bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--panel-3); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--mark); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 700ms var(--ease); }
+.check.full .bar i { background: var(--done); }
+.check.full .v { color: var(--done); }
+.sortline { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; color: var(--muted); font-size: 0.875rem; }
+.sortline button { border: 0; background: none; padding: 4px 8px; border-radius: 8px; color: var(--ink-2); font-weight: 550; cursor: pointer; }
+.sortline button[aria-pressed="true"] { background: var(--panel-3); color: var(--ink); }
+
+.empty { padding: 28px 0; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.875rem; }
+.actions button { min-height: 38px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--panel); font-weight: 550; cursor: pointer; }
+.actions button:hover { background: var(--panel-2); }
+.actions .gap { margin-left: auto; }
+[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+  .resume { grid-template-columns: minmax(0, 1fr); }
+  .resume-side { border-left: 0; border-top: 1px solid var(--rule); grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; }
+  .find { max-width: none; margin-left: 0; flex-basis: 100%; }
+  .seg { flex-wrap: nowrap; width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; }
+  .find kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+</style>
+<style>
+/* Option C · launcher tiles: square tiles like a home screen, black and white, green only for finished. */
+:root { --paper: oklch(97% 0.003 90); --panel: oklch(100% 0 0); --panel-2: oklch(95.5% 0.004 90); --panel-3: oklch(92% 0.005 90);
+  --ink: oklch(18% 0.005 90); --ink-2: oklch(34% 0.006 90); --muted: oklch(48% 0.008 90);
+  --rule: oklch(90% 0.005 90); --rule-2: oklch(83% 0.006 90); --mark: oklch(18% 0.005 90); --r: 20px; --shadow: none; }
+.resume { grid-template-columns: minmax(0, 1fr) auto; background: var(--ink); color: var(--paper); border: 0; }
+.resume-main { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px; }
+.resume-main p.k, .resume-side .unit { color: oklch(76% 0.006 90); }
+.resume-main .sub { color: oklch(86% 0.005 90); }
+.resume-main h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem); }
+.resume-side { background: transparent; border-left: 1px solid oklch(32% 0.006 90); min-width: 180px; }
+.ts-button { background: var(--paper); color: var(--ink); }
+.ts-button:hover { background: oklch(90% 0.004 90); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 12px; }
+@media (max-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ic n" "txt txt"; align-items: start; align-content: space-between; aspect-ratio: 1 / 0.86; padding: 16px; gap: 10px; }
+.card:hover { border-color: var(--ink); box-shadow: none; transform: none; }
+.card .ic { grid-area: ic; background: var(--ink); color: var(--paper); }
+.card > span:nth-child(2) { grid-area: txt; align-self: end; }
+.card .n, .card .ext { grid-area: n; }
+.card .n { font-size: 1.75rem; line-height: 1; }
+.card h3 { font-size: 1.0625rem; }
+.lists { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; border: 0; }
+.lists li { border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); }
+.check { padding: 16px; border-radius: var(--r); }
+.check:hover { background: transparent; } .lists li:hover { border-color: var(--ink); }
+.bar { height: 8px; }
+@media (max-width: 760px) { .resume { grid-template-columns: minmax(0, 1fr); } .resume-main { grid-template-columns: minmax(0, 1fr); } .resume-side { border-left: 0; border-top: 1px solid oklch(32% 0.006 90); } }
 </style>
 </head>
 <body>
-<div class="container">
-  <nav class="nav" aria-label="Main">
-    <a class="wordmark" href="./">Stash</a>
-    <ul>
-      <li><a href="#trackers">Trackers</a></li>
-      <li><a href="#bosses">Boss checklists</a></li>
-    </ul>
-  </nav>
+<main class="page">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ink)"/><rect x="8" y="9" width="16" height="4" rx="1.5" fill="var(--paper)"/><rect x="8" y="15" width="16" height="4" rx="1.5" fill="color-mix(in oklab, var(--mark) 60%, var(--paper))"/><rect x="8" y="21" width="10" height="4" rx="1.5" fill="var(--paper)"/></svg>
+      <h1 class="ts-title">Stash</h1>
+    </div>
+    <div class="scope" aria-label="What is in the stash">
+      <span><b data-count="games">–</b> games</span>
+      <span><b data-count="anime">–</b> shows</span>
+      <span><b data-count="interviews">–</b> companies</span>
+      <span><b data-count="magic">–</b> magic moves</span>
+      <span class="state" id="state"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Locked</span></span>
+    </div>
+  </header>
 
-  <main>
-    <section class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Pick up where you left off</h1>
-        <p class="lead">Games, anime and interviews, synced from one private repo.</p>
-        <div class="actions">
-          <a class="btn" href="games/">Continue games</a>
-          <a class="btn btn--secondary" href="#bosses">Boss checklists</a>
-        </div>
+  <section class="resume" aria-labelledby="resume-h">
+    <div class="resume-main">
+      <div>
+        <p class="k">Pick up where you left off</p>
+        <h2 id="resume-h" data-resume-title>Games</h2>
+        <p class="sub" data-resume-sub>Playing, up next and finished.</p>
       </div>
+      <a class="ts-button" href="games/" data-resume-link>Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="resume-side">
+      <span class="fig" data-resume-fig>–</span>
+      <span class="unit" data-resume-unit>games</span>
+    </div>
+  </section>
 
-      <aside class="score" aria-label="What's in the stash">
-        <dl>
-          <div><dt>games</dt><dd data-count="games">--</dd></div>
-          <div><dt>shows</dt><dd data-count="anime">--</dd></div>
-          <div><dt>companies</dt><dd data-count="interviews">--</dd></div>
-        </dl>
-        <p class="score-note" data-note>Enter your PIN to load your numbers.</p>
-      </aside>
-    </section>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-show="all" aria-pressed="true">Everything</button>
+      <button type="button" data-show="track" aria-pressed="false">Trackers</button>
+      <button type="button" data-show="magic" aria-pressed="false">Magic</button>
+      <button type="button" data-show="check" aria-pressed="false">Checklists</button>
+    </div>
+    <label class="find"><span class="visually-hidden">Jump to a tracker</span><input id="find" type="search" placeholder="Jump to…" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+  </div>
 
-    <section class="section shell" id="trackers" aria-labelledby="trackers-title">
-      <div class="section-head"><h2 id="trackers-title">Trackers</h2>
-      <p class="sub">Each one keeps its own list.</p></div>
-      <ul class="menu">
-        <li><a class="row" href="games/"><strong>Games</strong><span>Playing, up next and finished</span><b data-count="games"></b></a></li>
-        <li><a class="row" href="anime/"><strong>Anime</strong><span>Seasons watched, ratings and notes</span><b data-count="anime"></b></a></li>
-        <li><a class="row" href="interviews/"><strong>Interviews</strong><span>Applications and interview rounds</span><b data-count="interviews"></b></a></li>
-        <li><a class="row" href="https://tandem.rishabhagrawal.com"><strong>Tandem</strong><span>Shared lists for two</span></a></li>
-        <li><a class="row" href="magic/"><strong>Magic</strong><span>Moves, routines and what to learn next</span><b data-count="magic"></b></a></li>
-      </ul>
-    </section>
+  <div class="groups" id="groups"></div>
 
-    <section class="section shell" id="bosses" aria-labelledby="bosses-title">
-      <div class="section-head"><h2 id="bosses-title">Boss checklists</h2>
-      <p class="sub">Defeated out of total.</p></div>
-      <ul class="menu">
-        <li><a class="row" href="games/elden-ring-boss-checklist.html" data-key="elden-ring-boss-checklist-v1" data-total="213"><strong>Elden Ring</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/black-myth-wukong-boss-checklist.html" data-key="wukong-boss-checklist-v1" data-total="102"><strong>Black Myth: Wukong</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/silksong-boss-checklist.html" data-key="silksong-boss-checklist-v1" data-total="57"><strong>Silksong</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/silksong-fish-checklist.html" data-key="ssfish-caught" data-total="60"><strong>Silksong fish</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/hollow-knight-boss-checklist.html" data-key="hollow-knight-boss-checklist-v1" data-total="46"><strong>Hollow Knight</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/sekiro-boss-checklist.html" data-key="sekiro-boss-checklist-v1" data-total="46"><strong>Sekiro</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/bloodborne-boss-checklist.html" data-key="bloodborne-boss-checklist-v1" data-total="41"><strong>Bloodborne</strong><b></b><span class="bar"><i></i></span></a></li>
-        <li><a class="row" href="games/nine-sols-boss-checklist.html" data-key="nine-sols-boss-checklist-v1" data-total="23"><strong>Nine Sols</strong><b></b><span class="bar"><i></i></span></a></li>
-      </ul>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <span>Data lives in a private GitHub repo.</span>
-    <span>Lock or sync from the Stash badge, bottom left.</span>
+  <footer class="actions">
+    <span id="note">Your data lives in a private repo and loads once Stash is unlocked.</span>
+    <span class="gap"></span>
+    <button type="button" id="syncBtn" hidden>Refresh numbers</button>
+    <button type="button" id="lockBtn" hidden>Lock</button>
   </footer>
-</div>
+</main>
 
 <script>
 (() => {
+  const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    games: I('<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/>'),
+    anime: I('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 9l4 2-4 2z"/>'),
+    interviews: I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>'),
+    moves: I('<rect x="6" y="3" width="11" height="15" rx="2" transform="rotate(-8 11 10)"/><rect x="9" y="6" width="11" height="15" rx="2"/>'),
+    routines: I('<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/>'),
+    learn: I('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>'),
+    tandem: I('<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>'),
+    ext: I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
+  };
+  // Every tracker: where it lives, which stored key holds its data, and how to count it.
+  const TRACKERS = [
+    { id: 'games', g: 'track', name: 'Games', sub: 'Played and up next', href: 'games/', path: '/games/', key: 'games-library-v2', unit: 'games', icon: 'games', count: v => Array.isArray(v) ? v.length : null },
+    { id: 'anime', g: 'track', name: 'Anime', sub: 'Shows and seasons', href: 'anime/', path: '/anime/', key: 'animeTracker.v1', unit: 'shows', icon: 'anime', count: v => v && Array.isArray(v.items) ? v.items.length : null },
+    { id: 'interviews', g: 'track', name: 'Interviews', sub: 'Applications and rounds', href: 'interviews/', path: '/interviews/', key: 'interview-tracker.v1', unit: 'companies', icon: 'interviews', count: v => v && Array.isArray(v.items) ? v.items.length : null },
+    { id: 'magic', g: 'magic', name: 'Magic moves', sub: 'Learned, by level', href: 'magic/', path: '/magic/', key: 'magic-moves.v1', unit: 'moves', icon: 'moves', count: v => v && Array.isArray(v.moves) ? v.moves.length : null },
+    { id: 'routines', g: 'magic', name: 'Routines', sub: 'Acts and sets', href: 'magic/routines.html', path: '/magic/routines.html', key: 'magic-routines.v1', unit: 'routines', icon: 'routines', count: v => v && Array.isArray(v.routines) ? v.routines.length : null },
+    { id: 'learn', g: 'magic', name: 'To learn', sub: 'Books and lectures', href: 'magic/learn.html', path: '/magic/learn.html', key: 'magic-learn.v1', unit: 'to learn', icon: 'learn', count: v => v && Array.isArray(v.items) ? v.items.filter(x => x.status !== 'Done').length : null },
+    { id: 'tandem', g: 'track', name: 'Tandem', sub: 'Shared lists for two', href: 'https://tandem.rishabhagrawal.com', ext: true, icon: 'tandem' }
+  ];
+  const CHECKS = [
+    ['Elden Ring', 'games/elden-ring-boss-checklist.html', 'elden-ring-boss-checklist-v1', 213],
+    ['Black Myth: Wukong', 'games/black-myth-wukong-boss-checklist.html', 'wukong-boss-checklist-v1', 102],
+    ['Silksong', 'games/silksong-boss-checklist.html', 'silksong-boss-checklist-v1', 57],
+    ['Silksong fish', 'games/silksong-fish-checklist.html', 'ssfish-caught', 60],
+    ['Hollow Knight', 'games/hollow-knight-boss-checklist.html', 'hollow-knight-boss-checklist-v1', 46],
+    ['Sekiro', 'games/sekiro-boss-checklist.html', 'sekiro-boss-checklist-v1', 46],
+    ['Bloodborne', 'games/bloodborne-boss-checklist.html', 'bloodborne-boss-checklist-v1', 41],
+    ['Nine Sols', 'games/nine-sols-boss-checklist.html', 'nine-sols-boss-checklist-v1', 23]
+  ].map(([name, href, key, total]) => ({ name, href, key, total, path: '/' + href }));
+
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const parse = v => { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { return null; } };
-  const ticked = o => o && typeof o === 'object' ? Object.values(o).filter(Boolean).length : 0;
-  const KEYS = { games: 'games-library-v2', anime: 'animeTracker.v1', interviews: 'interview-tracker.v1', magic: 'magic-moves.v1' };
-  const sizeOf = (app, v) => { v = parse(v); if (!v) return null; return Array.isArray(v) ? v.length : Array.isArray(v.items) ? v.items.length : Array.isArray(v.moves) ? v.moves.length : null; };
+  let source = k => localStorage.getItem(k);
+  let show = sessionStorage.getItem('stash:show') || 'all', q = '', order = localStorage.getItem('stash:checkorder') || 'progress';
+  const countOf = t => t.key ? t.count(parse(source(t.key))) : null;
+  const doneOf = c => { const v = parse(source(c.key)); return v && typeof v === 'object' ? Math.min(c.total, Object.values(v).filter(Boolean).length) : 0; };
+  const fmt = n => n == null ? '–' : Number(n).toLocaleString();
 
-  function paint(get) {
-    let any = false;
-    for (const [app, key] of Object.entries(KEYS)) {
-      const n = sizeOf(app, get(key));
-      if (n !== null) any = true;
-      document.querySelectorAll(`[data-count="${app}"]`).forEach(el => { el.textContent = n === null ? (el.tagName === 'DD' ? '--' : '') : n; });
+  function resume() {
+    const visits = parse(localStorage.getItem('stash:visits')) || {};
+    const all = [...TRACKERS.filter(t => t.path), ...CHECKS.map(c => ({ ...c, check: true }))];
+    let best = null, bestT = 0;
+    for (const t of all) { const v = visits[t.path] || visits[t.path.replace(/index\.html$/, '')]; if (v && v.t > bestT) { best = t; bestT = v.t; } }
+    best = best || TRACKERS[0];
+    $('[data-resume-title]').textContent = best.name;
+    $('[data-resume-link]').href = best.href;
+    if (best.check) {
+      const d = doneOf(best);
+      $('[data-resume-sub]').textContent = `${best.total - d} left to beat.`;
+      $('[data-resume-fig]').textContent = `${d}/${best.total}`; $('[data-resume-unit]').textContent = 'defeated';
+    } else {
+      $('[data-resume-sub]').textContent = best.sub + '.';
+      $('[data-resume-fig]').textContent = fmt(countOf(best)); $('[data-resume-unit]').textContent = best.unit;
     }
-    document.querySelectorAll('[data-key]').forEach(a => {
-      const total = +a.dataset.total, done = Math.min(total, ticked(parse(get(a.dataset.key))));
-      a.querySelector('b').textContent = `${done} / ${total}`;
-      a.querySelector('.bar i').style.setProperty('--p', (done / total).toFixed(3));
-    });
-    return any;
+    const when = bestT ? new Date(bestT) : null;
+    const sameDay = when && when.toDateString() === new Date().toDateString(), yday = when && when.toDateString() === new Date(Date.now() - 864e5).toDateString();
+    $('.resume-main .k').textContent = when ? `Pick up where you left off, opened ${sameDay ? 'today' : yday ? 'yesterday' : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Pick up where you left off';
   }
 
-  // First paint from what this browser already holds.
-  const local = k => localStorage.getItem(k);
-  const note = document.querySelector('[data-note]');
-  const unlocked = () => window.Stash && window.Stash.unlocked();
-  if (paint(local)) note.textContent = unlocked() ? 'From this browser. Refreshing from your stash…' : 'From this browser. Enter your PIN for the latest.';
+  function render() {
+    const match = name => !q || name.toLowerCase().includes(q);
+    const card = t => `<li><a class="card" href="${t.href}"${t.ext ? ' rel="noopener"' : ''}>
+        <span class="ic">${ICON[t.icon]}</span>
+        <span><h3>${esc(t.name)}</h3><p>${esc(t.sub)}</p></span>
+        ${t.ext ? `<span class="ext" aria-label="Opens its own site">${ICON.ext}</span>` : `<span class="n">${fmt(countOf(t))}<small>${esc(t.unit)}</small></span>`}
+      </a></li>`;
+    const checks = CHECKS.filter(c => match(c.name)).map(c => ({ ...c, d: doneOf(c) }))
+      .sort(order === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => (b.d / b.total) - (a.d / a.total) || a.name.localeCompare(b.name));
+    const groups = [
+      ['track', 'Trackers', TRACKERS.filter(t => t.g === 'track' && match(t.name))],
+      ['magic', 'Magic', TRACKERS.filter(t => t.g === 'magic' && match(t.name))]
+    ];
+    let html = '';
+    for (const [g, title, list] of groups) if ((show === 'all' || show === g) && list.length) html += `<section class="group" aria-label="${title}"><h2>${title}<span>${list.length}</span></h2><ul class="cards">${list.map(card).join('')}</ul></section>`;
+    if ((show === 'all' || show === 'check') && checks.length) {
+      const beaten = checks.filter(c => c.d >= c.total).length;
+      html += `<section class="group" aria-label="Game checklists"><h2>Game checklists<span>${beaten} of ${checks.length} complete</span></h2>
+        <div class="sortline">Sort <button type="button" data-order="progress" aria-pressed="${order === 'progress'}">Progress</button><button type="button" data-order="name" aria-pressed="${order === 'name'}">Name</button></div>
+        <ul class="lists">${checks.map(c => `<li><a class="check${c.d >= c.total ? ' full' : ''}" href="${c.href}"><h3>${esc(c.name)}</h3><span class="v">${c.d}<small> / ${c.total}</small></span><span class="bar" aria-hidden="true"><i style="--p:${(c.d / c.total).toFixed(3)}"></i></span></a></li>`).join('')}</ul></section>`;
+    }
+    $('#groups').innerHTML = html || `<p class="empty">Nothing called “${esc(q)}”. Try another name.</p>`;
+    document.querySelectorAll('[data-show]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === show)));
+    document.querySelectorAll('[data-count]').forEach(el => { const t = TRACKERS.find(x => x.id === el.dataset.count); el.textContent = fmt(t && countOf(t)); });
+    resume();
+  }
 
-  // Then, once unlocked, read the latest copies from the private repo.
+  /* tools */
+  document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => { show = b.dataset.show; sessionStorage.setItem('stash:show', show); render(); }));
+  $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-order]'); if (b) { order = b.dataset.order; localStorage.setItem('stash:checkorder', order); render(); } });
+  const find = $('#find');
+  find.addEventListener('input', () => { q = find.value.trim().toLowerCase(); render(); });
+  find.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = $('#groups a'); if (a) a.click(); } if (e.key === 'Escape') { find.value = ''; q = ''; render(); } });
+  addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== find && !e.target.closest('input, textarea')) { e.preventDefault(); find.focus(); } });
+
+  /* lock state and live numbers */
+  function setState() {
+    const S = window.Stash, on = !!(S && S.unlocked());
+    $('#state span').textContent = on ? 'Unlocked' : 'Locked';
+    $('#syncBtn').hidden = !on; $('#lockBtn').hidden = !on;
+    $('#note').textContent = on ? 'Numbers come from your private repo.' : 'Your data lives in a private repo and loads once Stash is unlocked.';
+  }
   async function refresh() {
-    const S = window.Stash;
+    const S = window.Stash; setState();
     if (!S || !S.unlocked()) return;
-    try {
-      const files = await Promise.all(['games', 'anime', 'interviews', 'magic'].map(a => S.getFile(S.dataPath(a)).catch(() => null)));
-      const merged = {};
-      files.forEach(f => f && Object.assign(merged, f.file.data || {}, f.file.text || {}));
-      paint(k => (k in merged ? merged[k] : local(k)));
-      note.textContent = 'Live from your stash.';
-    } catch (e) { note.textContent = 'Could not reach your stash. Showing this browser’s copy.'; }
+    $('#note').textContent = 'Refreshing numbers…';
+    const files = await Promise.all(['games', 'anime', 'interviews', 'magic', 'routines', 'learn'].map(a => S.getFile(S.dataPath(a)).catch(() => null)));
+    const merged = {}; files.forEach(f => f && Object.assign(merged, f.file.data || {}, f.file.text || {}));
+    source = k => (k in merged ? (typeof merged[k] === 'string' ? merged[k] : JSON.stringify(merged[k])) : localStorage.getItem(k));
+    render(); $('#note').textContent = `Numbers from your private repo, ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`;
   }
-  refresh();
+  $('#syncBtn').addEventListener('click', refresh);
+  $('#lockBtn').addEventListener('click', () => { window.Stash.lock(); setState(); });
   addEventListener('stash:unlocked', refresh);
+
+  render(); refresh();
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
 </script>
 </body>

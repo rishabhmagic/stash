@@ -464,6 +464,9 @@
   }
   function closeLock() { if (overlay) overlay.remove(); overlay = null; }
 
+  /* Remember the last tracker opened, for the home page's "pick up where you left off". */
+  if (APP && UI) { try { const v = getJ('stash:visits') || {}; v[location.pathname] = { t: Date.now(), title: (document.title || '').replace(/\s*[·|-]\s*Stash.*$/i, '').trim() }; setJ('stash:visits', v); } catch (e) {} }
+
   /* ---------- start ---------- */
   token = get('stash:token', ss) || remembered();
   if (token) set('stash:token', token, ss);

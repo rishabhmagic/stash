@@ -1,0 +1,20 @@
+{
+  "name": "Stash",
+  "short_name": "Stash",
+  "description": "My trackers in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f6f4",
+  "theme_color": "#f6f6f4",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Games", "url": "./games/" },
+    { "name": "Anime", "url": "./anime/" },
+    { "name": "Magic moves", "url": "./magic/" }
+  ]
+}
