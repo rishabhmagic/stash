@@ -309,38 +309,39 @@
 
   const CSS = `
     :host{all:initial}
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    *{box-sizing:border-box;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .badge{position:fixed;left:12px;bottom:12px;z-index:2147483646;display:flex;align-items:center;gap:7px;
-      padding:6px 11px 6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.82);
-      color:#e8e8ec;font-size:12px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);opacity:.55;transition:opacity .15s}
+      padding:6px 11px 6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(23,23,21,.86);
+      color:#f6f6f4;font-size:12px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);opacity:.55;transition:opacity .15s}
     .badge:hover,.badge:focus-visible,.badge[data-s=error],.badge[data-s=saving]{opacity:1}
-    .badge i{width:8px;height:8px;border-radius:50%;background:#8a8a94}
-    .badge[data-s=ok] i{background:#3ecf8e}.badge[data-s=saving] i,.badge[data-s=loading] i{background:#f5b041}
+    .badge i{width:8px;height:8px;border-radius:50%;background:#8a8a84}
+    .badge[data-s=ok] i{background:#4cc27f}.badge[data-s=saving] i,.badge[data-s=loading] i{background:#f6f6f4}
     .badge[data-s=error] i{background:#ef5350}
-    .panel{position:fixed;left:12px;bottom:48px;z-index:2147483646;width:250px;padding:12px;border-radius:12px;
-      background:#18181c;color:#e8e8ec;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px}
-    .panel p{margin:0 0 10px;color:#a8a8b3;line-height:1.4}
-    .panel a,.panel button{display:block;width:100%;text-align:left;margin:2px 0;padding:8px 10px;border-radius:8px;border:0;
-      background:transparent;color:#e8e8ec;font-size:13px;text-decoration:none;cursor:pointer}
-    .panel a:hover,.panel button:hover{background:rgba(255,255,255,.08)}
+    .panel{position:fixed;left:12px;bottom:48px;z-index:2147483646;width:250px;padding:12px;border-radius:16px;
+      background:#fff;color:#171715;border:1px solid #e0e0dc;box-shadow:0 10px 30px rgba(23,23,21,.18);font-size:13px}
+    .panel p{margin:0 0 10px;color:#6b6b66;line-height:1.4}
+    .panel a,.panel button{display:block;width:100%;text-align:left;margin:2px 0;padding:8px 10px;border-radius:10px;border:0;
+      background:transparent;color:#171715;font-size:13px;text-decoration:none;cursor:pointer}
+    .panel a:hover,.panel button:hover{background:#f1f1ee}
     .ov{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;
-      background:rgba(8,8,10,.78);backdrop-filter:blur(10px)}
-    .card{width:min(380px,100%);padding:26px;border-radius:16px;background:#18181c;color:#e8e8ec;
-      border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-    h2{margin:0 0 6px;font-size:20px;font-weight:650}
-    .sub{margin:0 0 18px;color:#a8a8b3;font-size:13.5px;line-height:1.45}
-    label{display:block;margin:0 0 12px;font-size:12.5px;color:#a8a8b3}
-    input[type=password],input[type=text]{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:9px;
-      border:1px solid rgba(255,255,255,.16);background:#0f0f12;color:#fff;font-size:15px}
-    input:focus{outline:2px solid #7c6cf0;outline-offset:1px}
-    .row{display:flex;align-items:center;gap:8px;margin:4px 0 16px;font-size:13px;color:#c8c8d0}
-    .go{width:100%;padding:11px;border:0;border-radius:9px;background:#7c6cf0;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+      background:rgba(23,23,21,.55);backdrop-filter:blur(10px)}
+    .card{width:min(380px,100%);padding:26px;border-radius:20px;background:#fff;color:#171715;
+      border:1px solid #e0e0dc;box-shadow:0 20px 60px rgba(23,23,21,.25)}
+    h2{margin:0 0 6px;font-size:20px;font-weight:650;letter-spacing:-.01em}
+    .sub{margin:0 0 18px;color:#6b6b66;font-size:13.5px;line-height:1.45}
+    label{display:block;margin:0 0 12px;font-size:12.5px;color:#6b6b66}
+    input[type=password],input[type=text]{display:block;width:100%;margin-top:5px;padding:10px 14px;border-radius:12px;
+      border:1px solid #cfcfca;background:#fff;color:#171715;font-size:15px}
+    input:focus{outline:2px solid #171715;outline-offset:1px}
+    .row{display:flex;align-items:center;gap:8px;margin:4px 0 16px;font-size:13px;color:#34342f}
+    .go{width:100%;padding:12px;border:0;border-radius:999px;background:#171715;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+    .go:hover{background:#34342f}
     .go:disabled{opacity:.6;cursor:wait}
-    .err{min-height:18px;margin:10px 0 0;color:#ff8a80;font-size:13px}
+    .err{min-height:18px;margin:10px 0 0;color:#b3261e;font-size:13px}
     .links{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:12.5px}
-    .links button{border:0;background:none;color:#a8a8b3;cursor:pointer;padding:0;font-size:12.5px}
-    .links button:hover{color:#fff}
-    .links a{color:#a99ff7}
+    .links button{border:0;background:none;color:#6b6b66;cursor:pointer;padding:0;font-size:12.5px}
+    .links button:hover{color:#171715}
+    .links a{color:#171715}
   `;
 
   /* A slim bar back to the Stash home on every tracker page (the Magic pages have their own tabs). */
@@ -353,10 +354,10 @@
     const title = (document.title || '').replace(/\s*[·|-]\s*Stash.*$/i, '').trim();
     sh.innerHTML = `<style>
       :host{all:initial}
-      nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;background:rgba(18,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);font:500 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8e8ec}
+      nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;background:rgba(23,23,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);font:500 14px/1 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8e8ec}
       a{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border-radius:999px;color:#e8e8ec;text-decoration:none;font-weight:600}
       a:hover{background:rgba(255,255,255,.1)}
-      a:focus-visible{outline:2px solid #9fb4ff;outline-offset:2px}
+      a:focus-visible{outline:2px solid #f6f6f4;outline-offset:2px}
       svg{width:16px;height:16px}
       span{color:#a8a8b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     </style><nav aria-label="Stash"><a href="${HOME}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Stash</a><span>${title.replace(/[<>&]/g, '')}</span></nav>`;
