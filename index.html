@@ -142,10 +142,12 @@ h1, h2, h3, p { margin: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
 .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 12px; }
 @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ic n" "txt txt"; align-items: start; align-content: space-between; aspect-ratio: 1 / 0.86; padding: 16px; gap: 10px; }
+.card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ic n" "txt txt"; grid-template-rows: auto 1fr; align-items: start; min-height: 10rem; padding: 16px; gap: 12px 10px; }
 .card:hover { border-color: var(--ink); box-shadow: none; transform: none; }
 .card .ic { grid-area: ic; background: var(--ink); color: var(--paper); }
-.card > span:nth-child(2) { grid-area: txt; align-self: end; }
+.cards { grid-auto-rows: 1fr; } .cards li { display: grid; }
+.card > span:nth-child(2) { grid-area: txt; }
+.card p { line-height: 1.35; }
 .card .n, .card .ext { grid-area: n; }
 .card .n { font-size: 1.75rem; line-height: 1; }
 .card h3 { font-size: 1.0625rem; }
