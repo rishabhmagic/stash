@@ -240,7 +240,7 @@ function times(g){ return Array.isArray(g.tb)?{h:g.tb,flag:'you'}:avgTimes(g); }
 function mainH(g){ const t=times(g); return t?(t.h[0]||t.h[1]||t.h[2]||0):0; }
 const fmtH=h=>!h?'\u2013':h<1?Math.round(h*60)+'m':(h<10?String(Math.round(h*2)/2).replace('.5','\u00bd'):Math.round(h))+'h';
 const readH=v=>{ const n=parseFloat(String(v).replace(',','.')); return n>0&&n<10000?Math.round(n*100)/100:0; };
-fetch('times.json').then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.t) return; TIMES=d.t; paint(); if(current) paintTimes(current); }).catch(()=>{});
+fetch('times.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.t) return; TIMES=d.t; paint(); if(current) paintTimes(current); }).catch(()=>{});
 
 function coverSrc(g){ return covers[g.id] || (g.st ? STEAM+g.st+'/library_600x900.jpg' : '') || (g.i ? W+g.i : ''); }
 function art(g){ const s=coverSrc(g); return s ? `<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-id="${g.id}">` : `<span class="noart">${esc(g.n)}</span>`; }
@@ -250,7 +250,7 @@ function hookImgs(root){ root.querySelectorAll('img[data-id]').forEach(img=>img.
   const next=opts.find(u=>u!==img.src && !tried.includes(u)); tried.push(img.src); img.dataset.tried=tried.join('|');
   if(next){ img.src=next; return; } img.replaceWith(Object.assign(document.createElement('span'),{className:'noart',textContent:g.n})); }); }
 
-function card(g){ return `<li class="game"><button type="button" data-open="${g.id}" aria-label="${esc(g.n)}, open details"><span class="cover">${art(g)}${g.r?`<span class="rate">${'★'.repeat(g.r)}</span>`:''}${mainH(g)?`<span class="hrs" title="Average main story time">${fmtH(mainH(g))}</span>`:''}</span><p class="t">${esc(g.n)}</p>${meta(g)?`<p class="m">${esc(meta(g))}</p>`:''}</button>${g.c?`<a class="ck" href="${esc(g.c)}">Boss checklist</a>`:''}</li>`; }
+function card(g){ return `<li class="game"><button type="button" data-open="${g.id}" aria-label="${esc(g.n)}, open details"><span class="cover">${art(g)}${g.r?`<span class="rate">${'★'.repeat(g.r)}</span>`:''}${mainH(g)?`<span class="hrs" title="Average main story time">${fmtH(mainH(g))}</span>`:g.s!=='done'?'<span class="hrs" title="No average yet. Open the game to add hours.">+ hours</span>':''}</span><p class="t">${esc(g.n)}</p>${meta(g)?`<p class="m">${esc(meta(g))}</p>`:''}</button>${g.c?`<a class="ck" href="${esc(g.c)}">Boss checklist</a>`:''}</li>`; }
 function row(g){ return `<li><button type="button" data-open="${g.id}"><span class="th">${art(g)}</span><span><span class="nm">${esc(g.n)}</span><span class="sm hide-sm" style="display:block">${esc(g.k||'')}</span></span><span class="sm" title="Average main story time">${mainH(g)?fmtH(mainH(g)):''}</span><span class="sm">${esc(g.y||'')}</span><span class="sm hide-sm">${g.r?'★'.repeat(g.r):''}</span><span class="sm hide-sm">${STATUS[g.s]}</span></button></li>`; }
 
 function sorted(list){ const s=prefs.sort, l=[...list];
