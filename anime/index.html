@@ -48,6 +48,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(14,15,19,.88);backdrop-f
 .seg button{border:0;background:transparent;padding:6px 11px;cursor:pointer;font-size:13px;color:var(--muted)}
 .seg button.on{background:var(--panel2);color:var(--text)}
 
+.filters{display:contents}
+.fbtn{display:none}
+
 /* Grid */
 main{padding:22px 0 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:22px 18px}
@@ -247,6 +250,33 @@ mark{background:rgba(124,156,255,.28);color:inherit;border-radius:3px;padding:0 
   .dsec,.dfoot{padding-left:16px;padding-right:16px}
   .search kbd{display:none}
 }
+
+/* Phones: title scrolls away, search and status chips stay, everything else opens from the Filters button */
+@media (max-width:720px),(max-height:500px){
+  header{top:-56px;background:rgba(14,15,19,.96)}
+  .top{gap:10px 8px;padding:10px 0}
+  .brand{flex:1 0 calc(100% - 60px);min-width:0;height:44px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0}
+  .brand h1{font-size:18px;line-height:1.3}
+  .stats{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .btn{width:44px;height:42px;padding:0;gap:0;justify-content:center;font-size:0;flex:none}
+  .top .btn svg{width:18px;height:18px}
+  #ioBtn{order:1}.search{order:2;flex:1 1 150px;max-width:none}.fbtn{order:3}#addBtn{order:4}
+  .search input{height:42px}
+  .fbtn{display:inline-flex;position:relative}
+  .fbtn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+  .fbtn b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:#0b0c10;font-size:11px;line-height:18px;text-align:center}
+  .bar{padding:0 0 10px}
+  .chips{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;white-space:nowrap;padding:8px 12px}
+  .filters{display:none;position:absolute;left:0;right:0;top:100%;grid-template-columns:1fr 1fr;gap:10px;padding:14px;max-height:60vh;overflow:auto;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(0,0,0,.5)}
+  header.open .filters{display:grid}
+  .filters .spacer{display:none}
+  .filters .sel{width:100%;min-width:0;height:42px;background:var(--panel2)}
+  .filters .seg{grid-column:1/-1}
+  .filters .seg button{flex:1;min-height:42px;padding:6px 4px;white-space:nowrap}
+  .filters .seg svg{vertical-align:-3px}
+}
 </style>
 </head>
 <body>
@@ -259,11 +289,13 @@ mark{background:rgba(124,156,255,.28);color:inherit;border-radius:3px;padding:0 
         <input id="q" type="search" placeholder="Search English, Japanese (romaji or 日本語), genre, studio…" autocomplete="off">
         <kbd>/</kbd>
       </div>
+      <button class="btn fbtn" id="filterBtn" aria-expanded="false" aria-controls="filters"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters and view<b id="filterN" hidden></b></button>
       <button class="btn primary" id="addBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>Add anime</button>
       <button class="btn" id="ioBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import / Export</button>
     </div>
     <div class="bar">
       <div class="chips" id="statusChips"></div>
+      <div class="filters" id="filters">
       <select class="sel" id="genreSel"></select>
       <select class="sel" id="formatSel"></select>
       <select class="sel" id="folderSel" title="Folder the show was found in"></select>
@@ -286,6 +318,7 @@ mark{background:rgba(124,156,255,.28);color:inherit;border-radius:3px;padding:0 
         <button data-view="compact" title="Compact grid"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="11" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1"/></svg> Compact</button>
         <button data-view="list" title="List"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> List</button>
         <button data-view="board" title="Board: drag shows between statuses"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="15" rx="1.5"/></svg> Board</button>
+      </div>
       </div>
     </div>
   </div>
@@ -672,6 +705,8 @@ function renderControls(){
   $('#folderSel').innerHTML = `<option value="">All folders</option><option value="-" ${p.folder === '-' ? 'selected' : ''}>Original list</option>` +
     folders.map(f => `<option ${f === p.folder ? 'selected' : ''}>${esc(f)}</option>`).join('');
   $('#sortSel').value = p.sort;
+  const fn = [p.genre, p.format, p.folder].filter(Boolean).length;
+  $('#filterN').textContent = fn; $('#filterN').hidden = !fn;
   document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === p.lang));
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === p.view));
   // Episodes from every season you ticked; shows without season data count their own episode total.
@@ -1107,6 +1142,12 @@ $('#grid').addEventListener('dragstart', e => { const c = e.target.closest('.bca
 $('#grid').addEventListener('dragend', e => { e.target.closest('.bcard')?.classList.remove('dragging'); document.querySelectorAll('.col.over').forEach(c => c.classList.remove('over')); });
 $('#grid').addEventListener('dragover', e => { const col = e.target.closest('.col'); if (!col || !dragId) return; e.preventDefault(); document.querySelectorAll('.col.over').forEach(c => c !== col && c.classList.remove('over')); col.classList.add('over'); });
 $('#grid').addEventListener('drop', e => { const col = e.target.closest('.col'); if (!col || !dragId) return; e.preventDefault(); setStatus(state.items.find(i => i.id === dragId), col.dataset.col); dragId = null; });
+// Phone filter panel: opens from the Filters button; a tap or swipe on the list closes it.
+const hdr = $('header');
+const setFilters = on => { hdr.classList.toggle('open', on); $('#filterBtn').setAttribute('aria-expanded', on); };
+$('#filterBtn').onclick = () => setFilters(!hdr.classList.contains('open'));
+$('main').addEventListener('click', e => { if (hdr.classList.contains('open') && $('#filterBtn').offsetParent){ e.stopPropagation(); e.preventDefault(); setFilters(false); } }, true);
+$('main').addEventListener('touchmove', () => setFilters(false), { passive: true });
 $('#addBtn').onclick = () => openAdd(null, '');
 $('#ioBtn').onclick = () => open('#ioOv');
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -1141,11 +1182,13 @@ $('#resetBtn').onclick = function(){
 document.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.classList.contains('overlay')) close('#' + e.target.closest('.overlay').id); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#smenu').hidden){ closeStatusMenu(); return; }
+  if (e.key === 'Escape' && hdr.classList.contains('open') && !document.querySelector('.overlay.open')){ setFilters(false); $('#filterBtn').focus(); return; }
   if (e.key === 'Escape'){ const o = [...document.querySelectorAll('.overlay.open')].pop(); if (o) close('#' + o.id); else if ($('#q').value){ $('#q').value = ''; render(); } }
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#q').focus(); }
 });
 normalizeAll(); save();
 render();
+{ const c = $('#statusChips'), on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
 </script>
 </body>
 </html>
