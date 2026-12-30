@@ -67,6 +67,14 @@ h3.yr{margin:28px 0 14px;font-size:18px;font-weight:600;color:var(--muted);borde
 .ttb dt{color:var(--muted);font-size:13px}
 .ttb dd{margin:2px 0 0;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
 .ttb .edit .field{width:92px}
+.dlcs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.dlcs li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.dlcs .pic{width:92px;height:52px;border-radius:8px;overflow:hidden;background:var(--tile)}
+.dlcs .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.dlcs b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.dlcs small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.dlcs label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.dlcs input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--done);cursor:pointer}
 .t{margin:9px 0 0;font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .big .t{font-size:17px}
 .m{margin:2px 0 0;color:var(--muted);font-size:14px}
@@ -242,9 +250,19 @@ const fmtH=h=>!h?'\u2013':h<1?Math.round(h*60)+'m':(h<10?String(Math.round(h*2)/
 const readH=v=>{ const n=parseFloat(String(v).replace(',','.')); return n>0&&n<10000?Math.round(n*100)/100:0; };
 fetch('times.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.t) return; TIMES=d.t; paint(); if(current) paintTimes(current); }).catch(()=>{});
 
+/* ---------- DLC: lists from dlc.json, plus your own (g.dl = finished names, g.dx = [{n,h}] you added) ---------- */
+let DLC=(window.SEED&&window.SEED.dlc)||{};
+const bare=n=>String(n).replace(/\s*\((\d{4}|remake|original)\)\s*$/i,'');
+function dlcs(g){ const l=Object.hasOwn(DLC,tKey(g.n))?DLC[tKey(g.n)]:Object.hasOwn(DLC,tKey(bare(g.n)))?DLC[tKey(bare(g.n))]:[];
+  return [...l.map(e=>({n:e[0],y:e[1],h:e.slice(2,5),i:e[5]||'',note:e[6]||''})),...(g.dx||[]).map(e=>({n:e.n,y:0,h:[e.h||0,0,0],i:'',note:'',mine:true}))]; }
+const dlcImg=(g,d)=>d.i.startsWith('s:')?STEAM+d.i.slice(2)+'/header.jpg':d.i.startsWith('w:')?W+d.i.slice(2):coverSrc(g);
+const dlcH=d=>d.h[0]||d.h[1]||d.h[2]||0;
+const dlcDone=g=>dlcs(g).filter(d=>(g.dl||[]).includes(d.n)).reduce((a,d)=>a+dlcH(d),0);
+fetch('dlc.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.d) return; DLC=d.d; paint(); if(current) paintDlc(current); }).catch(()=>{});
+
 function coverSrc(g){ return covers[g.id] || (g.st ? STEAM+g.st+'/library_600x900.jpg' : '') || (g.i ? W+g.i : ''); }
 function art(g){ const s=coverSrc(g); return s ? `<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-id="${g.id}">` : `<span class="noart">${esc(g.n)}</span>`; }
-function meta(g){ return [g.y, g.k && g.k.toLowerCase()].filter(Boolean).join(', '); }
+function meta(g){ const c=dlcs(g).length; return [g.y, g.k && g.k.toLowerCase(), c&&c+' DLC'].filter(Boolean).join(', '); }
 function hookImgs(root){ root.querySelectorAll('img[data-id]').forEach(img=>img.onerror=()=>{ const g=games.find(x=>x.id===img.dataset.id); if(!g) return;
   const tried=(img.dataset.tried||'').split('|'); const opts=[covers[g.id], g.st&&STEAM+g.st+'/library_600x900.jpg', g.i&&W+g.i].filter(Boolean);
   const next=opts.find(u=>u!==img.src && !tried.includes(u)); tried.push(img.src); img.dataset.tried=tried.join('|');
@@ -280,7 +298,7 @@ function paint(){
   const done=games.filter(g=>g.s==='done'); $('#nDone').textContent=done.length;
   const nx=games.filter(g=>g.s==='next').length, pl=games.filter(g=>g.s==='playing').length;
   $('#factMore').innerHTML=(pl?`, <b>${pl}</b> playing`:'')+(nx?`, <b>${nx}</b> up next`:'');
-  const sum=l=>{ const n=l.reduce((a,g)=>a+(g.my||mainH(g)),0); return n<100?Math.round(n):Math.round(n/10)*10; }, hd=sum(done), hn=sum(games.filter(g=>g.s==='next'));
+  const sum=l=>{ const n=l.reduce((a,g)=>a+(g.my||mainH(g))+dlcDone(g),0); return n<100?Math.round(n):Math.round(n/10)*10; }, hd=sum(done), hn=sum(games.filter(g=>g.s==='next'));
   if(hd||hn) $('#factMore').innerHTML+=`<br>${[hd?`About <b>${hd.toLocaleString()}</b> hours of finished games`:'',hn?`<b>${hn.toLocaleString()}</b> hours waiting in Up next`:''].filter(Boolean).join(', ')}`;
   $('#chip').style.display=year?'inline-flex':'none'; $('#chipYear').textContent=year;
   drawHist(done);
@@ -327,18 +345,19 @@ function renderDlg(g){
      </div>
      <label class="lab" style="margin-top:14px">Your notes<textarea class="field" id="dNotes" placeholder="What stood out, platform you played on, when you finished…">${esc(g.notes||'')}</textarea></label>
      <div class="ttb" id="dTimes"></div>
+     <div class="ttb" id="dDlc"></div>
      <div id="dInfo"><p class="hint">Loading details from Wikipedia…</p></div>
      <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">Edit name and year</summary>
        <div class="row"><label class="lab" style="flex:1">Name<input class="field" id="dName" value="${esc(g.n)}"></label><label class="lab">Release year<input class="field" id="dYear" value="${esc(g.y||'')}" inputmode="numeric" maxlength="4" style="width:90px"></label></div></details>
      <div class="foot"><button type="button" class="btn danger" id="dDel">Delete game</button><button type="button" class="btn primary" id="dDone">Done</button></div>
    </div></div>`;
-  hookImgs($('#dlg')); paintTimes(g);
+  hookImgs($('#dlg')); paintTimes(g); paintDlc(g);
   $('#dClose').onclick=$('#dDone').onclick=()=>$('#dlg').close();
   $('#dStatus').onchange=e=>{ g.s=e.target.value; save(); paint(); };
   $('#dStars').onclick=e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const n=+b.dataset.r; g.r=(g.r===n?0:n); save(); renderStars(g); paint(); };
   $('#dNotes').oninput=e=>{ g.notes=e.target.value; save(); };
-  $('#dName').onchange=e=>{ const v=e.target.value.trim(); if(v){ g.n=v; $('#dTitle').textContent=v; save(); paint(); paintTimes(g); } };
-  $('#dYear').onchange=e=>{ const v=e.target.value.trim(); if(!v||/^\d{4}$/.test(v)){ g.y=v; save(); paint(); paintTimes(g); } };
+  $('#dName').onchange=e=>{ const v=e.target.value.trim(); if(v){ g.n=v; $('#dTitle').textContent=v; save(); paint(); paintTimes(g); paintDlc(g); } };
+  $('#dYear').onchange=e=>{ const v=e.target.value.trim(); if(!v||/^\d{4}$/.test(v)){ g.y=v; save(); paint(); paintTimes(g); paintDlc(g); } };
   $('#pUpload').onclick=()=>$('#picFile').click();
   $('#pUrl').onclick=()=>{ $('#pUrlBox').hidden=false; $('#pUrlIn').focus(); };
   $('#pUrlOk').onclick=()=>{ const v=$('#pUrlIn').value.trim(); if(/^https?:\/\//.test(v)) setCover(g,v); };
@@ -358,6 +377,16 @@ function paintTimes(g,editing){ const box=$('#dTimes'); if(!box) return; const t
   $('#tbEdit').onclick=()=>{ if(!editing){ paintTimes(g,true); box.querySelector('[data-tb]').focus(); return; }
     const v=[...box.querySelectorAll('[data-tb]')].map(i=>readH(i.value)); if(v.join()!==h.map(x=>x||0).join()){ if(v.some(Boolean)) g.tb=v; else delete g.tb; save(); paint(); } paintTimes(g); };
   if($('#tbReset')) $('#tbReset').onclick=()=>{ delete g.tb; save(); paint(); paintTimes(g); }; }
+function paintDlc(g,adding){ const box=$('#dDlc'); if(!box) return; const l=dlcs(g), fin=new Set(g.dl||[]), n=l.filter(d=>fin.has(d.n)).length;
+  box.innerHTML=`<h3>DLC${l.length?` <small style="font-weight:400;color:var(--muted)">${n} of ${l.length} finished</small>`:''}</h3>
+   ${l.length?`<ul class="dlcs">${l.map((d,i)=>{ const h=d.h, src=dlcImg(g,d); const t=[d.y&&!d.note.startsWith('Coming')?d.y:'',h[0]?fmtH(h[0])+' main':h[1]?fmtH(h[1])+' with extras':'',h[2]&&h[2]!==h[0]?fmtH(h[2])+' for everything':'',d.note].filter(Boolean).join(' \u00b7 ');
+     return `<li><span class="pic">${src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span><span><b>${esc(d.n)}</b><small>${esc(t)}${d.mine?`${t?' \u00b7 ':''}<button type="button" class="link" data-dx="${i}">Remove</button>`:''}</small></span><label title="Finished"><input type="checkbox" data-dl="${i}" aria-label="Finished ${esc(d.n)}"${fin.has(d.n)?' checked':''}></label></li>`; }).join('')}</ul>`:'<p class="hint" style="margin:0">No story DLC listed for this game.</p>'}
+   ${adding?`<form class="row" id="dxForm"><label class="lab" style="flex:1 1 160px">DLC name<input class="field" id="dxN" required maxlength="80"></label><label class="lab">Hours<input class="field" id="dxH" inputmode="decimal" placeholder="optional" style="width:104px"></label><button class="btn primary" style="align-self:flex-end">Add</button></form>`:'<div class="links" style="margin-top:10px"><button type="button" class="link" id="dxAdd">Add a DLC</button></div>'}`;
+  box.querySelectorAll('.pic img').forEach(im=>im.onerror=()=>{ const c=coverSrc(g); if(c&&im.src!==c&&!im.dataset.f){ im.dataset.f=1; im.src=c; } else im.remove(); });
+  box.querySelectorAll('[data-dl]').forEach(c=>c.onchange=()=>{ const d=l[+c.dataset.dl]; const set=new Set(g.dl||[]); c.checked?set.add(d.n):set.delete(d.n); if(set.size) g.dl=[...set]; else delete g.dl; save(); paint(); box.querySelector('h3 small').textContent=l.filter(x=>set.has(x.n)).length+' of '+l.length+' finished'; });
+  box.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{ const d=l[+b.dataset.dx]; g.dx=(g.dx||[]).filter(x=>x.n!==d.n); if(!g.dx.length) delete g.dx; g.dl=(g.dl||[]).filter(x=>x!==d.n); if(!g.dl.length) delete g.dl; save(); paint(); paintDlc(g); });
+  if($('#dxAdd')) $('#dxAdd').onclick=()=>{ paintDlc(g,true); $('#dxN').focus(); };
+  if($('#dxForm')) $('#dxForm').onsubmit=e=>{ e.preventDefault(); const v=$('#dxN').value.trim(); if(!v) return; if(!l.some(d=>d.n.toLowerCase()===v.toLowerCase())){ (g.dx=g.dx||[]).push({n:v,h:readH($('#dxH').value)}); save(); paint(); } paintDlc(g); }; }
 function cmpH(g){ const m=mainH(g); if(!g.my||!m) return ''; const d=Math.round((g.my/m-1)*100); return Math.abs(d)<5?'About the same as the average main story':Math.abs(d)+'% '+(d>0?'longer':'shorter')+' than the average main story'; }
 function renderStars(g){ document.querySelectorAll('#dStars [data-r]').forEach(b=>{ const n=+b.dataset.r; b.classList.toggle('on',n<=(g.r||0)); b.setAttribute('aria-pressed',n===(g.r||0)); }); }
 function fillInfo(g,o){ const box=$('#dInfo'); if(!box) return; if(!o||o.none){ box.innerHTML='<p class="hint">No Wikipedia page for this game yet.</p>'+(g.st?`<div class="links"><a href="https://store.steampowered.com/app/${g.st}" target="_blank" rel="noopener">Steam</a></div>`:''); return; }
@@ -469,7 +498,7 @@ $('#ioFile').onchange=e=>{ readFile(e.target.files[0]); e.target.value=''; };
 ['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{ e.preventDefault(); $('#drop').classList.remove('over'); }));
 $('#drop').addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
 $('#pageBtn').onclick=()=>{ const doc=document.documentElement.cloneNode(true); doc.querySelector('#main').innerHTML=''; doc.querySelector('#dlg').innerHTML=''; doc.querySelector('#plan').innerHTML=''; doc.querySelector('#plan').hidden=true;
-  doc.querySelector('#seed').textContent='window.SEED='+JSON.stringify({games,covers,times:Object.fromEntries(games.flatMap(g=>[tKey(g.n),tKey(String(g.n).replace(/\s*\([^)]*\)\s*$/,''))]).filter(k=>Object.hasOwn(TIMES,k)).map(k=>[k,TIMES[k]]))}).replace(/</g,'\\u003c')+';'; download('Games played.html','<!DOCTYPE html>\n'+doc.outerHTML,'text/html'); };
+  doc.querySelector('#seed').textContent='window.SEED='+JSON.stringify({games,covers,times:Object.fromEntries(games.flatMap(g=>[tKey(g.n),tKey(String(g.n).replace(/\s*\([^)]*\)\s*$/,''))]).filter(k=>Object.hasOwn(TIMES,k)).map(k=>[k,TIMES[k]])),dlc:Object.fromEntries(games.flatMap(g=>[tKey(g.n),tKey(bare(g.n))]).filter(k=>Object.hasOwn(DLC,k)).map(k=>[k,DLC[k]]))}).replace(/</g,'\\u003c')+';'; download('Games played.html','<!DOCTYPE html>\n'+doc.outerHTML,'text/html'); };
 
 paint();
 </script>
